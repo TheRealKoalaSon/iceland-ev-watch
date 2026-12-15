@@ -1213,19 +1213,28 @@ def deduplicate(listings: list[Listing]) -> list[Listing]:
 
     kept: list[Listing] = []
     fingerprints: dict[tuple[Any, ...], Listing] = {}
+    stock_counts: dict[tuple[Any, ...], int] = {}
     for item in sorted_items:
         if item.category == "new_offer":
             kept.append(item)
             continue
         km_bucket = round(item.mileage_km / 1000) if item.mileage_km is not None else None
         fp = (item.model_group, item.year, item.price_isk, km_bucket)
-        if fp in fingerprints and fingerprints[fp].source != item.source:
+        if fp in fingerprints:
             existing = fingerprints[fp]
-            if not existing.image_url and item.image_url:
-                existing.image_url = item.image_url
-            if item.source not in existing.extra:
-                existing.extra = f"{existing.extra} · also on {item.source}".strip(" ·")
-            continue
+            if existing.source != item.source:
+                if not existing.image_url and item.image_url:
+                    existing.image_url = item.image_url
+                if item.source not in existing.extra:
+                    existing.extra = f"{existing.extra} · also on {item.source}".strip(" ·")
+                continue
+            # Collapse identical 0 km dealer stock units (e.g. 6 color variants at the same dealer)
+            if item.mileage_km == 0 and existing.dealer == item.dealer:
+                stock_counts[fp] = stock_counts.get(fp, 1) + 1
+                cnt = stock_counts[fp]
+                existing.extra = re.sub(r"\s*·?\s*\d+ units in stock", "", existing.extra).strip(" ·")
+                existing.extra = f"{existing.extra} · {cnt} units in stock".strip(" ·")
+                continue
         fingerprints[fp] = item
         kept.append(item)
     return kept
@@ -2028,8 +2037,8 @@ def build_preview_card_html(
     cut_y, cut_m = rolling_cutoff(cfg["max_age_months"])
 
     img_cache: dict[str, str] = {}
-    used_shown = (used_p + used_t)[:6]
-    new_shown = new_offers[:6]
+    used_shown = (used_p + used_t)[:5]
+    new_shown = new_offers[:4]
     for item in used_shown + new_shown:
         if item.uid not in img_cache:
             fb = meta_by_model.get(item.model_group, {}).get("fallback_image", "")
@@ -2417,16 +2426,31 @@ def send_ntfy_notification(
         headers["Actions"] = "; ".join(ascii_header(a) for a in actions)
 
     if png_path and png_path.exists() and ntfy_cfg.get("visual_card", True):
-        headers["Message"] = ascii_header(summary_msg)
-        headers["Filename"] = f"iceland-ev-{run_date}.png"
         png_bytes = png_path.read_bytes()
-        req = urllib.request.Request(url, data=png_bytes, method="PUT", headers=headers)
-        with urllib.request.urlopen(req, timeout=25) as resp:
-            print(f"[OK] Sent visual PNG push to {url} (HTTP {resp.status})")
-    else:
-        req = urllib.request.Request(url, data=summary_msg.encode("utf-8"), method="POST", headers=headers)
-        with urllib.request.urlopen(req, timeout=15) as resp:
-            print(f"[OK] Sent clean push to {url} (HTTP {resp.status})")
+        put_headers = dict(headers)
+        put_headers["Message"] = ascii_header(summary_msg)
+        put_headers["Filename"] = f"iceland-ev-{run_date}.png"
+        for attempt in range(3):
+            try:
+                req = urllib.request.Request(url, data=png_bytes, method="PUT", headers=put_headers)
+                with urllib.request.urlopen(req, timeout=25) as resp:
+                    print(f"[OK] Sent visual PNG push to {url} ({len(png_bytes)} bytes, HTTP {resp.status})")
+                    return
+            except Exception as e:
+                print(f"[WARN] ntfy PNG upload attempt {attempt + 1} failed: {e}", file=sys.stderr)
+                time.sleep(2 * (attempt + 1))
+        print("[WARN] Falling back to lightweight text+buttons ntfy push...", file=sys.stderr)
+
+    for attempt in range(3):
+        try:
+            req = urllib.request.Request(url, data=summary_msg.encode("utf-8"), method="POST", headers=headers)
+            with urllib.request.urlopen(req, timeout=15) as resp:
+                print(f"[OK] Sent clean push to {url} (HTTP {resp.status})")
+                return
+        except Exception as e:
+            print(f"[WARN] ntfy POST attempt {attempt + 1} failed: {e}", file=sys.stderr)
+            time.sleep(2 * (attempt + 1))
+    print("[WARN] Could not deliver ntfy notification; continuing so dashboard still publishes.", file=sys.stderr)
 
 
 def send_ntfy_photo_alert(
@@ -2461,9 +2485,15 @@ def send_ntfy_photo_alert(
     if photo_url:
         headers["Attach"] = photo_url
 
-    req = urllib.request.Request(url, data=body.encode("utf-8"), method="POST", headers=headers)
-    with urllib.request.urlopen(req, timeout=15) as resp:
-        print(f"[OK] Sent photo alert for {item.title} (HTTP {resp.status})")
+    for attempt in range(2):
+        try:
+            req = urllib.request.Request(url, data=body.encode("utf-8"), method="POST", headers=headers)
+            with urllib.request.urlopen(req, timeout=15) as resp:
+                print(f"[OK] Sent photo alert for {item.title} (HTTP {resp.status})")
+                return
+        except Exception as e:
+            print(f"[WARN] Photo alert attempt {attempt + 1} failed for {item.title}: {e}", file=sys.stderr)
+            time.sleep(1.5)
 
 
 # ---------------------------------------------------------------------------
