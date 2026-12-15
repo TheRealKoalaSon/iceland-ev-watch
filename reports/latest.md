@@ -3,7 +3,7 @@
 **Filters:** Pure Electric · AWD · Max 24 months old (cutoff 2024-12+) · ≤ 50.000 km · Primary ≤ 6.000.000 ISK · Tentative ≤ 8.500.000 ISK
 
 ## Changes Since Last Run
-- **NEW:** [2025 Skoda ELROQ 85X STYLE](https://notadir.is/soluskra/858182?gerd=1762&bid=81) — **6.190.000 ISK** · 29.000 km · K7 Krókháls 7 Umboðssala
+- No changes since the previous run.
 
 ## Used / Demo — Primary Target (<= 6.0M ISK) (0)
 _None currently matching._
@@ -33,6 +33,3 @@ _None currently matching._
 | Smart #5 AWD | [2026 Smart #5 Pulse (New)](https://veldurafbil.is/bill/smart-5-pulse) | 8.290.000 ISK | 0 km (New) | Icelandic Dealer (New) | 94 kWh · 540 km WLTP |
 | BYD Sealion 7 AWD | [2026 BYD Sealion 7 (New)](https://veldurafbil.is/bill/byd-sealion-7-base) | 8.490.000 ISK | 0 km (New) | Icelandic Dealer (New) | 91,3 kWh · 502 km WLTP |
 | Nissan Ariya e-4ORCE AWD | [2026 Nissan Ariya e-4ORCE (New)](https://veldurafbil.is/bill/nissan-ariya-e-4orce) | 8.490.000 ISK | 0 km (New) | Icelandic Dealer (New) | 87 kWh · 493 km WLTP |
-
-## Source Warnings
-- `allirbilar.is page 1: Failed to fetch https://allirbilar.is/en/search?fuel=electric&drive=awd&yearMin=2025&priceMax=8500000&page=1: HTTP Error 429: Too Many Requests`
