@@ -27,6 +27,7 @@ from __future__ import annotations
 import argparse
 import base64
 import html
+import http.cookiejar
 import json
 import os
 import re
@@ -504,64 +505,97 @@ def listing_history_metrics(uid: str, price_isk: int, history: dict[str, dict[st
 def fetch_bilasolur(cfg: dict[str, Any], exclusions: list[re.Pattern[str]]) -> tuple[list[Listing], list[str]]:
     """
     Submit the ASP.NET WebForms search on bilasolur.is (Electric + 4WD/AWD +
-    year_from + price_to + mileage_to), follow the redirect to SearchResults.aspx?id=<GUID>,
+    year_from + price_to + mileage_to) with proper ASP.NET session CookieJar
+    and full form defaults, follow the redirect to SearchResults.aspx?id=<GUID>,
     and parse all pages cleanly. Works reliably from cloud IPs (GitHub Actions)
     and covers BL/Bílaland, Brimborg, Hekla, Askja, Netbílar, Bílalíf, etc.
     """
     results: list[Listing] = []
     errors: list[str] = []
-    cut_y, cut_m = rolling_cutoff(cfg["max_age_months"])
-    year_from = str(cut_y)  # Fetch cut_y too so exact month check (e.g. 12/2024) works!
-    price_to_k = str(cfg["tentative_max_price_isk"] // 1000)
-    mileage_to_k = str(cfg["max_mileage_km"] // 1000)
+    cut_y, _ = rolling_cutoff(cfg["max_age_months"])
+    year_from = str(cut_y)
+    price_to_k = cfg["tentative_max_price_isk"] // 1000
+    mileage_to_k = cfg["max_mileage_km"] // 1000
     max_km = cfg["max_mileage_km"]
     meta_by_model = model_meta_map(cfg)
 
+    cj = http.cookiejar.CookieJar()
+    opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(cj))
+
+    def open_url(url: str, data: bytes | None = None, extra_headers: dict[str, str] | None = None) -> tuple[str, str]:
+        hdrs = dict(HEADERS)
+        if extra_headers:
+            hdrs.update(extra_headers)
+        req = urllib.request.Request(url, data=data, method="POST" if data is not None else "GET", headers=hdrs)
+        with opener.open(req, timeout=25) as resp:
+            return resp.geturl(), resp.read().decode("utf-8", errors="replace")
+
     try:
-        home_html = http_get("https://bilasolur.is/DefaultBilasolur.aspx")
+        home_url, home_html = open_url("https://bilasolur.is/")
     except Exception as e:
         return [], [f"bilasolur.is home: {e}"]
 
-    def hidden_val(name: str) -> str:
-        m = re.search(rf'name="{re.escape(name)}"[^>]*value="([^"]*)"', home_html)
-        if not m:
-            m = re.search(rf'value="([^"]*)"[^>]*name="{re.escape(name)}"', home_html)
-        return html.unescape(m.group(1)) if m else ""
+    # Determine exact form action URL
+    m_act = re.search(r'<form[^>]+id="aspnetForm"[^>]+action="([^"]+)"', home_html, re.I)
+    post_url = urllib.parse.urljoin(home_url, html.unescape(m_act.group(1))) if m_act else "https://bilasolur.is/DefaultBilasolur.aspx"
 
-    form_data = {
-        "__EVENTTARGET": "",
-        "__EVENTARGUMENT": "",
-        "__VIEWSTATE": hidden_val("__VIEWSTATE"),
-        "__VIEWSTATEGENERATOR": hidden_val("__VIEWSTATEGENERATOR"),
-        "__EVENTVALIDATION": hidden_val("__EVENTVALIDATION"),
-        "ctl00$contentSearchEngine$ctl00$src_f1_hidden": "",
-        "ctl00$contentSearchEngine$ctl00$src_g1_hidden": "",
-        "ctl00$contentSearchEngine$ctl00$search_arf": year_from,
-        "ctl00$contentSearchEngine$ctl00$search_vt": price_to_k,
-        "ctl00$contentSearchEngine$ctl00$search_et": mileage_to_k,
-        "ctl00$contentSearchEngine$ctl00$search_drv_4": "on",
-        "ctl00$contentSearchEngine$ctl00$search_fe": "on",
-        "ctl00$contentSearchEngine$ctl00$btnSearch": "Leita",
-    }
-    # Drop empty __EVENTVALIDATION if page does not include it
-    if not form_data["__EVENTVALIDATION"]:
-        form_data.pop("__EVENTVALIDATION", None)
+    # Collect all hidden/text input defaults and select defaults from aspnetForm
+    form_data: dict[str, str] = {}
+    for inp in re.finditer(r"<input\b([^>]+)>", home_html, re.I):
+        attrs = inp.group(1)
+        m_name = re.search(r'\bname="([^"]+)"', attrs, re.I)
+        if not m_name:
+            continue
+        name = html.unescape(m_name.group(1))
+        m_type = re.search(r'\btype="([^"]+)"', attrs, re.I)
+        itype = (m_type.group(1).lower() if m_type else "text")
+        if itype in ("submit", "button", "image", "checkbox", "radio"):
+            continue
+        m_val = re.search(r'\bvalue="([^"]*)"', attrs, re.I)
+        form_data[name] = html.unescape(m_val.group(1)) if m_val else ""
+
+    def pick_select_option(select_name: str, target_int: int) -> str:
+        m_sel = re.search(rf'<select[^>]+name="{re.escape(select_name)}"[^>]*>(.*?)</select>', home_html, re.S | re.I)
+        if not m_sel:
+            return str(target_int)
+        vals = [html.unescape(v) for v in re.findall(r'<option[^>]*value="([^"]*)"', m_sel.group(1), re.I)]
+        if str(target_int) in vals:
+            return str(target_int)
+        # Pick smallest numeric option >= target_int
+        numeric = sorted(int(v) for v in vals if v.isdigit() and int(v) >= target_int)
+        return str(numeric[0]) if numeric else ""
+
+    for sel in re.finditer(r'<select\b([^>]+)>(.*?)</select>', home_html, re.S | re.I):
+        m_name = re.search(r'\bname="([^"]+)"', sel.group(1), re.I)
+        if not m_name:
+            continue
+        name = html.unescape(m_name.group(1))
+        m_opt = re.search(r'<option[^>]*selected[^>]*value="([^"]*)"', sel.group(2), re.I)
+        if not m_opt:
+            m_opt = re.search(r'<option[^>]*value="([^"]*)"', sel.group(2), re.I)
+        form_data[name] = html.unescape(m_opt.group(1)) if m_opt else ""
+
+    # Apply our search criteria (Electric + 4WD + Year >= cut_y + Price <= 8.5M + Mileage <= 50k)
+    form_data["__EVENTTARGET"] = ""
+    form_data["__EVENTARGUMENT"] = ""
+    form_data["ctl00$contentSearchEngine$ctl00$search_arf"] = year_from
+    form_data["ctl00$contentSearchEngine$ctl00$search_vt"] = pick_select_option("ctl00$contentSearchEngine$ctl00$search_vt", price_to_k)
+    form_data["ctl00$contentSearchEngine$ctl00$search_et"] = pick_select_option("ctl00$contentSearchEngine$ctl00$search_et", mileage_to_k)
+    form_data["ctl00$contentSearchEngine$ctl00$search_drv_4"] = "on"
+    form_data["ctl00$contentSearchEngine$ctl00$search_fe"] = "on"
+    form_data["ctl00$contentSearchEngine$ctl00$btnSearch"] = "Leita"
 
     encoded = urllib.parse.urlencode(form_data).encode("utf-8")
-    post_headers = dict(HEADERS)
-    post_headers["Content-Type"] = "application/x-www-form-urlencoded"
-    post_headers["Referer"] = "https://bilasolur.is/DefaultBilasolur.aspx"
-
     try:
-        req = urllib.request.Request(
-            "https://bilasolur.is/DefaultBilasolur.aspx",
+        final_url, page1_html = open_url(
+            post_url,
             data=encoded,
-            method="POST",
-            headers=post_headers,
+            extra_headers={
+                "Content-Type": "application/x-www-form-urlencoded",
+                "Referer": home_url,
+                "Origin": "https://bilasolur.is",
+            },
         )
-        with urllib.request.urlopen(req, timeout=25) as resp:
-            final_url = resp.geturl()
-            page1_html = resp.read().decode("utf-8", errors="replace")
     except Exception as e:
         return [], [f"bilasolur.is POST search: {e}"]
 
@@ -570,27 +604,28 @@ def fetch_bilasolur(cfg: dict[str, Any], exclusions: list[re.Pattern[str]]) -> t
 
     pages_html: list[str] = [page1_html]
     if search_guid:
-        # Discover highest page number from pagination links (SearchResults.aspx?page=N&id=...)
         page_nums = [int(n) for n in re.findall(r"SearchResults\.aspx\?page=(\d+)&amp;id=", page1_html)]
         page_nums += [int(n) for n in re.findall(r"SearchResults\.aspx\?page=(\d+)&id=", page1_html)]
-        max_page = min(max(page_nums) if page_nums else 1, 10)
+        max_page = min(max(page_nums) if page_nums else 1, 12)
         for pg in range(2, max_page + 1):
             time.sleep(0.5)
             try:
                 pg_url = f"https://bilasolur.is/SearchResults.aspx?page={pg}&id={search_guid}"
-                pages_html.append(http_get(pg_url))
+                _, pg_html = open_url(pg_url, extra_headers={"Referer": final_url})
+                pages_html.append(pg_html)
             except Exception as e:
                 errors.append(f"bilasolur.is page {pg}: {e}")
                 break
 
+    total_raw_cards = 0
     seen_cids: set[str] = set()
     for pg_html in pages_html:
-        # Scope strictly to a.sr-link cards (avoids dealer ad iframes)
         cards = re.findall(
             r'<a class="sr-link" href="(CarDetails\.aspx\?[^"]+)">(.*?)</a>',
             pg_html,
             re.S,
         )
+        total_raw_cards += len(cards)
         for raw_href, card_body in cards:
             href = html.unescape(raw_href)
             qs = urllib.parse.parse_qs(urllib.parse.urlparse(href).query)
@@ -601,27 +636,22 @@ def fetch_bilasolur(cfg: dict[str, Any], exclusions: list[re.Pattern[str]]) -> t
                 continue
             seen_cids.add(cid)
 
-            # Title
             m_title = re.search(r'<div class="car-make-and-model">(.*?)</div>', card_body, re.S)
             if not m_title:
                 continue
             raw_title = strip_tags(m_title.group(1))
 
-            # Tech details: [0] = "7/2025 · 6.000 km." or "2026 · Nýtt ökutæki", [1] = "Rafmagn", [2] = "Sjálfskipting · Fjórhjóladrif"
             m_tech = re.search(r'<div class="tech-details">(.*?)</div>\s*</div>', card_body, re.S)
             tech_divs = [strip_tags(d) for d in re.findall(r"<div[^>]*>(.*?)</div>", m_tech.group(1), re.S)] if m_tech else []
             tech_all = " · ".join(tech_divs)
 
-            # Strictly pure electric (Rafmagn only, no Bensín/Dísil/Tengiltvinn/Hybrid)
             if not re.search(r"\bRafmagn\b", tech_all, re.I):
                 continue
             if re.search(r"Bensín|Dísil|Tengiltvinn|Hybrid|Plug", tech_all, re.I):
                 continue
-            # Strictly AWD (Fjórhjóladrif)
             if not re.search(r"Fjórhjóladrif", tech_all, re.I):
                 continue
 
-            # Parse registration month/year & mileage from first tech div
             first_line = tech_divs[0] if tech_divs else ""
             reg_month: int | None = None
             year = 0
@@ -645,17 +675,13 @@ def fetch_bilasolur(cfg: dict[str, Any], exclusions: list[re.Pattern[str]]) -> t
             if mileage_km is not None and mileage_km > max_km:
                 continue
 
-            # Parse price from .car-price (ignore line-through old prices; prefer final/effective price)
-            m_pblk = re.search(r'<div class="car-price">(.*?)</div>\s*<div class="pills">', card_body, re.S)
-            if not m_pblk:
-                m_pblk = re.search(r'<div class="car-price">(.*?)</div>\s*</div>', card_body, re.S)
+            m_pblk = re.search(r'<div class="car-price">(.*?)</div>\s*(?:<div class="pills">|</div>)', card_body, re.S)
             p_html = m_pblk.group(1) if m_pblk else ""
-            # Remove strikethrough old-price divs before extracting active price
             active_p_html = re.sub(r'<div[^>]*line-through[^>]*>.*?</div>', '', p_html, flags=re.S | re.I)
             price_nums = [int(p.replace(".", "")) for p in re.findall(r"(\d{1,2}\.\d{3}\.\d{3})", strip_tags(active_p_html))]
             if not price_nums:
                 continue
-            price_isk = min(price_nums)  # If EV-grant price + list price both appear, take the effective (grant) price
+            price_isk = min(price_nums)
 
             tier = assign_tier(price_isk, cfg)
             if not tier:
@@ -665,11 +691,9 @@ def fetch_bilasolur(cfg: dict[str, Any], exclusions: list[re.Pattern[str]]) -> t
             if not model_group:
                 continue
 
-            # Skip pure catalog "Nýtt ökutæki" duplicates if veldurafbil already tracks them, EXCEPT if <= 6M (great dealer stock deal!)
             if is_new_vehicle and price_isk > cfg["primary_max_price_isk"]:
                 continue
 
-            # Extract car photo
             img_url = ""
             m_img = re.search(r'<img class="swiper-slide"[^>]*src="([^"]+)"', card_body)
             if m_img:
@@ -677,7 +701,6 @@ def fetch_bilasolur(cfg: dict[str, Any], exclusions: list[re.Pattern[str]]) -> t
             if not img_url:
                 img_url = meta_by_model.get(model_group, {}).get("fallback_image", "")
 
-            # Dealer & location
             dealer = BILASOLUR_DEALERS.get(bid, f"Bílasölur (#{bid})" if bid else "Bílasölur.is")
             m_loc = re.search(r'class="pill pill-at-site"[^>]*title="([^"]+)"', card_body)
             if m_loc:
@@ -687,7 +710,6 @@ def fetch_bilasolur(cfg: dict[str, Any], exclusions: list[re.Pattern[str]]) -> t
 
             reg_str = f"Reg {reg_month:02d}/{year}" if reg_month else str(year)
             extra = "New stock" if is_new_vehicle else ""
-            # Check if dealer had a strikethrough price reduction!
             old_nums = [int(p.replace(".", "")) for p in re.findall(r"(\d{1,2}\.\d{3}\.\d{3})", strip_tags(p_html))]
             if old_nums and max(old_nums) > price_isk and "rafbílastyrk" not in strip_tags(p_html).lower():
                 extra = f"{extra} · Was {fmt_isk_short(max(old_nums))}".strip(" ·")
@@ -715,6 +737,7 @@ def fetch_bilasolur(cfg: dict[str, Any], exclusions: list[re.Pattern[str]]) -> t
                 )
             )
 
+    print(f"[SCAN] bilasolur.is debug: url={final_url[:75]} pages={len(pages_html)} raw_cards={total_raw_cards}", file=sys.stderr)
     return results, errors
 
 
