@@ -169,6 +169,36 @@
       "fallback_image": "https://veldurafbil.is/images/xpeng-g6-alt2.jpg"
     },
     {
+      "name": "MG MGS6 EV AWD",
+      "make_patterns": ["\\bmg\\b", "\\bmgs6\\b"],
+      "model_patterns": ["\\b(?:mg)?s6\\b"],
+      "new_price_isk": 6790000,
+      "clearance": "190mm",
+      "boot": "581-674L huge",
+      "audio": "11-spk + sub",
+      "fallback_image": "https://veldurafbil.is/images/mg-mgs6-ev.jpg"
+    },
+    {
+      "name": "MG Marvel R AWD",
+      "make_patterns": ["\\bmg\\b"],
+      "model_patterns": ["\\bmarvel\\s*r\\b"],
+      "new_price_isk": 7490000,
+      "clearance": "134mm (low)",
+      "boot": "357L small + frunk",
+      "audio": "Bose 9-spk",
+      "fallback_image": "https://veldurafbil.is/images/mg-marvel-r.jpg"
+    },
+    {
+      "name": "Mazda CX-6e AWD",
+      "make_patterns": ["\\bmazda\\b"],
+      "model_patterns": ["\\bcx-?6e\\b", "\\bez-?60\\b"],
+      "new_price_isk": 7290000,
+      "clearance": "175mm",
+      "boot": "468L + 80L frunk",
+      "audio": "23-spk premium",
+      "fallback_image": "https://veldurafbil.is/images/mazda-cx-6e.jpg"
+    },
+    {
       "name": "Ford Explorer EV AWD",
       "make_patterns": ["\\bford\\b"],
       "model_patterns": ["\\bexplorer\\b"],

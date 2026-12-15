@@ -603,28 +603,35 @@ def fetch_bilasolur(cfg: dict[str, Any], exclusions: list[re.Pattern[str]]) -> t
     search_guid = m_guid.group(1) if m_guid else ""
 
     pages_html: list[str] = [page1_html]
-    if search_guid:
-        page_nums = [int(n) for n in re.findall(r"SearchResults\.aspx\?page=(\d+)&amp;id=", page1_html)]
-        page_nums += [int(n) for n in re.findall(r"SearchResults\.aspx\?page=(\d+)&id=", page1_html)]
-        max_page = min(max(page_nums) if page_nums else 1, 12)
-        for pg in range(2, max_page + 1):
-            time.sleep(0.5)
-            try:
-                pg_url = f"https://bilasolur.is/SearchResults.aspx?page={pg}&id={search_guid}"
-                _, pg_html = open_url(pg_url, extra_headers={"Referer": final_url})
-                pages_html.append(pg_html)
-            except Exception as e:
-                errors.append(f"bilasolur.is page {pg}: {e}")
-                break
-
-    total_raw_cards = 0
     seen_cids: set[str] = set()
-    for pg_html in pages_html:
-        cards = re.findall(
+    total_raw_cards = 0
+
+    def parse_page_cards(pg_html: str) -> list[tuple[str, str]]:
+        return re.findall(
             r'<a class="sr-link" href="(CarDetails\.aspx\?[^"]+)">(.*?)</a>',
             pg_html,
             re.S,
         )
+
+    # Walk all result pages (48 cards/page) until a page has <48 cards or no new cars
+    if search_guid and len(parse_page_cards(page1_html)) >= 40:
+        for pg in range(2, 13):
+            time.sleep(0.4)
+            try:
+                pg_url = f"https://bilasolur.is/SearchResults.aspx?page={pg}&id={search_guid}"
+                _, pg_html = open_url(pg_url, extra_headers={"Referer": final_url})
+                pg_cards = parse_page_cards(pg_html)
+                if not pg_cards:
+                    break
+                pages_html.append(pg_html)
+                if len(pg_cards) < 40:
+                    break
+            except Exception as e:
+                errors.append(f"bilasolur.is page {pg}: {e}")
+                break
+
+    for pg_html in pages_html:
+        cards = parse_page_cards(pg_html)
         total_raw_cards += len(cards)
         for raw_href, card_body in cards:
             href = html.unescape(raw_href)
@@ -641,9 +648,10 @@ def fetch_bilasolur(cfg: dict[str, Any], exclusions: list[re.Pattern[str]]) -> t
                 continue
             raw_title = strip_tags(m_title.group(1))
 
-            m_tech = re.search(r'<div class="tech-details">(.*?)</div>\s*</div>', card_body, re.S)
-            tech_divs = [strip_tags(d) for d in re.findall(r"<div[^>]*>(.*?)</div>", m_tech.group(1), re.S)] if m_tech else []
-            tech_all = " · ".join(tech_divs)
+            # Capture full tech-details block cleanly up to car-section
+            m_tech = re.search(r'<div class="tech-details">(.*?)<div class="car-section">', card_body, re.S)
+            tech_raw = m_tech.group(1) if m_tech else ""
+            tech_all = strip_tags(tech_raw)
 
             if not re.search(r"\bRafmagn\b", tech_all, re.I):
                 continue
@@ -652,7 +660,8 @@ def fetch_bilasolur(cfg: dict[str, Any], exclusions: list[re.Pattern[str]]) -> t
             if not re.search(r"Fjórhjóladrif", tech_all, re.I):
                 continue
 
-            first_line = tech_divs[0] if tech_divs else ""
+            m_first = re.search(r"<div[^>]*>(.*?)</div>", tech_raw, re.S)
+            first_line = strip_tags(m_first.group(1)) if m_first else tech_all
             reg_month: int | None = None
             year = 0
             m_my = re.search(r"(\d{1,2})/(20\d{2})", first_line)
@@ -675,7 +684,7 @@ def fetch_bilasolur(cfg: dict[str, Any], exclusions: list[re.Pattern[str]]) -> t
             if mileage_km is not None and mileage_km > max_km:
                 continue
 
-            m_pblk = re.search(r'<div class="car-price">(.*?)</div>\s*(?:<div class="pills">|</div>)', card_body, re.S)
+            m_pblk = re.search(r'<div class="car-price">(.*?)(?:<div class="pills">|$)', card_body, re.S)
             p_html = m_pblk.group(1) if m_pblk else ""
             active_p_html = re.sub(r'<div[^>]*line-through[^>]*>.*?</div>', '', p_html, flags=re.S | re.I)
             price_nums = [int(p.replace(".", "")) for p in re.findall(r"(\d{1,2}\.\d{3}\.\d{3})", strip_tags(active_p_html))]
