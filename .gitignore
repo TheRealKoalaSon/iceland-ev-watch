@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+reports/daily_card.png
+reports/daily_board.pdf
+reports/preview_card.html
+reports/latest.html
