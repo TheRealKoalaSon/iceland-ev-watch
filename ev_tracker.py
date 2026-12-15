@@ -1,22 +1,25 @@
 #!/usr/bin/env python3
 """
-Icelandic Electric AWD SUV Daily Tracker (Interactive Web Dashboard Edition)
-----------------------------------------------------------------------------
+Icelandic Electric AWD SUV Daily Tracker (Full Buyer's Cockpit Edition)
+-----------------------------------------------------------------------
 Zero-dependency (Python 3.10+ stdlib) tracker that:
   1. Queries live Icelandic car portals per individual listing:
-     - allirbilar.is  (Iceland-wide dealer aggregator)
+     - allirbilar.is  (aggregates Bílaland/BL, Brimborg, Hekla, Askja, Bílasölur, etc.)
      - notadir.is     (Askja Notaðir JSON API with exact registration month)
      - auto.is        (Private & extra dealer listings)
-     - veldurafbil.is (Brand-new & EV-grant dealer offers in Iceland)
+     - veldurafbil.is (Brand-new & EV-grant dealer prices in Iceland)
   2. Filters to pure electric, AWD, <= 24 months old, <= 50,000 km, sorted by
      budget tier (<= 6M Primary, 6M-8.5M Tentative) and personal priority
      (#1 Kia EV5 -> #2 Hyundai Ioniq 5 -> #3 VW ID.4 -> Untested).
-  3. Computes day-over-day diffs (new listings, price drops, sold cars).
-  4. Publishes a responsive mobile-first interactive web app (`docs/index.html`)
-     for GitHub Pages (zero downloads; every car photo & name is clickable).
-  5. Renders a crisp Retina visual preview PNG (`reports/daily_card.png`) and
-     pushes a clean ntfy.sh alert to your phone that taps straight into the
-     live interactive web dashboard.
+  3. Tracks per-car price history & days on market in data/state.json (with
+     automatic carryover if a portal transiently rate-limits so cars are never
+     falsely reported as sold).
+  4. Computes live new-price benchmark & % saved on every used/demo listing.
+  5. Publishes a responsive mobile-first interactive web app (`docs/index.html`)
+     with Star/Hide controls (localStorage), collapsible Icelandic monthly loan
+     calculator, % saved pills, negotiation badges, and direct dealer links.
+  6. Renders a crisp Retina PNG preview (`reports/daily_card.png`) and sends a
+     clean ntfy.sh push notification that taps straight into the live web app.
 """
 
 from __future__ import annotations
@@ -60,6 +63,22 @@ AWD_MARKERS = re.compile(
     r"\b(?:awd|4wd|4x4|4motion|4matic|e-?4orce|quattro|dual\s*motor|fjórhjóladrif|80x|85x)\b",
     re.I,
 )
+
+ALLOWED_LISTING_DOMAINS = {
+    "allirbilar.is",
+    "www.allirbilar.is",
+    "notadir.is",
+    "www.notadir.is",
+    "auto.is",
+    "www.auto.is",
+    "veldurafbil.is",
+    "www.veldurafbil.is",
+}
+
+MONTH_MAP = {
+    "jan": 1, "feb": 2, "mar": 3, "apr": 4, "may": 5, "jun": 6,
+    "jul": 7, "aug": 8, "sep": 9, "oct": 10, "nov": 11, "dec": 12,
+}
 
 
 @dataclass
@@ -143,9 +162,7 @@ def resolve_next_img_src(src: str, base_origin: str) -> str:
         qs = urllib.parse.parse_qs(parsed.query)
         inner = (qs.get("url") or [""])[0]
         if inner:
-            if inner.startswith("http"):
-                return inner
-            return urllib.parse.urljoin(base_origin, inner)
+            return inner if inner.startswith("http") else urllib.parse.urljoin(base_origin, inner)
     if src.startswith("//"):
         return "https:" + src
     if src.startswith("/"):
@@ -153,8 +170,16 @@ def resolve_next_img_src(src: str, base_origin: str) -> str:
     return src
 
 
+def is_trusted_listing_url(url: str) -> bool:
+    try:
+        parsed = urllib.parse.urlparse(url)
+        return parsed.scheme == "https" and parsed.netloc.lower() in ALLOWED_LISTING_DOMAINS
+    except Exception:
+        return False
+
+
 # ---------------------------------------------------------------------------
-# Filtering, ranking & formatting helpers
+# Filtering, ranking, new-price savings & history helpers
 # ---------------------------------------------------------------------------
 
 def rolling_cutoff(max_age_months: int, today: date | None = None) -> tuple[int, int]:
@@ -258,6 +283,147 @@ def fmt_km_short(km: int | None) -> str:
         val = km / 1000
         return f"{val:.1f}k km" if km % 1000 >= 100 else f"{int(round(val))}k km"
     return f"{km} km"
+
+
+def build_new_price_benchmarks(listings: list[Listing], cfg: dict[str, Any]) -> dict[str, int]:
+    """Build model -> cheapest live new price map from veldurafbil.is, falling back to config.json."""
+    benchmarks: dict[str, int] = {}
+    for target in cfg.get("target_models", []):
+        if target.get("new_price_isk"):
+            benchmarks[target["name"]] = int(target["new_price_isk"])
+    for it in listings:
+        if it.category == "new_offer" and it.price_isk > 0:
+            prev = benchmarks.get(it.model_group)
+            if prev is None or it.price_isk < prev:
+                benchmarks[it.model_group] = it.price_isk
+    return benchmarks
+
+
+def compute_savings(item: Listing, benchmarks: dict[str, int], cfg: dict[str, Any]) -> dict[str, Any]:
+    """Compare a used/demo listing against its equivalent new price in Iceland."""
+    if item.category == "new_offer":
+        return {"new_price": item.price_isk, "saved_isk": 0, "saved_pct": 0.0, "label": ""}
+
+    meta = model_meta_map(cfg).get(item.model_group, {})
+    new_price = benchmarks.get(item.model_group, 0)
+    # Check trim-specific new price (e.g., Smart #5 Summit, Ioniq 5 Calligraphy, Peugeot E-5008 GT)
+    title_l = item.title.lower()
+    for trim_kw, trim_price in (meta.get("trim_new_prices") or {}).items():
+        if re.search(rf"\b{re.escape(trim_kw.lower())}\b", title_l):
+            new_price = max(new_price, int(trim_price))
+            break
+
+    if not new_price or new_price <= 0:
+        return {"new_price": 0, "saved_isk": 0, "saved_pct": 0.0, "label": ""}
+
+    saved_isk = new_price - item.price_isk
+    saved_pct = round((saved_isk / new_price) * 100.0, 1)
+    if saved_isk >= 1_000_000:
+        amt_txt = f"{saved_isk / 1_000_000:.2f}M"
+    elif saved_isk > 0:
+        amt_txt = f"{round(saved_isk / 1000)}k"
+    else:
+        amt_txt = "0"
+
+    if saved_isk > 0:
+        label = f"Save {amt_txt} (-{round(saved_pct)}%) vs {fmt_isk_short(new_price)} new"
+    elif saved_isk == 0:
+        label = f"Same as new ({fmt_isk_short(new_price)})"
+    else:
+        label = f"+{round(abs(saved_isk) / 1000)}k above new ({fmt_isk_short(new_price)})"
+
+    return {
+        "new_price": new_price,
+        "saved_isk": saved_isk,
+        "saved_pct": saved_pct,
+        "label": label,
+    }
+
+
+def parse_listed_date(listed_info: str, today: date) -> date | None:
+    """Parse dealer listing dates like 'Listed Oct 29' or 'Updated 2026-11-24'."""
+    if not listed_info:
+        return None
+    m_iso = re.search(r"(20\d{2})-(\d{2})-(\d{2})", listed_info)
+    if m_iso:
+        try:
+            return date(int(m_iso.group(1)), int(m_iso.group(2)), int(m_iso.group(3)))
+        except ValueError:
+            pass
+    m_mon = re.search(r"Listed\s+([A-Za-z]{3})\s+(\d{1,2})", listed_info, re.I)
+    if m_mon:
+        mon = MONTH_MAP.get(m_mon.group(1).lower())
+        day = int(m_mon.group(2))
+        if mon:
+            yr = today.year
+            try:
+                dt = date(yr, mon, day)
+                if dt > today:
+                    dt = date(yr - 1, mon, day)
+                return dt
+            except ValueError:
+                pass
+    return None
+
+
+def update_history(
+    prev_state: dict[str, Any],
+    listings: list[Listing],
+    run_date: str,
+) -> dict[str, dict[str, Any]]:
+    """Update persistent per-UID price history & first_seen date."""
+    today = date.fromisoformat(run_date)
+    history: dict[str, dict[str, Any]] = dict(prev_state.get("history", {}))
+
+    for it in listings:
+        entry = dict(history.get(it.uid) or {})
+        listed_dt = parse_listed_date(it.listed_info, today)
+        inferred_first = listed_dt.isoformat() if listed_dt else run_date
+
+        if not entry:
+            entry = {
+                "first_seen": inferred_first,
+                "tracked_since": run_date,
+                "last_seen": run_date,
+                "initial_price": it.price_isk,
+                "min_price": it.price_isk,
+                "max_price": it.price_isk,
+                "price_history": [{"date": run_date, "price": it.price_isk}],
+            }
+        else:
+            # If we discovered an earlier portal listing date, keep the earlier first_seen
+            if listed_dt and entry.get("first_seen") and inferred_first < entry["first_seen"]:
+                entry["first_seen"] = inferred_first
+            entry["last_seen"] = run_date
+            entry["min_price"] = min(int(entry.get("min_price", it.price_isk)), it.price_isk)
+            entry["max_price"] = max(int(entry.get("max_price", it.price_isk)), it.price_isk)
+            ph = list(entry.get("price_history") or [])
+            if not ph or int(ph[-1]["price"]) != it.price_isk:
+                ph.append({"date": run_date, "price": it.price_isk})
+            entry["price_history"] = ph[-20:]
+
+        history[it.uid] = entry
+
+    return history
+
+
+def listing_history_metrics(uid: str, price_isk: int, history: dict[str, dict[str, Any]], run_date: str) -> dict[str, Any]:
+    today = date.fromisoformat(run_date)
+    h = history.get(uid) or {}
+    first_seen = h.get("first_seen") or run_date
+    try:
+        days_on_market = max(0, (today - date.fromisoformat(first_seen)).days)
+    except ValueError:
+        days_on_market = 0
+    initial_price = int(h.get("initial_price") or price_isk)
+    price_drop_isk = initial_price - price_isk  # positive means dropped
+    return {
+        "first_seen": first_seen,
+        "days_on_market": days_on_market,
+        "initial_price": initial_price,
+        "price_drop_isk": price_drop_isk,
+        "price_history": h.get("price_history") or [{"date": run_date, "price": price_isk}],
+    }
 
 
 # ---------------------------------------------------------------------------
@@ -713,29 +879,8 @@ def fetch_veldurafbil(cfg: dict[str, Any], exclusions: list[re.Pattern[str]]) ->
 
 
 # ---------------------------------------------------------------------------
-# Deduplication & Diff Engine
+# Deduplication, State & Diff Engine
 # ---------------------------------------------------------------------------
-
-ALLOWED_LISTING_DOMAINS = {
-    "allirbilar.is",
-    "www.allirbilar.is",
-    "notadir.is",
-    "www.notadir.is",
-    "auto.is",
-    "www.auto.is",
-    "veldurafbil.is",
-    "www.veldurafbil.is",
-}
-
-
-def is_trusted_listing_url(url: str) -> bool:
-    """Strictly verify every outbound car link uses HTTPS on an allowlisted Icelandic portal."""
-    try:
-        parsed = urllib.parse.urlparse(url)
-        return parsed.scheme == "https" and parsed.netloc.lower() in ALLOWED_LISTING_DOMAINS
-    except Exception:
-        return False
-
 
 def deduplicate(listings: list[Listing]) -> list[Listing]:
     priority = {"notadir.is": 0, "allirbilar.is": 1, "auto.is": 2, "veldurafbil.is": 3}
@@ -764,15 +909,18 @@ def deduplicate(listings: list[Listing]) -> list[Listing]:
 
 def load_state() -> dict[str, Any]:
     if not STATE_PATH.exists():
-        return {"last_run": None, "listings": {}}
-    return json.loads(STATE_PATH.read_text(encoding="utf-8"))
+        return {"last_run": None, "listings": {}, "history": {}}
+    data = json.loads(STATE_PATH.read_text(encoding="utf-8"))
+    data.setdefault("history", {})
+    return data
 
 
-def save_state(listings: list[Listing], now_iso: str) -> None:
+def save_state(listings: list[Listing], history: dict[str, dict[str, Any]], now_iso: str) -> None:
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     payload = {
         "last_run": now_iso,
         "listings": {item.uid: asdict(item) for item in listings},
+        "history": history,
     }
     STATE_PATH.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
 
@@ -823,15 +971,21 @@ def compute_diff(prev_state: dict[str, Any], current: list[Listing]) -> dict[str
 def build_interactive_webapp(
     listings: list[Listing],
     diff: dict[str, Any],
+    history: dict[str, dict[str, Any]],
+    benchmarks: dict[str, int],
     cfg: dict[str, Any],
     run_date: str,
     run_time_utc: str,
 ) -> str:
-    """Build a responsive mobile-first web dashboard where every car card is directly clickable."""
     meta_by_model = model_meta_map(cfg)
     primary_cap = cfg["primary_max_price_isk"]
     tentative_cap = cfg["tentative_max_price_isk"]
     cut_y, cut_m = rolling_cutoff(cfg["max_age_months"])
+    loan_defaults = cfg.get("loan_defaults") or {
+        "down_payment_isk": 2000000,
+        "term_years": 7,
+        "annual_rate_pct": 9.85,
+    }
 
     used_all = sort_by_priority([x for x in listings if x.category == "used_demo"], cfg)
     new_all = sort_by_priority([x for x in listings if x.category == "new_offer"], cfg)
@@ -842,6 +996,8 @@ def build_interactive_webapp(
     def pack_item(it: Listing) -> dict[str, Any]:
         meta = meta_by_model.get(it.model_group, {})
         prio = model_priority(it.model_group, cfg)
+        sav = compute_savings(it, benchmarks, cfg)
+        hm = listing_history_metrics(it.uid, it.price_isk, history, run_date)
         return {
             "uid": it.uid,
             "category": it.category,
@@ -852,6 +1008,15 @@ def build_interactive_webapp(
             "price": it.price_isk,
             "priceShort": fmt_isk_short(it.price_isk),
             "priceFull": fmt_isk(it.price_isk),
+            "newPrice": sav["new_price"],
+            "newPriceShort": fmt_isk_short(sav["new_price"]) if sav["new_price"] else "",
+            "savedIsk": sav["saved_isk"],
+            "savedPct": sav["saved_pct"],
+            "savedLabel": sav["label"],
+            "daysOnMarket": hm["days_on_market"],
+            "firstSeen": hm["first_seen"],
+            "priceDropIsk": hm["price_drop_isk"],
+            "priceHistory": hm["price_history"],
             "km": it.mileage_km if it.mileage_km is not None else -1,
             "kmShort": fmt_km_short(it.mileage_km),
             "dealer": it.dealer,
@@ -875,6 +1040,7 @@ def build_interactive_webapp(
         "tentativeCap": tentative_cap,
         "maxKm": cfg["max_mileage_km"],
         "cutoff": f"{cut_y}-{cut_m:02d}+",
+        "loanDefaults": loan_defaults,
         "counts": {
             "usedPrimary": used_p_cnt,
             "usedTentative": used_t_cnt,
@@ -938,9 +1104,9 @@ def build_interactive_webapp(
     background: linear-gradient(165deg, #0b1120 0%, #111827 55%, #0f172a 100%);
     color: var(--text);
     min-height: 100vh;
-    padding: max(16px, env(safe-area-inset-top)) 14px max(28px, env(safe-area-inset-bottom));
+    padding: max(16px, env(safe-area-inset-top)) 14px max(32px, env(safe-area-inset-bottom));
   }}
-  .wrap {{ max-width: 760px; width: 100%; margin: 0 auto; }}
+  .wrap {{ max-width: 780px; width: 100%; margin: 0 auto; }}
   a {{ color: inherit; text-decoration: none; }}
 
   .header {{ display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 10px; }}
@@ -952,11 +1118,8 @@ def build_interactive_webapp(
   }}
   .sub {{ font-size: 12px; color: var(--muted); margin-bottom: 14px; line-height: 1.4; }}
 
-  .kpis {{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }}
-  .kpi {{
-    background: var(--card); border: 1px solid var(--border);
-    border-radius: 12px; padding: 10px 10px; text-align: left;
-  }}
+  .kpis {{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }}
+  .kpi {{ background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px; }}
   .kpi.glow {{ border-color: rgba(16, 185, 129, 0.55); background: rgba(6, 78, 59, 0.35); }}
   .kpi-num {{ font-size: 22px; font-weight: 800; line-height: 1.1; }}
   .kpi-num.emerald {{ color: var(--emerald); }}
@@ -965,37 +1128,58 @@ def build_interactive_webapp(
   .kpi-num.rose {{ color: var(--rose); }}
   .kpi-lbl {{ font-size: 10px; font-weight: 700; color: var(--muted); margin-top: 3px; text-transform: uppercase; letter-spacing: 0.3px; }}
 
+  .loan-panel {{
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    margin-bottom: 12px; overflow: hidden;
+  }}
+  .loan-toggle {{
+    width: 100%; background: none; border: none; color: var(--text); cursor: pointer;
+    padding: 11px 14px; display: flex; justify-content: space-between; align-items: center;
+    font-size: 12.5px; font-weight: 700;
+  }}
+  .loan-toggle span.muted {{ color: var(--muted); font-weight: 600; font-size: 11.5px; }}
+  .loan-body {{ display: none; padding: 0 14px 14px; border-top: 1px solid rgba(148,163,184,0.12); }}
+  .loan-body.open {{ display: block; }}
+  .loan-grid {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }}
+  .loan-field label {{ display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); font-weight: 600; margin-bottom: 5px; }}
+  .loan-field strong {{ color: var(--cyan); }}
+  .loan-field input[type="range"] {{ width: 100%; accent-color: #38bdf8; cursor: pointer; }}
+  .term-btns {{ display: flex; gap: 6px; }}
+  .term-btn {{
+    flex: 1; background: rgba(15,23,42,0.7); color: #cbd5e1; border: 1px solid var(--border);
+    border-radius: 8px; padding: 5px 0; font-size: 11.5px; font-weight: 700; cursor: pointer;
+  }}
+  .term-btn.active {{ background: #0284c7; border-color: #38bdf8; color: #fff; }}
+
   .diff-box {{
     background: var(--card); border: 1px solid var(--border);
-    border-radius: 14px; padding: 12px 14px; margin-bottom: 16px; font-size: 13px;
+    border-radius: 14px; padding: 12px 14px; margin-bottom: 14px; font-size: 13px;
   }}
   .diff-box.hot {{ border-color: rgba(52, 211, 153, 0.45); }}
-  .diff-title {{ font-size: 11px; font-weight: 800; letter-spacing: 0.9px; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }}
+  .diff-title {{ font-size: 11px; font-weight: 800; letter-spacing: 0.9px; text-transform: uppercase; color: var(--muted); margin-bottom: 7px; }}
   .diff-row {{ display: flex; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px solid rgba(148,163,184,0.1); }}
   .diff-row:first-of-type {{ border-top: none; padding-top: 0; }}
   .diff-link {{ flex: 1; font-weight: 600; color: #f1f5f9; }}
-  .diff-link:hover {{ color: var(--cyan); }}
   .diff-price {{ font-weight: 800; white-space: nowrap; }}
-  .tag {{ font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 5px; letter-spacing: 0.4px; }}
+  .tag {{ font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 5px; }}
   .tag.emerald {{ background: #059669; color: #ecfdf5; }}
   .tag.amber {{ background: #d97706; color: #fffbeb; }}
   .tag.rose {{ background: #e11d48; color: #fff1f2; }}
 
   .controls {{
     display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-    gap: 8px; margin-bottom: 14px; position: sticky; top: 0; z-index: 10;
-    background: rgba(11, 17, 32, 0.88); backdrop-filter: blur(10px);
-    padding: 8px 0;
+    gap: 8px; margin-bottom: 12px; position: sticky; top: 0; z-index: 20;
+    background: rgba(11, 17, 32, 0.9); backdrop-filter: blur(10px); padding: 8px 0;
   }}
-  .tabs {{ display: flex; gap: 6px; overflow-x: auto; }}
+  .tabs {{ display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }}
   .tab {{
-    background: rgba(30, 41, 59, 0.8); color: #cbd5e1; border: 1px solid var(--border);
-    border-radius: 999px; padding: 7px 13px; font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    background: rgba(30, 41, 59, 0.85); color: #cbd5e1; border: 1px solid var(--border);
+    border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
   }}
   .tab.active {{ background: #0284c7; border-color: #38bdf8; color: #fff; }}
   .sort-sel {{
     background: rgba(30, 41, 59, 0.95); color: #e2e8f0; border: 1px solid var(--border);
-    border-radius: 999px; padding: 7px 12px; font-size: 12px; font-weight: 600; cursor: pointer;
+    border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 600; cursor: pointer;
   }}
 
   .sec-hdr {{
@@ -1004,42 +1188,62 @@ def build_interactive_webapp(
   }}
   .list {{ display: flex; flex-direction: column; gap: 11px; }}
   .car-card {{
-    display: flex; gap: 12px; padding: 11px;
+    position: relative; display: flex; gap: 12px; padding: 11px;
     background: var(--card); border: 1px solid var(--border);
     border-radius: 15px; transition: transform 0.12s ease, border-color 0.15s ease;
   }}
-  .car-card:hover, .car-card:active {{ transform: translateY(-1px); border-color: rgba(56, 189, 248, 0.55); }}
+  .car-card:hover {{ border-color: rgba(56, 189, 248, 0.55); }}
   .car-card.primary {{
     border-color: rgba(52, 211, 153, 0.55);
     background: linear-gradient(135deg, rgba(6, 78, 59, 0.42), rgba(30, 41, 59, 0.85));
   }}
+  .car-card.starred {{ box-shadow: 0 0 0 1px rgba(250, 204, 21, 0.55); }}
+
   .thumb {{
-    position: relative; width: 148px; height: 106px; flex-shrink: 0;
+    position: relative; width: 156px; height: 118px; flex-shrink: 0;
     border-radius: 10px; overflow: hidden; background: #1e293b;
   }}
   .thumb img {{ width: 100%; height: 100%; object-fit: cover; display: block; }}
-  .pill {{
-    position: absolute; font-size: 9px; font-weight: 800; padding: 2px 6px;
-    border-radius: 5px; letter-spacing: 0.4px;
-  }}
+  .pill {{ position: absolute; font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 5px; letter-spacing: 0.4px; }}
   .pill.top {{ top: 6px; left: 6px; }}
   .pill.bot {{ bottom: 6px; left: 6px; }}
   .pill.primary {{ background: #10b981; color: #022c22; }}
-  .pill.tentative {{ background: rgba(15, 23, 42, 0.84); color: var(--amber); border: 1px solid rgba(251, 191, 36, 0.45); }}
+  .pill.tentative {{ background: rgba(15, 23, 42, 0.85); color: var(--amber); border: 1px solid rgba(251, 191, 36, 0.45); }}
   .pill.new-offer {{ background: rgba(14, 165, 233, 0.92); color: #082f49; }}
   .pill.p1 {{ background: #f59e0b; color: #1c1917; }}
   .pill.p2 {{ background: #38bdf8; color: #082f49; }}
   .pill.p3 {{ background: #a78bfa; color: #1e1b4b; }}
   .pill.p-other {{ background: rgba(15, 23, 42, 0.8); color: #94a3b8; border: 1px solid rgba(148, 163, 184, 0.3); }}
 
+  .card-actions {{
+    position: absolute; top: 6px; right: 6px; display: flex; gap: 5px; z-index: 5;
+  }}
+  .act-btn {{
+    width: 28px; height: 28px; border-radius: 8px; border: 1px solid rgba(148,163,184,0.28);
+    background: rgba(15, 23, 42, 0.82); color: #cbd5e1; font-size: 13px;
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+  }}
+  .act-btn.starred {{ background: rgba(245, 158, 11, 0.25); border-color: #fbbf24; color: #fbbf24; }}
+  .act-btn:hover {{ border-color: #38bdf8; }}
+
   .body {{ flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; }}
   .top-row {{ display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }}
   .title {{ font-size: 14.5px; font-weight: 700; line-height: 1.25; }}
+  .price-col {{ text-align: right; flex-shrink: 0; }}
   .price {{ font-size: 15.5px; font-weight: 800; white-space: nowrap; }}
   .price.primary {{ color: var(--emerald); }}
   .price.tentative {{ color: var(--amber); }}
   .price.new-offer {{ color: var(--cyan); }}
+  .monthly {{ font-size: 11px; font-weight: 700; color: #94a3b8; margin-top: 1px; white-space: nowrap; }}
   .meta {{ font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.35; }}
+
+  .deal-badges {{ display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }}
+  .deal-pill {{ font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 6px; }}
+  .deal-pill.good {{ background: rgba(16, 185, 129, 0.18); color: #34d399; border: 1px solid rgba(52, 211, 153, 0.35); }}
+  .deal-pill.mid {{ background: rgba(56, 189, 248, 0.14); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.3); }}
+  .deal-pill.warn {{ background: rgba(244, 63, 94, 0.16); color: #fda4af; border: 1px solid rgba(251, 113, 133, 0.35); }}
+  .deal-pill.dom {{ background: rgba(245, 158, 11, 0.14); color: #fcd34d; border: 1px solid rgba(251, 191, 36, 0.3); }}
+  .deal-pill.drop {{ background: rgba(16, 185, 129, 0.25); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.5); }}
 
   .bar-wrap {{ margin: 7px 0 5px; }}
   .bar-track {{ position: relative; height: 6px; background: rgba(15, 23, 42, 0.85); border-radius: 999px; }}
@@ -1056,15 +1260,36 @@ def build_interactive_webapp(
     background: rgba(15, 23, 42, 0.65); border: 1px solid rgba(148, 163, 184, 0.18);
     padding: 2px 7px; border-radius: 6px;
   }}
-  .cta {{ font-size: 11px; font-weight: 700; color: var(--cyan); margin-top: 4px; }}
+  .cta {{ font-size: 11px; font-weight: 700; color: var(--cyan); margin-top: 5px; }}
   .empty {{ padding: 24px; text-align: center; color: var(--muted); background: var(--card); border-radius: 14px; font-size: 13.5px; }}
-  .footer {{ margin-top: 22px; font-size: 11px; color: #64748b; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; }}
+
+  .dealers {{
+    margin-top: 20px; padding: 12px 14px; background: rgba(30, 41, 59, 0.55);
+    border: 1px solid var(--border); border-radius: 14px;
+  }}
+  .dealers-title {{ font-size: 10.5px; font-weight: 800; letter-spacing: 0.9px; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }}
+  .dealer-links {{ display: flex; flex-wrap: wrap; gap: 7px; }}
+  .dealer-chip {{
+    font-size: 12px; font-weight: 700; color: #e2e8f0;
+    background: rgba(15, 23, 42, 0.78); border: 1px solid rgba(148, 163, 184, 0.22);
+    padding: 6px 11px; border-radius: 999px;
+  }}
+  .dealer-chip:hover {{ border-color: var(--cyan); color: var(--cyan); }}
+
+  .hidden-bar {{
+    margin-top: 14px; display: flex; justify-content: center;
+  }}
+  .hidden-btn {{
+    background: none; border: 1px solid var(--border); color: var(--muted);
+    border-radius: 999px; padding: 6px 14px; font-size: 12px; font-weight: 600; cursor: pointer;
+  }}
+  .footer {{ margin-top: 16px; font-size: 11px; color: #64748b; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; }}
 
   @media (max-width: 560px) {{
     .car-card {{ flex-direction: column; gap: 10px; }}
-    .thumb {{ width: 100%; height: 185px; }}
+    .thumb {{ width: 100%; height: 190px; }}
     .kpis {{ grid-template-columns: repeat(2, 1fr); }}
-    .top-row {{ gap: 6px; }}
+    .loan-grid {{ grid-template-columns: 1fr; }}
     .title {{ font-size: 14px; }}
     .price {{ font-size: 14.5px; }}
   }}
@@ -1082,38 +1307,112 @@ def build_interactive_webapp(
   <div class="sub" id="subLine"></div>
 
   <div class="kpis" id="kpis"></div>
+
+  <div class="loan-panel">
+    <button class="loan-toggle" id="loanToggle" type="button">
+      <span>Arion Gr&aelig;nt b&iacute;lal&aacute;n Estimator (ISK/mo)</span>
+      <span class="muted" id="loanSummary"></span>
+    </button>
+    <div class="loan-body" id="loanBody">
+      <div class="loan-grid">
+        <div class="loan-field">
+          <label><span>Down payment</span><strong id="dpVal"></strong></label>
+          <input type="range" id="dpRange" min="0" max="6000000" step="250000" />
+        </div>
+        <div class="loan-field">
+          <label><span>Arion EV rate (std -0.60%)</span><strong id="rateVal"></strong></label>
+          <input type="range" id="rateRange" min="5" max="13" step="0.05" />
+        </div>
+        <div class="loan-field">
+          <label><span>Loan term</span><strong id="termVal"></strong></label>
+          <div class="term-btns" id="termBtns">
+            <button type="button" class="term-btn" data-term="3">3 yr</button>
+            <button type="button" class="term-btn" data-term="5">5 yr</button>
+            <button type="button" class="term-btn" data-term="7">7 yr</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="diffContainer"></div>
 
   <div class="controls">
     <div class="tabs" id="tabs">
       <button class="tab active" data-filter="all">All</button>
+      <button class="tab" data-filter="starred">&#9733; Starred</button>
       <button class="tab" data-filter="primary">&le; 6.0M</button>
       <button class="tab" data-filter="used_demo">Used &amp; Demo</button>
       <button class="tab" data-filter="new_offer">New Offers</button>
     </div>
     <select class="sort-sel" id="sortSel" aria-label="Sort cars">
       <option value="priority">Sort: My Priority (#1 EV5)</option>
+      <option value="savings">Sort: Biggest % Saved</option>
       <option value="price">Sort: Lowest Price</option>
+      <option value="dom">Sort: Longest on Market</option>
       <option value="km">Sort: Lowest Mileage</option>
     </select>
   </div>
 
   <div id="cardsRoot"></div>
+  <div class="hidden-bar" id="hiddenBar"></div>
+
+  <div class="dealers">
+    <div class="dealers-title">Direct Icelandic Dealer Showrooms</div>
+    <div class="dealer-links">
+      <a class="dealer-chip" href="https://notadir.is/" target="_blank" rel="noopener">Askja Notaðir (Kia/XPeng/Smart) &rarr;</a>
+      <a class="dealer-chip" href="https://bilaland.is/" target="_blank" rel="noopener">Bílaland / BL (Hyundai/Nissan/Hongqi) &rarr;</a>
+      <a class="dealer-chip" href="https://notadir.brimborg.is/" target="_blank" rel="noopener">Brimborg (Peugeot/Ford) &rarr;</a>
+      <a class="dealer-chip" href="https://www.hekla.is/is/bilar/notadir-bilar" target="_blank" rel="noopener">Hekla (Skoda/VW) &rarr;</a>
+    </div>
+  </div>
 
   <div class="footer">
-    <span>Tap any car card to open the live listing &bull; Updated daily 08:00 Iceland time</span>
+    <span>Tap any card to open listing &bull; Updated daily 08:00 Iceland time</span>
     <span>2-crate target: 102 &times; 67.5 &times; 47 cm</span>
   </div>
 </div>
 
 <script>
 const DATA = {data_json};
+const LS_STAR = 'ev_watch_starred_v1';
+const LS_HIDE = 'ev_watch_hidden_v1';
+const LS_LOAN = 'ev_watch_loan_v2';
 
+let starred = new Set(JSON.parse(localStorage.getItem(LS_STAR) || '[]'));
+let hidden = new Set(JSON.parse(localStorage.getItem(LS_HIDE) || '[]'));
+let showHidden = false;
 let activeFilter = 'all';
 let activeSort = 'priority';
+let loan = Object.assign(
+  {{ down: DATA.loanDefaults.down_payment_isk, term: DATA.loanDefaults.term_years, rate: DATA.loanDefaults.annual_rate_pct }},
+  JSON.parse(localStorage.getItem(LS_LOAN) || '{{}}')
+);
 
 function esc(s) {{
   return String(s ?? '').replace(/[&<>"']/g, m => ({{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}}[m]));
+}}
+
+function calcMonthly(priceIsk) {{
+  const principal = Math.max(0, priceIsk - loan.down);
+  if (principal <= 0) return 'Cash / 0 kr./mo';
+  const r = (loan.rate / 100) / 12;
+  const n = loan.term * 12;
+  const pmt = r > 0 ? principal * (r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1) : principal / n;
+  const rounded = Math.round(pmt / 500) * 500;
+  return `~${{rounded.toLocaleString('de-DE')}} kr./mo`;
+}}
+
+function syncLoanUI() {{
+  document.getElementById('dpRange').value = loan.down;
+  document.getElementById('rateRange').value = loan.rate;
+  document.getElementById('dpVal').textContent = `${{(loan.down / 1e6).toFixed(2)}}M ISK`;
+  document.getElementById('rateVal').textContent = `${{Number(loan.rate).toFixed(2)}}%`;
+  document.getElementById('termVal').textContent = `${{loan.term}} years`;
+  document.getElementById('loanSummary').textContent =
+    `${{(loan.down / 1e6).toFixed(1)}}M down · ${{loan.term}}y @ ${{Number(loan.rate).toFixed(1)}}%`;
+  document.querySelectorAll('.term-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.term) === loan.term));
+  localStorage.setItem(LS_LOAN, JSON.stringify(loan));
 }}
 
 function renderHeader() {{
@@ -1172,21 +1471,27 @@ function renderDiff() {{
 
 function sortList(arr) {{
   return [...arr].sort((a, b) => {{
+    if (activeSort === 'savings') return (b.savedPct - a.savedPct) || (a.price - b.price);
     if (activeSort === 'price') return a.price - b.price || a.priority - b.priority;
+    if (activeSort === 'dom') return (b.daysOnMarket - a.daysOnMarket) || (a.price - b.price);
     if (activeSort === 'km') {{
       const ka = a.km < 0 ? 999999 : a.km;
       const kb = b.km < 0 ? 999999 : b.km;
       return ka - kb || a.price - b.price;
     }}
+    const sa = starred.has(a.uid) ? 0 : 1;
+    const sb = starred.has(b.uid) ? 0 : 1;
     const ta = a.tier === 'primary' ? 0 : 1;
     const tb = b.tier === 'primary' ? 0 : 1;
-    return ta - tb || a.priority - b.priority || a.price - b.price;
+    return sa - sb || ta - tb || a.priority - b.priority || a.price - b.price;
   }});
 }}
 
 function cardHtml(it) {{
   const isNew = it.category === 'new_offer';
   const isPrimary = it.tier === 'primary';
+  const isStar = starred.has(it.uid);
+  const isHid = hidden.has(it.uid);
   const pct = Math.min(100, Math.max(6, (it.price / DATA.tentativeCap) * 100));
   const mark = (DATA.primaryCap / DATA.tentativeCap) * 100;
   const prioCls = it.priority <= 3 ? `p${{it.priority}}` : 'p-other';
@@ -1194,9 +1499,23 @@ function cardHtml(it) {{
     ? `<span class="pill top new-offer">${{it.extra.toLowerCase().includes('grant') ? 'NEW · EV GRANT' : 'NEW OFFER'}}</span>`
     : `<span class="pill top ${{isPrimary ? 'primary' : 'tentative'}}">${{isPrimary ? 'TARGET <=6M' : 'TENTATIVE'}}</span>`;
   const priceCls = isNew ? 'new-offer' : (isPrimary ? 'primary' : 'tentative');
+
   const metaParts = [it.kmShort, it.dealer];
   if (it.listedInfo) metaParts.push(it.listedInfo.split(' · ')[0]);
   if (isNew && it.extra) metaParts.push(it.extra);
+
+  // New-price savings + days on market + tracked price drops
+  const dealPills = [];
+  if (!isNew && it.savedLabel) {{
+    const sCls = it.savedPct >= 10 ? 'good' : (it.savedPct > 0 ? 'mid' : 'warn');
+    dealPills.push(`<span class="deal-pill ${{sCls}}">${{esc(it.savedLabel)}}</span>`);
+  }}
+  if (!isNew && it.daysOnMarket > 0) {{
+    dealPills.push(`<span class="deal-pill dom">${{it.daysOnMarket}}d on market</span>`);
+  }}
+  if (it.priceDropIsk > 0) {{
+    dealPills.push(`<span class="deal-pill drop">Down ${{Math.round(it.priceDropIsk/1000)}}k tracked</span>`);
+  }}
 
   const specs = [
     it.clearance ? `<span class="spec">Clearance: ${{esc(it.clearance)}}</span>` : '',
@@ -1205,19 +1524,27 @@ function cardHtml(it) {{
   ].filter(Boolean).join('');
 
   return `
-    <a class="car-card ${{isPrimary && !isNew ? 'primary' : ''}}" href="${{esc(it.url)}}" target="_blank" rel="noopener">
+    <a class="car-card ${{isPrimary && !isNew ? 'primary' : ''}} ${{isStar ? 'starred' : ''}}" href="${{esc(it.url)}}" target="_blank" rel="noopener">
       <div class="thumb">
         <img src="${{esc(it.image)}}" alt="${{esc(it.title)}}" loading="lazy" onerror="this.onerror=null;this.src='${{esc(it.fallbackImage)}}'" />
         ${{topPill}}
         <span class="pill bot ${{prioCls}}">${{esc(it.priorityLabel)}}</span>
+        <div class="card-actions">
+          <button type="button" class="act-btn ${{isStar ? 'starred' : ''}}" data-action="star" data-uid="${{esc(it.uid)}}" title="Star favorite">&#9733;</button>
+          <button type="button" class="act-btn" data-action="hide" data-uid="${{esc(it.uid)}}" title="${{isHid ? 'Restore car' : 'Hide car'}}">${{isHid ? '&#8634;' : '&times;'}}</button>
+        </div>
       </div>
       <div class="body">
         <div>
           <div class="top-row">
             <div class="title">${{esc(it.title)}}</div>
-            <div class="price ${{priceCls}}">${{esc(it.priceShort)}}</div>
+            <div class="price-col">
+              <div class="price ${{priceCls}}">${{esc(it.priceShort)}}</div>
+              <div class="monthly">${{esc(calcMonthly(it.price))}}</div>
+            </div>
           </div>
           <div class="meta">${{esc(metaParts.filter(Boolean).join(' · '))}}</div>
+          ${{dealPills.length ? `<div class="deal-badges">${{dealPills.join('')}}</div>` : ''}}
         </div>
         <div class="bar-wrap">
           <div class="bar-track">
@@ -1234,17 +1561,19 @@ function cardHtml(it) {{
 
 function renderCards() {{
   const root = document.getElementById('cardsRoot');
-  let filtered = DATA.items;
-  if (activeFilter === 'primary') filtered = DATA.items.filter(x => x.tier === 'primary');
-  else if (activeFilter === 'used_demo') filtered = DATA.items.filter(x => x.category === 'used_demo');
-  else if (activeFilter === 'new_offer') filtered = DATA.items.filter(x => x.category === 'new_offer');
+  const visibleItems = showHidden ? DATA.items.filter(x => hidden.has(x.uid)) : DATA.items.filter(x => !hidden.has(x.uid));
 
-  if (!filtered.length) {{
-    root.innerHTML = `<div class="empty">No cars currently match this filter.</div>`;
-    return;
+  let filtered = visibleItems;
+  if (!showHidden) {{
+    if (activeFilter === 'starred') filtered = visibleItems.filter(x => starred.has(x.uid));
+    else if (activeFilter === 'primary') filtered = visibleItems.filter(x => x.tier === 'primary');
+    else if (activeFilter === 'used_demo') filtered = visibleItems.filter(x => x.category === 'used_demo');
+    else if (activeFilter === 'new_offer') filtered = visibleItems.filter(x => x.category === 'new_offer');
   }}
 
-  if (activeFilter === 'all') {{
+  if (!filtered.length) {{
+    root.innerHTML = `<div class="empty">${{showHidden ? 'No hidden cars.' : 'No cars currently match this filter.'}}</div>`;
+  }} else if (activeFilter === 'all' && !showHidden) {{
     const used = sortList(filtered.filter(x => x.category === 'used_demo'));
     const news = sortList(filtered.filter(x => x.category === 'new_offer'));
     let html = '';
@@ -1254,24 +1583,75 @@ function renderCards() {{
     html += `<div class="list">${{news.map(cardHtml).join('')}}</div>`;
     root.innerHTML = html;
   }} else {{
-    const sorted = sortList(filtered);
-    root.innerHTML = `<div class="list">${{sorted.map(cardHtml).join('')}}</div>`;
+    const hdr = showHidden ? `<div class="sec-hdr"><span>Hidden Cars (${{filtered.length}})</span><span>Tap &#8634; to restore</span></div>` : '';
+    root.innerHTML = hdr + `<div class="list">${{sortList(filtered).map(cardHtml).join('')}}</div>`;
+  }}
+
+  // Update hidden toggle bar
+  const hiddenCount = DATA.items.filter(x => hidden.has(x.uid)).length;
+  const hBar = document.getElementById('hiddenBar');
+  if (hiddenCount > 0 || showHidden) {{
+    hBar.innerHTML = `<button type="button" class="hidden-btn" id="toggleHiddenBtn">${{showHidden ? 'Back to active cars' : `Show hidden cars (${{hiddenCount}})`}}</button>`;
+  }} else {{
+    hBar.innerHTML = '';
   }}
 }}
+
+document.getElementById('cardsRoot').addEventListener('click', e => {{
+  const btn = e.target.closest('.act-btn');
+  if (!btn) return;
+  e.preventDefault();
+  e.stopPropagation();
+  const uid = btn.dataset.uid;
+  if (btn.dataset.action === 'star') {{
+    if (starred.has(uid)) starred.delete(uid); else starred.add(uid);
+    localStorage.setItem(LS_STAR, JSON.stringify([...starred]));
+  }} else if (btn.dataset.action === 'hide') {{
+    if (hidden.has(uid)) hidden.delete(uid); else hidden.add(uid);
+    localStorage.setItem(LS_HIDE, JSON.stringify([...hidden]));
+    if (showHidden && hidden.size === 0) showHidden = false;
+  }}
+  renderCards();
+}});
+
+document.getElementById('hiddenBar').addEventListener('click', e => {{
+  if (e.target.id === 'toggleHiddenBtn') {{
+    showHidden = !showHidden;
+    renderCards();
+  }}
+}});
 
 document.getElementById('tabs').addEventListener('click', e => {{
   const btn = e.target.closest('.tab');
   if (!btn) return;
+  showHidden = false;
   document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
   activeFilter = btn.dataset.filter;
   renderCards();
 }});
+
 document.getElementById('sortSel').addEventListener('change', e => {{
   activeSort = e.target.value;
   renderCards();
 }});
 
+document.getElementById('loanToggle').addEventListener('click', () => {{
+  document.getElementById('loanBody').classList.toggle('open');
+}});
+document.getElementById('dpRange').addEventListener('input', e => {{
+  loan.down = Number(e.target.value); syncLoanUI(); renderCards();
+}});
+document.getElementById('rateRange').addEventListener('input', e => {{
+  loan.rate = Number(e.target.value); syncLoanUI(); renderCards();
+}});
+document.getElementById('termBtns').addEventListener('click', e => {{
+  const b = e.target.closest('.term-btn');
+  if (!b) return;
+  loan.term = Number(b.dataset.term); syncLoanUI(); renderCards();
+}});
+
+syncLoanUI();
 renderHeader();
 renderDiff();
 renderCards();
@@ -1304,10 +1684,11 @@ def find_browser_exe() -> str | None:
 def build_preview_card_html(
     listings: list[Listing],
     diff: dict[str, Any],
+    history: dict[str, dict[str, Any]],
+    benchmarks: dict[str, int],
     cfg: dict[str, Any],
     run_date: str,
 ) -> tuple[str, int]:
-    """Compact dark-mode PNG graphic preview card attached to the ntfy notification."""
     meta_by_model = model_meta_map(cfg)
     used_p = sort_by_priority([x for x in listings if x.category == "used_demo" and x.tier == "primary"], cfg)
     used_t = sort_by_priority([x for x in listings if x.category == "used_demo" and x.tier == "tentative"], cfg)
@@ -1356,7 +1737,7 @@ def build_preview_card_html(
             change_rows += 1
         changes_html = f'<div class="banner active">{"".join(pills)}</div>'
     else:
-        changes_html = '<div class="banner calm"><span class="dot slate"></span><div><strong>No changes since yesterday</strong> — tap notification to browse &amp; click any car.</div></div>'
+        changes_html = '<div class="banner calm"><span class="dot slate"></span><div><strong>No changes since yesterday</strong> — tap notification to open interactive EV Watch app.</div></div>'
 
     used_cards_html: list[str] = []
     if not used_shown:
@@ -1369,6 +1750,16 @@ def build_preview_card_html(
             pct = min(100.0, max(6.0, (it.price_isk / tentative_cap) * 100.0))
             target_mark = (primary_cap / tentative_cap) * 100.0
             meta = meta_by_model.get(it.model_group, {})
+            sav = compute_savings(it, benchmarks, cfg)
+            hm = listing_history_metrics(it.uid, it.price_isk, history, run_date)
+
+            sav_cls = "good" if sav["saved_pct"] >= 10 else ("mid" if sav["saved_pct"] > 0 else "warn")
+            deal_tags = []
+            if sav["label"]:
+                deal_tags.append(f'<span class="deal {sav_cls}">{esc(sav["label"])}</span>')
+            if hm["days_on_market"] > 0:
+                deal_tags.append(f'<span class="deal dom">{hm["days_on_market"]}d on market</span>')
+
             badges = [
                 f'<span class="spec">Clearance: {esc(meta["clearance"])}</span>' if meta.get("clearance") else "",
                 f'<span class="spec">Boot: {esc(meta["boot"])}</span>' if meta.get("boot") else "",
@@ -1376,7 +1767,7 @@ def build_preview_card_html(
             ]
             img_src = img_cache.get(it.uid, "")
             img_tag = f'<img src="{img_src}" />' if img_src else '<div class="no-img">EV</div>'
-            dealer_short = it.dealer[:28] + ("..." if len(it.dealer) > 28 else "")
+            dealer_short = it.dealer[:26] + ("..." if len(it.dealer) > 26 else "")
             prio_num = model_priority(it.model_group, cfg)
             prio_lbl = meta.get("priority_label") or "UNTESTED"
             prio_cls = f"p{prio_num}" if prio_num <= 3 else "p-other"
@@ -1391,6 +1782,7 @@ def build_preview_card_html(
                 <div class="car-meta">
                   <span>{esc(fmt_km_short(it.mileage_km))}</span><span>&bull;</span><span>{esc(dealer_short)}</span>
                 </div>
+                {f'<div class="deals">{"".join(deal_tags)}</div>' if deal_tags else ''}
                 <div class="bar-wrap">
                   <div class="bar-track">
                     <div class="bar-fill {tier_cls}" style="width:{pct:.1f}%"></div>
@@ -1425,7 +1817,7 @@ def build_preview_card_html(
 
     used_count = max(1, len(used_shown))
     new_rows = (len(new_shown) + 1) // 2 if new_shown else 0
-    est_height = 186 + (change_rows * 32 + 28) + (used_count * 128 + 38) + (new_rows * 90 + 48 if new_rows else 0) + 36
+    est_height = 190 + (change_rows * 32 + 28) + (used_count * 144 + 40) + (new_rows * 90 + 48 if new_rows else 0) + 36
     change_kpi = f"+{new_cnt} / -{rem_cnt}" if not diff["is_first_run"] else "BASE"
     change_kpi_cls = "emerald" if (new_cnt > 0 or drop_cnt > 0) else ("rose" if rem_cnt > 0 else "muted")
 
@@ -1455,7 +1847,7 @@ def build_preview_card_html(
   .car-list {{ display: flex; flex-direction: column; gap: 10px; }}
   .car-card {{ display: flex; gap: 12px; padding: 10px; background: rgba(30,41,59,0.78); border-radius: 14px; border: 1px solid rgba(148,163,184,0.16); }}
   .car-card.primary {{ border-color: rgba(52,211,153,0.55); background: linear-gradient(135deg, rgba(6,78,59,0.42), rgba(30,41,59,0.85)); }}
-  .car-thumb {{ position: relative; width: 146px; height: 100px; flex-shrink: 0; border-radius: 10px; overflow: hidden; background: #1e293b; }}
+  .car-thumb {{ position: relative; width: 150px; height: 114px; flex-shrink: 0; border-radius: 10px; overflow: hidden; background: #1e293b; }}
   .car-thumb img {{ width: 100%; height: 100%; object-fit: cover; display: block; }}
   .no-img {{ width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-weight: 800; color: #475569; }}
   .tier-pill {{ position: absolute; top: 6px; left: 6px; font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 5px; }}
@@ -1468,7 +1860,13 @@ def build_preview_card_html(
   .car-title {{ font-size: 14px; font-weight: 700; line-height: 1.2; }}
   .car-price {{ font-size: 15px; font-weight: 800; white-space: nowrap; }} .car-price.primary {{ color: #34d399; }} .car-price.tentative {{ color: #fbbf24; }}
   .car-meta {{ font-size: 11.5px; color: #94a3b8; display: flex; gap: 5px; margin-top: 2px; }}
-  .bar-wrap {{ margin: 6px 0 4px; }} .bar-track {{ position: relative; height: 6px; background: rgba(15,23,42,0.85); border-radius: 999px; }}
+  .deals {{ display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }}
+  .deal {{ font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 5px; }}
+  .deal.good {{ background: rgba(16,185,129,0.2); color: #34d399; border: 1px solid rgba(52,211,153,0.35); }}
+  .deal.mid {{ background: rgba(56,189,248,0.15); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.3); }}
+  .deal.warn {{ background: rgba(244,63,94,0.16); color: #fda4af; border: 1px solid rgba(251,113,133,0.35); }}
+  .deal.dom {{ background: rgba(245,158,11,0.14); color: #fcd34d; border: 1px solid rgba(251,191,36,0.3); }}
+  .bar-wrap {{ margin: 5px 0 3px; }} .bar-track {{ position: relative; height: 6px; background: rgba(15,23,42,0.85); border-radius: 999px; }}
   .bar-fill {{ height: 100%; border-radius: 999px; }} .bar-fill.primary {{ background: linear-gradient(90deg, #10b981, #34d399); }} .bar-fill.tentative {{ background: linear-gradient(90deg, #38bdf8, #fbbf24); }}
   .bar-marker {{ position: absolute; top: -2px; width: 2px; height: 10px; background: #34d399; border-radius: 2px; }}
   .bar-labels {{ position: relative; display: flex; justify-content: space-between; font-size: 9px; color: #64748b; margin-top: 2px; }}
@@ -1531,6 +1929,8 @@ def render_png_card(html_path: Path, png_path: Path, height_px: int) -> bool:
 def build_markdown_report(
     listings: list[Listing],
     diff: dict[str, Any],
+    history: dict[str, dict[str, Any]],
+    benchmarks: dict[str, int],
     errors: list[str],
     cfg: dict[str, Any],
     run_date: str,
@@ -1566,25 +1966,38 @@ def build_markdown_report(
             lines.append("- No changes since the previous run.")
     lines.append("")
 
-    def render_section(heading: str, items: list[Listing]) -> None:
+    def render_section(heading: str, items: list[Listing], show_savings: bool) -> None:
         lines.append(f"## {heading} ({len(items)})")
         if not items:
             lines.append("_None currently matching._\n")
             return
-        lines.append("| Model | Listing | Price | Mileage | Dealer | Notes |")
-        lines.append("| :--- | :--- | ---: | ---: | :--- | :--- |")
+        if show_savings:
+            lines.append("| Model | Listing | Price | vs New | Market Age | Mileage | Dealer |")
+            lines.append("| :--- | :--- | ---: | :--- | ---: | ---: | :--- |")
+        else:
+            lines.append("| Model | Listing | Price | Mileage | Dealer | Specs |")
+            lines.append("| :--- | :--- | ---: | ---: | :--- | :--- |")
         for it in sort_by_priority(items, cfg):
-            notes = " · ".join(x for x in [it.listed_info, it.extra] if x)
-            lines.append(
-                f"| {it.model_group} | [{it.title}]({it.url}) | {fmt_isk(it.price_isk)} | "
-                f"{fmt_km(it.mileage_km)} | {it.dealer} | {notes} |"
-            )
+            if show_savings:
+                sav = compute_savings(it, benchmarks, cfg)
+                hm = listing_history_metrics(it.uid, it.price_isk, history, run_date)
+                dom = f"{hm['days_on_market']}d" if hm["days_on_market"] > 0 else "New"
+                lines.append(
+                    f"| {it.model_group} | [{it.title}]({it.url}) | {fmt_isk(it.price_isk)} | "
+                    f"{sav['label'] or '-'} | {dom} | {fmt_km(it.mileage_km)} | {it.dealer} |"
+                )
+            else:
+                notes = " · ".join(x for x in [it.listed_info, it.extra] if x)
+                lines.append(
+                    f"| {it.model_group} | [{it.title}]({it.url}) | {fmt_isk(it.price_isk)} | "
+                    f"{fmt_km(it.mileage_km)} | {it.dealer} | {notes} |"
+                )
         lines.append("")
 
-    render_section("Used / Demo — Primary Target (<= 6.0M ISK)", [x for x in listings if x.category == "used_demo" and x.tier == "primary"])
-    render_section("Used / Demo — Tentative (6.0M - 8.5M ISK)", [x for x in listings if x.category == "used_demo" and x.tier == "tentative"])
-    render_section("New Dealer Offers — Primary Target (<= 6.0M ISK)", [x for x in listings if x.category == "new_offer" and x.tier == "primary"])
-    render_section("New Dealer Offers — Tentative (6.0M - 8.5M ISK)", [x for x in listings if x.category == "new_offer" and x.tier == "tentative"])
+    render_section("Used / Demo — Primary Target (<= 6.0M ISK)", [x for x in listings if x.category == "used_demo" and x.tier == "primary"], True)
+    render_section("Used / Demo — Tentative (6.0M - 8.5M ISK)", [x for x in listings if x.category == "used_demo" and x.tier == "tentative"], True)
+    render_section("New Dealer Offers — Primary Target (<= 6.0M ISK)", [x for x in listings if x.category == "new_offer" and x.tier == "primary"], False)
+    render_section("New Dealer Offers — Tentative (6.0M - 8.5M ISK)", [x for x in listings if x.category == "new_offer" and x.tier == "tentative"], False)
 
     if errors:
         lines.append("## Source Warnings")
@@ -1604,10 +2017,14 @@ def send_ntfy_notification(
     png_path: Path | None,
     listings: list[Listing],
     diff: dict[str, Any],
+    benchmarks: dict[str, int],
     run_date: str,
 ) -> None:
     ntfy_cfg = cfg.get("ntfy", {})
-    topic = os.environ.get("NTFY_TOPIC") or ntfy_cfg.get("topic", "").strip()
+    topic = (os.environ.get("NTFY_TOPIC") or ntfy_cfg.get("topic") or "").strip()
+    if not topic:
+        print("[WARN] NTFY_TOPIC not set; skipping push notification.", file=sys.stderr)
+        return
     server = ntfy_cfg.get("server", "https://ntfy.sh").rstrip("/")
     dashboard_url = (os.environ.get("DASHBOARD_URL") or cfg.get("dashboard_url") or "").strip()
     url = f"{server}/{urllib.parse.quote(topic)}"
@@ -1654,8 +2071,10 @@ def send_ntfy_notification(
 
     top_item = (used_p + used_t)[0] if (used_p or used_t) else None
     if top_item:
+        sav = compute_savings(top_item, benchmarks, cfg)
+        sav_txt = f" (-{round(sav['saved_pct'])}% vs new)" if sav["saved_pct"] > 0 else ""
         top_short = top_item.model_group.replace(" AWD", "")
-        summary_msg = f"Top: {top_short} ({fmt_isk_short(top_item.price_isk)}) | {len(used_p)} <=6M | {len(used_t)} tentative"
+        summary_msg = f"Top: {top_short} {fmt_isk_short(top_item.price_isk)}{sav_txt} | {len(used_p)} <=6M | {len(used_t)} tent."
     else:
         summary_msg = f"0 used matches | {sum(1 for x in listings if x.category == 'new_offer')} new offers"
 
@@ -1687,16 +2106,21 @@ def send_ntfy_photo_alert(
     item: Listing,
     badge: str,
     subtitle: str,
+    benchmarks: dict[str, int],
     priority: str = "default",
 ) -> None:
     ntfy_cfg = cfg.get("ntfy", {})
-    topic = os.environ.get("NTFY_TOPIC") or ntfy_cfg.get("topic", "").strip()
+    topic = (os.environ.get("NTFY_TOPIC") or ntfy_cfg.get("topic") or "").strip()
+    if not topic:
+        return
     server = ntfy_cfg.get("server", "https://ntfy.sh").rstrip("/")
     url = f"{server}/{urllib.parse.quote(topic)}"
 
     meta = model_meta_map(cfg).get(item.model_group, {})
+    sav = compute_savings(item, benchmarks, cfg)
+    sav_part = f" | {sav['label']}" if sav["label"] else ""
     title = f"{badge}: {item.title} - {fmt_isk_short(item.price_isk)}"
-    body = f"{subtitle} | {fmt_km(item.mileage_km)} | {item.dealer}"
+    body = f"{subtitle}{sav_part} | {fmt_km(item.mileage_km)} | {item.dealer}"
 
     headers = {
         "Title": ascii_header(title),
@@ -1730,22 +2154,29 @@ def main() -> int:
     now = datetime.now(timezone.utc)
     run_date = now.strftime("%Y-%m-%d")
     now_iso = now.isoformat()
+    prev_state = load_state()
 
     if args.render_only or args.test_visual:
-        state = load_state()
         meta_by_model = model_meta_map(cfg)
         listings = []
-        for row in state.get("listings", {}).values():
+        for row in prev_state.get("listings", {}).values():
+            row = dict(row)
             row.setdefault("image_url", "")
             if not row["image_url"]:
                 row["image_url"] = meta_by_model.get(row["model_group"], {}).get("fallback_image", "")
             listings.append(Listing(**row))
-        diff = {"is_first_run": False, "last_run": state.get("last_run"), "new_items": [], "price_changes": [], "removed_items": []}
+        diff = {"is_first_run": False, "last_run": prev_state.get("last_run"), "new_items": [], "price_changes": [], "removed_items": []}
         errors: list[str] = []
     else:
         exclusions = compile_exclusions(cfg)
         all_listings: list[Listing] = []
         errors = []
+        prev_by_source: dict[str, list[Listing]] = {}
+        for row in prev_state.get("listings", {}).values():
+            r = dict(row)
+            r.setdefault("image_url", "")
+            prev_by_source.setdefault(r.get("source", ""), []).append(Listing(**r))
+
         for name, fn in [
             ("allirbilar.is", fetch_allirbilar),
             ("notadir.is", fetch_notadir),
@@ -1755,39 +2186,47 @@ def main() -> int:
             print(f"[SCAN] Fetching {name}...", file=sys.stderr)
             found, errs = fn(cfg, exclusions)
             print(f"[SCAN] {name}: {len(found)} matches, {len(errs)} error(s)", file=sys.stderr)
+            # Carry forward previous listings from a source if it transiently errored with 0 results
+            if errs and not found and prev_by_source.get(name):
+                print(f"[WARN] Carrying forward {len(prev_by_source[name])} cached listing(s) for {name} to prevent false removals.", file=sys.stderr)
+                found = prev_by_source[name]
             all_listings.extend(found)
             errors.extend(errs)
 
         listings = deduplicate(all_listings)
-        prev_state = load_state()
         diff = compute_diff(prev_state, listings)
+
+    history = update_history(prev_state, listings, run_date)
+    benchmarks = build_new_price_benchmarks(listings, cfg)
 
     REPORTS_DIR.mkdir(parents=True, exist_ok=True)
     DOCS_DIR.mkdir(parents=True, exist_ok=True)
 
     # 1. Build responsive interactive GitHub Pages web app (docs/index.html)
-    webapp_html = build_interactive_webapp(listings, diff, cfg, run_date, now_iso)
+    webapp_html = build_interactive_webapp(listings, diff, history, benchmarks, cfg, run_date, now_iso)
     (DOCS_DIR / "index.html").write_text(webapp_html, encoding="utf-8")
     (DOCS_DIR / ".nojekyll").write_text("", encoding="utf-8")
 
     # 2. Render compact Retina preview PNG for ntfy push notification
-    preview_html, est_height = build_preview_card_html(listings, diff, cfg, run_date)
+    preview_html, est_height = build_preview_card_html(listings, diff, history, benchmarks, cfg, run_date)
     preview_html_path = REPORTS_DIR / "preview_card.html"
     png_path = REPORTS_DIR / "daily_card.png"
     preview_html_path.write_text(preview_html, encoding="utf-8")
     png_ok = render_png_card(preview_html_path, png_path, est_height)
 
     # 3. Markdown report & state snapshot
-    report_md = build_markdown_report(listings, diff, errors, cfg, run_date)
+    report_md = build_markdown_report(listings, diff, history, benchmarks, errors, cfg, run_date)
     if not args.dry_run and not args.render_only and not args.test_visual:
         (REPORTS_DIR / f"{run_date}.md").write_text(report_md, encoding="utf-8")
         (REPORTS_DIR / "latest.md").write_text(report_md, encoding="utf-8")
-        save_state(listings, now_iso)
+        save_state(listings, history, now_iso)
 
     print(report_md)
 
     ntfy_cfg = cfg.get("ntfy", {})
     has_changes = bool(diff["new_items"] or diff["price_changes"] or diff["removed_items"] or diff["is_first_run"])
+    heartbeat_day = ntfy_cfg.get("quiet_mode_heartbeat_weekday")
+    is_heartbeat = isinstance(heartbeat_day, int) and now.weekday() == heartbeat_day
     should_notify = (
         args.test_visual
         or (
@@ -1795,17 +2234,17 @@ def main() -> int:
             and not args.no_notify
             and not args.render_only
             and ntfy_cfg.get("enabled", False)
-            and (has_changes or ntfy_cfg.get("notify_when_no_changes", True))
+            and (has_changes or ntfy_cfg.get("notify_when_no_changes", True) or is_heartbeat)
         )
     )
 
     if should_notify:
-        send_ntfy_notification(cfg, png_path if png_ok else None, listings, diff, run_date)
+        send_ntfy_notification(cfg, png_path if png_ok else None, listings, diff, benchmarks, run_date)
         if ntfy_cfg.get("send_change_photo_cards", True) and not args.test_visual:
             for item in diff["new_items"][:3]:
                 prio = "high" if item.tier == "primary" else "default"
                 badge = "NEW <=6M" if item.tier == "primary" else "NEW LISTING"
-                send_ntfy_photo_alert(cfg, item, badge, f"Newly listed ({item.source})", priority=prio)
+                send_ntfy_photo_alert(cfg, item, badge, f"Newly listed ({item.source})", benchmarks, priority=prio)
             for ch in [c for c in diff["price_changes"] if c["delta"] < 0][:3]:
                 item = ch["item"]
                 prio = "high" if item.tier == "primary" else "default"
@@ -1814,6 +2253,7 @@ def main() -> int:
                     item,
                     "PRICE DROP",
                     f"{fmt_isk(ch['old_price'])} -> {fmt_isk(ch['new_price'])}",
+                    benchmarks,
                     priority=prio,
                 )
 

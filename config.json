@@ -4,14 +4,21 @@
   "max_mileage_km": 50000,
   "max_age_months": 24,
   "include_new_offers": true,
-  "dashboard_url": "",
+  "dashboard_url": "https://therealkoalason.github.io/iceland-ev-watch/",
   "ntfy": {
     "enabled": true,
     "server": "https://ntfy.sh",
     "topic": "",
     "notify_when_no_changes": true,
+    "quiet_mode_heartbeat_weekday": 6,
     "visual_card": true,
     "send_change_photo_cards": true
+  },
+  "loan_defaults": {
+    "bank_label": "Arion Grænt bílalán",
+    "down_payment_isk": 2000000,
+    "term_years": 7,
+    "annual_rate_pct": 10.65
   },
   "target_models": [
     {
@@ -20,102 +27,11 @@
       "priority_label": "#1 FAV",
       "make_patterns": ["\\bkia\\b"],
       "model_patterns": ["\\bev5\\b"],
+      "new_price_isk": 8490777,
       "clearance": "166mm",
       "boot": "Boxy 513-566L",
       "audio": "Harman Kardon",
       "fallback_image": "https://veldurafbil.is/images/kia-ev5-awd.jpg"
-    },
-    {
-      "name": "Leapmotor C10 AWD",
-      "make_patterns": ["\\bleapmotor\\b"],
-      "model_patterns": ["\\bc10\\b"],
-      "clearance": "180mm",
-      "boot": "435L boxy",
-      "audio": "12-spk (avg)",
-      "fallback_image": "https://veldurafbil.is/images/leapmotor-c10.jpg"
-    },
-    {
-      "name": "Hongqi EHS5 AWD",
-      "make_patterns": ["\\bhongqi\\b"],
-      "model_patterns": ["\\be-?hs5\\b"],
-      "clearance": "155mm (low)",
-      "boot": "462L sloped",
-      "audio": "14-spk Dynaudio",
-      "fallback_image": "https://veldurafbil.is/images/hongqi-ehs5.jpg"
-    },
-    {
-      "name": "Skoda Enyaq 85x AWD",
-      "make_patterns": ["\\bskoda\\b", "\\bškoda\\b"],
-      "model_patterns": ["\\benyaq\\b"],
-      "require_awd_markers": ["\\b85x\\b", "\\b80x\\b", "\\b4x4\\b", "\\bawd\\b"],
-      "clearance": "186mm",
-      "boot": "97-100cm arch",
-      "audio": "Canton opt.",
-      "fallback_image": "https://veldurafbil.is/images/skoda-enyaq-2025.jpg"
-    },
-    {
-      "name": "Skoda Elroq 85x AWD",
-      "make_patterns": ["\\bskoda\\b", "\\bškoda\\b"],
-      "model_patterns": ["\\belroq\\b"],
-      "require_awd_markers": ["\\b85x\\b", "\\b4x4\\b", "\\bawd\\b"],
-      "clearance": "170mm",
-      "boot": "100cm arch",
-      "audio": "Canton opt.",
-      "fallback_image": "https://veldurafbil.is/images/skoda-elroq-85x.jpg"
-    },
-    {
-      "name": "Smart #5 AWD",
-      "make_patterns": ["\\bsmart\\b"],
-      "model_patterns": ["#5\\b", "\\bsmart\\s*5\\b", "\\b5\\s*(?:pulse|summit|brabus|awd)\\b"],
-      "clearance": "190-231mm",
-      "boot": "630L boxy",
-      "audio": "Sennheiser 20-spk",
-      "fallback_image": "https://veldurafbil.is/images/smart-five-pulse.jpg"
-    },
-    {
-      "name": "Nissan Ariya e-4ORCE AWD",
-      "make_patterns": ["\\bnissan\\b"],
-      "model_patterns": ["\\bariya\\b"],
-      "clearance": "170-181mm",
-      "boot": "102-103cm arch",
-      "audio": "Bose 10-spk",
-      "fallback_image": "https://veldurafbil.is/images/nissan-ariya.jpg"
-    },
-    {
-      "name": "Peugeot E-5008 Dual Motor AWD",
-      "make_patterns": ["\\bpeugeot\\b"],
-      "model_patterns": ["\\be-?5008\\b"],
-      "clearance": "200mm",
-      "boot": "103cm / 748L",
-      "audio": "Focal opt.",
-      "fallback_image": "https://veldurafbil.is/images/peugeot-e-5008-alt.jpg"
-    },
-    {
-      "name": "BYD Sealion 7 AWD",
-      "make_patterns": ["\\bbyd\\b"],
-      "model_patterns": ["\\bsealion\\s*7\\b"],
-      "clearance": "150-163mm",
-      "boot": "520L sloped",
-      "audio": "12-spk Dynaudio",
-      "fallback_image": "https://veldurafbil.is/images/byd-sealion-7.jpg"
-    },
-    {
-      "name": "BYD Tang EV AWD",
-      "make_patterns": ["\\bbyd\\b"],
-      "model_patterns": ["\\btang\\b"],
-      "clearance": "180mm",
-      "boot": "7-seat huge",
-      "audio": "12-spk Dynaudio",
-      "fallback_image": "https://veldurafbil.is/images/byd-tang.jpg"
-    },
-    {
-      "name": "XPeng G6 AWD",
-      "make_patterns": ["\\bxpeng\\b"],
-      "model_patterns": ["\\bg6\\b"],
-      "clearance": "165mm",
-      "boot": "103cm sloped",
-      "audio": "18-spk XOPERA",
-      "fallback_image": "https://veldurafbil.is/images/xpeng-g6-alt2.jpg"
     },
     {
       "name": "Hyundai Ioniq 5 AWD",
@@ -123,6 +39,10 @@
       "priority_label": "#2 PICK",
       "make_patterns": ["\\bhyundai\\b"],
       "model_patterns": ["\\bioniq\\s*5\\b"],
+      "new_price_isk": 7590000,
+      "trim_new_prices": {
+        "calligraphy": 8490000
+      },
       "clearance": "160mm",
       "boot": "104cm widest",
       "audio": "Bose 8-spk",
@@ -134,15 +54,125 @@
       "priority_label": "#3 PICK",
       "make_patterns": ["\\bvolkswagen\\b", "\\bvw\\b"],
       "model_patterns": ["\\bid\\.?4\\b"],
+      "new_price_isk": 6590000,
       "clearance": "163mm",
       "boot": "101cm arch",
       "audio": "Harman Kardon opt.",
       "fallback_image": "https://veldurafbil.is/images/vw-id-4.jpg"
     },
     {
+      "name": "Leapmotor C10 AWD",
+      "make_patterns": ["\\bleapmotor\\b"],
+      "model_patterns": ["\\bc10\\b"],
+      "new_price_isk": 6090000,
+      "clearance": "180mm",
+      "boot": "435L boxy",
+      "audio": "12-spk (avg)",
+      "fallback_image": "https://veldurafbil.is/images/leapmotor-c10.jpg"
+    },
+    {
+      "name": "Hongqi EHS5 AWD",
+      "make_patterns": ["\\bhongqi\\b"],
+      "model_patterns": ["\\be-?hs5\\b"],
+      "new_price_isk": 6090000,
+      "clearance": "155mm (low)",
+      "boot": "462L sloped",
+      "audio": "14-spk Dynaudio",
+      "fallback_image": "https://veldurafbil.is/images/hongqi-ehs5.jpg"
+    },
+    {
+      "name": "Skoda Enyaq 85x AWD",
+      "make_patterns": ["\\bskoda\\b", "\\bškoda\\b"],
+      "model_patterns": ["\\benyaq\\b"],
+      "require_awd_markers": ["\\b85x\\b", "\\b80x\\b", "\\b4x4\\b", "\\bawd\\b"],
+      "new_price_isk": 8290000,
+      "clearance": "186mm",
+      "boot": "97-100cm arch",
+      "audio": "Canton opt.",
+      "fallback_image": "https://veldurafbil.is/images/skoda-enyaq-2025.jpg"
+    },
+    {
+      "name": "Skoda Elroq 85x AWD",
+      "make_patterns": ["\\bskoda\\b", "\\bškoda\\b"],
+      "model_patterns": ["\\belroq\\b"],
+      "require_awd_markers": ["\\b85x\\b", "\\b4x4\\b", "\\bawd\\b"],
+      "new_price_isk": 6790000,
+      "clearance": "170mm",
+      "boot": "100cm arch",
+      "audio": "Canton opt.",
+      "fallback_image": "https://veldurafbil.is/images/skoda-elroq-85x.jpg"
+    },
+    {
+      "name": "Smart #5 AWD",
+      "make_patterns": ["\\bsmart\\b"],
+      "model_patterns": ["#5\\b", "\\bsmart\\s*5\\b", "\\b5\\s*(?:pulse|summit|brabus|awd)\\b"],
+      "new_price_isk": 8290000,
+      "trim_new_prices": {
+        "summit": 8690000
+      },
+      "clearance": "190-231mm",
+      "boot": "630L boxy",
+      "audio": "Sennheiser 20-spk",
+      "fallback_image": "https://veldurafbil.is/images/smart-five-pulse.jpg"
+    },
+    {
+      "name": "Nissan Ariya e-4ORCE AWD",
+      "make_patterns": ["\\bnissan\\b"],
+      "model_patterns": ["\\bariya\\b"],
+      "new_price_isk": 8490000,
+      "clearance": "170-181mm",
+      "boot": "102-103cm arch",
+      "audio": "Bose 10-spk",
+      "fallback_image": "https://veldurafbil.is/images/nissan-ariya.jpg"
+    },
+    {
+      "name": "Peugeot E-5008 Dual Motor AWD",
+      "make_patterns": ["\\bpeugeot\\b"],
+      "model_patterns": ["\\be-?5008\\b"],
+      "new_price_isk": 8090000,
+      "trim_new_prices": {
+        "gt": 8710000
+      },
+      "clearance": "200mm",
+      "boot": "103cm / 748L",
+      "audio": "Focal opt.",
+      "fallback_image": "https://veldurafbil.is/images/peugeot-e-5008-alt.jpg"
+    },
+    {
+      "name": "BYD Sealion 7 AWD",
+      "make_patterns": ["\\bbyd\\b"],
+      "model_patterns": ["\\bsealion\\s*7\\b"],
+      "new_price_isk": 8490000,
+      "clearance": "150-163mm",
+      "boot": "520L sloped",
+      "audio": "12-spk Dynaudio",
+      "fallback_image": "https://veldurafbil.is/images/byd-sealion-7.jpg"
+    },
+    {
+      "name": "BYD Tang EV AWD",
+      "make_patterns": ["\\bbyd\\b"],
+      "model_patterns": ["\\btang\\b"],
+      "new_price_isk": 8990000,
+      "clearance": "180mm",
+      "boot": "7-seat huge",
+      "audio": "12-spk Dynaudio",
+      "fallback_image": "https://veldurafbil.is/images/byd-tang.jpg"
+    },
+    {
+      "name": "XPeng G6 AWD",
+      "make_patterns": ["\\bxpeng\\b"],
+      "model_patterns": ["\\bg6\\b"],
+      "new_price_isk": 7290000,
+      "clearance": "165mm",
+      "boot": "103cm sloped",
+      "audio": "18-spk XOPERA",
+      "fallback_image": "https://veldurafbil.is/images/xpeng-g6-alt2.jpg"
+    },
+    {
       "name": "Ford Explorer EV AWD",
       "make_patterns": ["\\bford\\b"],
       "model_patterns": ["\\bexplorer\\b"],
+      "new_price_isk": 7490000,
       "clearance": "148mm (low)",
       "boot": "101cm arch",
       "audio": "B&O 10-spk opt.",
