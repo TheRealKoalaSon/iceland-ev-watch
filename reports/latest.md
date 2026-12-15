@@ -3,21 +3,22 @@
 **Filters:** Pure Electric · AWD · Max 24 months old (cutoff 2024-12+) · ≤ 50.000 km · Primary ≤ 6.000.000 ISK · Tentative ≤ 8.500.000 ISK
 
 ## Changes Since Last Run
-- *First baseline run.*
+- **NEW:** [2025 Skoda ELROQ 85X STYLE](https://notadir.is/soluskra/858182?gerd=1762&bid=81) — **6.190.000 ISK** · 29.000 km · K7 Krókháls 7 Umboðssala
 
 ## Used / Demo — Primary Target (<= 6.0M ISK) (0)
 _None currently matching._
 
-## Used / Demo — Tentative (6.0M - 8.5M ISK) (1)
-| Model | Listing | Price | Mileage | Dealer | Notes |
-| :--- | :--- | ---: | ---: | :--- | :--- |
-| Smart #5 AWD | [2025 Smart #5 SUMMIT AWD](https://notadir.is/soluskra/234099?gerd=1761&bid=81) | 7.090.000 ISK | 35.000 km | K7 Krókháls 7 Umboðssala ekki á staðnum | Reg 08/2025 · Updated 2026-11-24 · 589 hp |
+## Used / Demo — Tentative (6.0M - 8.5M ISK) (2)
+| Model | Listing | Price | vs New | Market Age | Mileage | Dealer |
+| :--- | :--- | ---: | :--- | ---: | ---: | :--- |
+| Skoda Elroq 85x AWD | [2025 Skoda ELROQ 85X STYLE](https://notadir.is/soluskra/858182?gerd=1762&bid=81) | 6.190.000 ISK | Save 600k (-9%) vs 6.79M ISK new | 1d | 29.000 km | K7 Krókháls 7 Umboðssala |
+| Smart #5 AWD | [2025 Smart #5 SUMMIT AWD](https://notadir.is/soluskra/234099?gerd=1761&bid=81) | 7.090.000 ISK | Save 1.60M (-18%) vs 8.69M ISK new | 21d | 35.000 km | K7 Krókháls 7 Umboðssala ekki á staðnum |
 
 ## New Dealer Offers — Primary Target (<= 6.0M ISK) (0)
 _None currently matching._
 
 ## New Dealer Offers — Tentative (6.0M - 8.5M ISK) (13)
-| Model | Listing | Price | Mileage | Dealer | Notes |
+| Model | Listing | Price | Mileage | Dealer | Specs |
 | :--- | :--- | ---: | ---: | :--- | :--- |
 | Kia EV5 AWD | [2026 Kia EV5 AWD (New)](https://veldurafbil.is/bill/kia-ev5-awd) | 8.490.777 ISK | 0 km (New) | Icelandic Dealer (New) | 81,4 kWh · 484 km WLTP |
 | Hyundai Ioniq 5 AWD | [2026 Hyundai IONIQ 5 Long Range AWD (New)](https://veldurafbil.is/bill/hyundai-ioniq-5-long-range-awd) | 7.590.000 ISK | 0 km (New) | Icelandic Dealer (New) | w/ EV grant · 84 kWh · 546 km WLTP |

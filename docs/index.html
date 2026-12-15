@@ -27,9 +27,9 @@
     background: linear-gradient(165deg, #0b1120 0%, #111827 55%, #0f172a 100%);
     color: var(--text);
     min-height: 100vh;
-    padding: max(16px, env(safe-area-inset-top)) 14px max(28px, env(safe-area-inset-bottom));
+    padding: max(16px, env(safe-area-inset-top)) 14px max(32px, env(safe-area-inset-bottom));
   }
-  .wrap { max-width: 760px; width: 100%; margin: 0 auto; }
+  .wrap { max-width: 780px; width: 100%; margin: 0 auto; }
   a { color: inherit; text-decoration: none; }
 
   .header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 10px; }
@@ -41,11 +41,8 @@
   }
   .sub { font-size: 12px; color: var(--muted); margin-bottom: 14px; line-height: 1.4; }
 
-  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
-  .kpi {
-    background: var(--card); border: 1px solid var(--border);
-    border-radius: 12px; padding: 10px 10px; text-align: left;
-  }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+  .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px; }
   .kpi.glow { border-color: rgba(16, 185, 129, 0.55); background: rgba(6, 78, 59, 0.35); }
   .kpi-num { font-size: 22px; font-weight: 800; line-height: 1.1; }
   .kpi-num.emerald { color: var(--emerald); }
@@ -54,37 +51,58 @@
   .kpi-num.rose { color: var(--rose); }
   .kpi-lbl { font-size: 10px; font-weight: 700; color: var(--muted); margin-top: 3px; text-transform: uppercase; letter-spacing: 0.3px; }
 
+  .loan-panel {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    margin-bottom: 12px; overflow: hidden;
+  }
+  .loan-toggle {
+    width: 100%; background: none; border: none; color: var(--text); cursor: pointer;
+    padding: 11px 14px; display: flex; justify-content: space-between; align-items: center;
+    font-size: 12.5px; font-weight: 700;
+  }
+  .loan-toggle span.muted { color: var(--muted); font-weight: 600; font-size: 11.5px; }
+  .loan-body { display: none; padding: 0 14px 14px; border-top: 1px solid rgba(148,163,184,0.12); }
+  .loan-body.open { display: block; }
+  .loan-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
+  .loan-field label { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); font-weight: 600; margin-bottom: 5px; }
+  .loan-field strong { color: var(--cyan); }
+  .loan-field input[type="range"] { width: 100%; accent-color: #38bdf8; cursor: pointer; }
+  .term-btns { display: flex; gap: 6px; }
+  .term-btn {
+    flex: 1; background: rgba(15,23,42,0.7); color: #cbd5e1; border: 1px solid var(--border);
+    border-radius: 8px; padding: 5px 0; font-size: 11.5px; font-weight: 700; cursor: pointer;
+  }
+  .term-btn.active { background: #0284c7; border-color: #38bdf8; color: #fff; }
+
   .diff-box {
     background: var(--card); border: 1px solid var(--border);
-    border-radius: 14px; padding: 12px 14px; margin-bottom: 16px; font-size: 13px;
+    border-radius: 14px; padding: 12px 14px; margin-bottom: 14px; font-size: 13px;
   }
   .diff-box.hot { border-color: rgba(52, 211, 153, 0.45); }
-  .diff-title { font-size: 11px; font-weight: 800; letter-spacing: 0.9px; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  .diff-title { font-size: 11px; font-weight: 800; letter-spacing: 0.9px; text-transform: uppercase; color: var(--muted); margin-bottom: 7px; }
   .diff-row { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px solid rgba(148,163,184,0.1); }
   .diff-row:first-of-type { border-top: none; padding-top: 0; }
   .diff-link { flex: 1; font-weight: 600; color: #f1f5f9; }
-  .diff-link:hover { color: var(--cyan); }
   .diff-price { font-weight: 800; white-space: nowrap; }
-  .tag { font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 5px; letter-spacing: 0.4px; }
+  .tag { font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 5px; }
   .tag.emerald { background: #059669; color: #ecfdf5; }
   .tag.amber { background: #d97706; color: #fffbeb; }
   .tag.rose { background: #e11d48; color: #fff1f2; }
 
   .controls {
     display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-    gap: 8px; margin-bottom: 14px; position: sticky; top: 0; z-index: 10;
-    background: rgba(11, 17, 32, 0.88); backdrop-filter: blur(10px);
-    padding: 8px 0;
+    gap: 8px; margin-bottom: 12px; position: sticky; top: 0; z-index: 20;
+    background: rgba(11, 17, 32, 0.9); backdrop-filter: blur(10px); padding: 8px 0;
   }
-  .tabs { display: flex; gap: 6px; overflow-x: auto; }
+  .tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
   .tab {
-    background: rgba(30, 41, 59, 0.8); color: #cbd5e1; border: 1px solid var(--border);
-    border-radius: 999px; padding: 7px 13px; font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    background: rgba(30, 41, 59, 0.85); color: #cbd5e1; border: 1px solid var(--border);
+    border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
   }
   .tab.active { background: #0284c7; border-color: #38bdf8; color: #fff; }
   .sort-sel {
     background: rgba(30, 41, 59, 0.95); color: #e2e8f0; border: 1px solid var(--border);
-    border-radius: 999px; padding: 7px 12px; font-size: 12px; font-weight: 600; cursor: pointer;
+    border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 600; cursor: pointer;
   }
 
   .sec-hdr {
@@ -93,42 +111,62 @@
   }
   .list { display: flex; flex-direction: column; gap: 11px; }
   .car-card {
-    display: flex; gap: 12px; padding: 11px;
+    position: relative; display: flex; gap: 12px; padding: 11px;
     background: var(--card); border: 1px solid var(--border);
     border-radius: 15px; transition: transform 0.12s ease, border-color 0.15s ease;
   }
-  .car-card:hover, .car-card:active { transform: translateY(-1px); border-color: rgba(56, 189, 248, 0.55); }
+  .car-card:hover { border-color: rgba(56, 189, 248, 0.55); }
   .car-card.primary {
     border-color: rgba(52, 211, 153, 0.55);
     background: linear-gradient(135deg, rgba(6, 78, 59, 0.42), rgba(30, 41, 59, 0.85));
   }
+  .car-card.starred { box-shadow: 0 0 0 1px rgba(250, 204, 21, 0.55); }
+
   .thumb {
-    position: relative; width: 148px; height: 106px; flex-shrink: 0;
+    position: relative; width: 156px; height: 118px; flex-shrink: 0;
     border-radius: 10px; overflow: hidden; background: #1e293b;
   }
   .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .pill {
-    position: absolute; font-size: 9px; font-weight: 800; padding: 2px 6px;
-    border-radius: 5px; letter-spacing: 0.4px;
-  }
+  .pill { position: absolute; font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 5px; letter-spacing: 0.4px; }
   .pill.top { top: 6px; left: 6px; }
   .pill.bot { bottom: 6px; left: 6px; }
   .pill.primary { background: #10b981; color: #022c22; }
-  .pill.tentative { background: rgba(15, 23, 42, 0.84); color: var(--amber); border: 1px solid rgba(251, 191, 36, 0.45); }
+  .pill.tentative { background: rgba(15, 23, 42, 0.85); color: var(--amber); border: 1px solid rgba(251, 191, 36, 0.45); }
   .pill.new-offer { background: rgba(14, 165, 233, 0.92); color: #082f49; }
   .pill.p1 { background: #f59e0b; color: #1c1917; }
   .pill.p2 { background: #38bdf8; color: #082f49; }
   .pill.p3 { background: #a78bfa; color: #1e1b4b; }
   .pill.p-other { background: rgba(15, 23, 42, 0.8); color: #94a3b8; border: 1px solid rgba(148, 163, 184, 0.3); }
 
+  .card-actions {
+    position: absolute; top: 6px; right: 6px; display: flex; gap: 5px; z-index: 5;
+  }
+  .act-btn {
+    width: 28px; height: 28px; border-radius: 8px; border: 1px solid rgba(148,163,184,0.28);
+    background: rgba(15, 23, 42, 0.82); color: #cbd5e1; font-size: 13px;
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+  }
+  .act-btn.starred { background: rgba(245, 158, 11, 0.25); border-color: #fbbf24; color: #fbbf24; }
+  .act-btn:hover { border-color: #38bdf8; }
+
   .body { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; }
   .top-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
   .title { font-size: 14.5px; font-weight: 700; line-height: 1.25; }
+  .price-col { text-align: right; flex-shrink: 0; }
   .price { font-size: 15.5px; font-weight: 800; white-space: nowrap; }
   .price.primary { color: var(--emerald); }
   .price.tentative { color: var(--amber); }
   .price.new-offer { color: var(--cyan); }
+  .monthly { font-size: 11px; font-weight: 700; color: #94a3b8; margin-top: 1px; white-space: nowrap; }
   .meta { font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.35; }
+
+  .deal-badges { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+  .deal-pill { font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 6px; }
+  .deal-pill.good { background: rgba(16, 185, 129, 0.18); color: #34d399; border: 1px solid rgba(52, 211, 153, 0.35); }
+  .deal-pill.mid { background: rgba(56, 189, 248, 0.14); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.3); }
+  .deal-pill.warn { background: rgba(244, 63, 94, 0.16); color: #fda4af; border: 1px solid rgba(251, 113, 133, 0.35); }
+  .deal-pill.dom { background: rgba(245, 158, 11, 0.14); color: #fcd34d; border: 1px solid rgba(251, 191, 36, 0.3); }
+  .deal-pill.drop { background: rgba(16, 185, 129, 0.25); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.5); }
 
   .bar-wrap { margin: 7px 0 5px; }
   .bar-track { position: relative; height: 6px; background: rgba(15, 23, 42, 0.85); border-radius: 999px; }
@@ -145,15 +183,36 @@
     background: rgba(15, 23, 42, 0.65); border: 1px solid rgba(148, 163, 184, 0.18);
     padding: 2px 7px; border-radius: 6px;
   }
-  .cta { font-size: 11px; font-weight: 700; color: var(--cyan); margin-top: 4px; }
+  .cta { font-size: 11px; font-weight: 700; color: var(--cyan); margin-top: 5px; }
   .empty { padding: 24px; text-align: center; color: var(--muted); background: var(--card); border-radius: 14px; font-size: 13.5px; }
-  .footer { margin-top: 22px; font-size: 11px; color: #64748b; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; }
+
+  .dealers {
+    margin-top: 20px; padding: 12px 14px; background: rgba(30, 41, 59, 0.55);
+    border: 1px solid var(--border); border-radius: 14px;
+  }
+  .dealers-title { font-size: 10.5px; font-weight: 800; letter-spacing: 0.9px; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  .dealer-links { display: flex; flex-wrap: wrap; gap: 7px; }
+  .dealer-chip {
+    font-size: 12px; font-weight: 700; color: #e2e8f0;
+    background: rgba(15, 23, 42, 0.78); border: 1px solid rgba(148, 163, 184, 0.22);
+    padding: 6px 11px; border-radius: 999px;
+  }
+  .dealer-chip:hover { border-color: var(--cyan); color: var(--cyan); }
+
+  .hidden-bar {
+    margin-top: 14px; display: flex; justify-content: center;
+  }
+  .hidden-btn {
+    background: none; border: 1px solid var(--border); color: var(--muted);
+    border-radius: 999px; padding: 6px 14px; font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .footer { margin-top: 16px; font-size: 11px; color: #64748b; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; }
 
   @media (max-width: 560px) {
     .car-card { flex-direction: column; gap: 10px; }
-    .thumb { width: 100%; height: 185px; }
+    .thumb { width: 100%; height: 190px; }
     .kpis { grid-template-columns: repeat(2, 1fr); }
-    .top-row { gap: 6px; }
+    .loan-grid { grid-template-columns: 1fr; }
     .title { font-size: 14px; }
     .price { font-size: 14.5px; }
   }
@@ -171,38 +230,112 @@
   <div class="sub" id="subLine"></div>
 
   <div class="kpis" id="kpis"></div>
+
+  <div class="loan-panel">
+    <button class="loan-toggle" id="loanToggle" type="button">
+      <span>Arion Gr&aelig;nt b&iacute;lal&aacute;n Estimator (ISK/mo)</span>
+      <span class="muted" id="loanSummary"></span>
+    </button>
+    <div class="loan-body" id="loanBody">
+      <div class="loan-grid">
+        <div class="loan-field">
+          <label><span>Down payment</span><strong id="dpVal"></strong></label>
+          <input type="range" id="dpRange" min="0" max="6000000" step="250000" />
+        </div>
+        <div class="loan-field">
+          <label><span>Arion EV rate (std -0.60%)</span><strong id="rateVal"></strong></label>
+          <input type="range" id="rateRange" min="5" max="13" step="0.05" />
+        </div>
+        <div class="loan-field">
+          <label><span>Loan term</span><strong id="termVal"></strong></label>
+          <div class="term-btns" id="termBtns">
+            <button type="button" class="term-btn" data-term="3">3 yr</button>
+            <button type="button" class="term-btn" data-term="5">5 yr</button>
+            <button type="button" class="term-btn" data-term="7">7 yr</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="diffContainer"></div>
 
   <div class="controls">
     <div class="tabs" id="tabs">
       <button class="tab active" data-filter="all">All</button>
+      <button class="tab" data-filter="starred">&#9733; Starred</button>
       <button class="tab" data-filter="primary">&le; 6.0M</button>
       <button class="tab" data-filter="used_demo">Used &amp; Demo</button>
       <button class="tab" data-filter="new_offer">New Offers</button>
     </div>
     <select class="sort-sel" id="sortSel" aria-label="Sort cars">
       <option value="priority">Sort: My Priority (#1 EV5)</option>
+      <option value="savings">Sort: Biggest % Saved</option>
       <option value="price">Sort: Lowest Price</option>
+      <option value="dom">Sort: Longest on Market</option>
       <option value="km">Sort: Lowest Mileage</option>
     </select>
   </div>
 
   <div id="cardsRoot"></div>
+  <div class="hidden-bar" id="hiddenBar"></div>
+
+  <div class="dealers">
+    <div class="dealers-title">Direct Icelandic Dealer Showrooms</div>
+    <div class="dealer-links">
+      <a class="dealer-chip" href="https://notadir.is/" target="_blank" rel="noopener">Askja Notaðir (Kia/XPeng/Smart) &rarr;</a>
+      <a class="dealer-chip" href="https://bilaland.is/" target="_blank" rel="noopener">Bílaland / BL (Hyundai/Nissan/Hongqi) &rarr;</a>
+      <a class="dealer-chip" href="https://notadir.brimborg.is/" target="_blank" rel="noopener">Brimborg (Peugeot/Ford) &rarr;</a>
+      <a class="dealer-chip" href="https://www.hekla.is/is/bilar/notadir-bilar" target="_blank" rel="noopener">Hekla (Skoda/VW) &rarr;</a>
+    </div>
+  </div>
 
   <div class="footer">
-    <span>Tap any car card to open the live listing &bull; Updated daily 08:00 Iceland time</span>
+    <span>Tap any card to open listing &bull; Updated daily 08:00 Iceland time</span>
     <span>2-crate target: 102 &times; 67.5 &times; 47 cm</span>
   </div>
 </div>
 
 <script>
-const DATA = {"runDate": "2026-12-15", "runTimeUtc": "2026-12-15T01:52:37.013361+00:00", "primaryCap": 6000000, "tentativeCap": 8500000, "maxKm": 50000, "cutoff": "2024-12+", "counts": {"usedPrimary": 0, "usedTentative": 1, "newOffers": 13, "newToday": 0, "priceDrops": 0, "removed": 0}, "diff": {"isFirstRun": true, "newItems": [], "priceChanges": [], "removedItems": []}, "items": [{"uid": "notadir:234099", "category": "used_demo", "tier": "tentative", "model": "Smart #5 AWD", "title": "2025 Smart #5 SUMMIT AWD", "year": 2025, "price": 7090000, "priceShort": "7.09M ISK", "priceFull": "7.090.000 ISK", "km": 35000, "kmShort": "35k km", "dealer": "K7 Krókháls 7 Umboðssala ekki á staðnum", "url": "https://notadir.is/soluskra/234099?gerd=1761&bid=81", "source": "notadir.is", "listedInfo": "Reg 08/2025 · Updated 2026-11-24", "extra": "589 hp", "image": "https://bilasolur.is/CarImage.aspx?s=81&c=234099&p=5036571&w=600", "fallbackImage": "https://veldurafbil.is/images/smart-five-pulse.jpg", "priority": 10, "priorityLabel": "UNTESTED", "clearance": "190-231mm", "boot": "630L boxy", "audio": "Sennheiser 20-spk"}, {"uid": "veldurafbil:kia-ev5-awd", "category": "new_offer", "tier": "tentative", "model": "Kia EV5 AWD", "title": "2026 Kia EV5 AWD (New)", "year": 2026, "price": 8490777, "priceShort": "8.49M ISK", "priceFull": "8.490.777 ISK", "km": 0, "kmShort": "0 km", "dealer": "Icelandic Dealer (New)", "url": "https://veldurafbil.is/bill/kia-ev5-awd", "source": "veldurafbil.is", "listedInfo": "", "extra": "81,4 kWh · 484 km WLTP", "image": "https://veldurafbil.is/images/kia-ev5-awd.jpg", "fallbackImage": "https://veldurafbil.is/images/kia-ev5-awd.jpg", "priority": 1, "priorityLabel": "#1 FAV", "clearance": "166mm", "boot": "Boxy 513-566L", "audio": "Harman Kardon"}, {"uid": "veldurafbil:hyundai-ioniq-5-long-range-awd", "category": "new_offer", "tier": "tentative", "model": "Hyundai Ioniq 5 AWD", "title": "2026 Hyundai IONIQ 5 Long Range AWD (New)", "year": 2026, "price": 7590000, "priceShort": "7.59M ISK", "priceFull": "7.590.000 ISK", "km": 0, "kmShort": "0 km", "dealer": "Icelandic Dealer (New)", "url": "https://veldurafbil.is/bill/hyundai-ioniq-5-long-range-awd", "source": "veldurafbil.is", "listedInfo": "", "extra": "w/ EV grant · 84 kWh · 546 km WLTP", "image": "https://veldurafbil.is/images/hyundai-ioniq-5.jpg", "fallbackImage": "https://veldurafbil.is/images/hyundai-ioniq-5.jpg", "priority": 2, "priorityLabel": "#2 PICK", "clearance": "160mm", "boot": "104cm widest", "audio": "Bose 8-spk"}, {"uid": "veldurafbil:volkswagen-id-4-pro-4motion", "category": "new_offer", "tier": "tentative", "model": "VW ID.4 Pro 4MOTION", "title": "2026 Volkswagen ID.4 Pro 4MOTION (New)", "year": 2026, "price": 6590000, "priceShort": "6.59M ISK", "priceFull": "6.590.000 ISK", "km": 0, "kmShort": "0 km", "dealer": "Icelandic Dealer (New)", "url": "https://veldurafbil.is/bill/volkswagen-id-4-pro-4motion", "source": "veldurafbil.is", "listedInfo": "", "extra": "w/ EV grant · 77 kWh · 544 km WLTP", "image": "https://veldurafbil.is/images/vw-id-4.jpg", "fallbackImage": "https://veldurafbil.is/images/vw-id-4.jpg", "priority": 3, "priorityLabel": "#3 PICK", "clearance": "163mm", "boot": "101cm arch", "audio": "Harman Kardon opt."}, {"uid": "veldurafbil:hongqi-ehs5-base", "category": "new_offer", "tier": "tentative", "model": "Hongqi EHS5 AWD", "title": "2026 Hongqi EHS5 (New)", "year": 2026, "price": 6090000, "priceShort": "6.09M ISK", "priceFull": "6.090.000 ISK", "km": 0, "kmShort": "0 km", "dealer": "Icelandic Dealer (New)", "url": "https://veldurafbil.is/bill/hongqi-ehs5-base", "source": "veldurafbil.is", "listedInfo": "", "extra": "w/ EV grant · 85 kWh · 522 km WLTP", "image": "https://veldurafbil.is/images/hongqi-ehs5.jpg", "fallbackImage": "https://veldurafbil.is/images/hongqi-ehs5.jpg", "priority": 10, "priorityLabel": "UNTESTED", "clearance": "155mm (low)", "boot": "462L sloped", "audio": "14-spk Dynaudio"}, {"uid": "veldurafbil:leapmotor-c10-design-awd", "category": "new_offer", "tier": "tentative", "model": "Leapmotor C10 AWD", "title": "2026 Leapmotor C10 Design AWD (New)", "year": 2026, "price": 6090000, "priceShort": "6.09M ISK", "priceFull": "6.090.000 ISK", "km": 0, "kmShort": "0 km", "dealer": "Icelandic Dealer (New)", "url": "https://veldurafbil.is/bill/leapmotor-c10-design-awd", "source": "veldurafbil.is", "listedInfo": "", "extra": "w/ EV grant · 81,9 kWh · 435 km WLTP", "image": "https://veldurafbil.is/images/leapmotor-c10.jpg", "fallbackImage": "https://veldurafbil.is/images/leapmotor-c10.jpg", "priority": 10, "priorityLabel": "UNTESTED", "clearance": "180mm", "boot": "435L boxy", "audio": "12-spk (avg)"}, {"uid": "veldurafbil:skoda-elroq-85x", "category": "new_offer", "tier": "tentative", "model": "Skoda Elroq 85x AWD", "title": "2026 Skoda Elroq 85x (New)", "year": 2026, "price": 6790000, "priceShort": "6.79M ISK", "priceFull": "6.790.000 ISK", "km": 0, "kmShort": "0 km", "dealer": "Icelandic Dealer (New)", "url": "https://veldurafbil.is/bill/skoda-elroq-85x", "source": "veldurafbil.is", "listedInfo": "", "extra": "w/ EV grant · 82 kWh · 573 km WLTP", "image": "https://veldurafbil.is/images/skoda-elroq-85x.jpg", "fallbackImage": "https://veldurafbil.is/images/skoda-elroq-85x.jpg", "priority": 10, "priorityLabel": "UNTESTED", "clearance": "170mm", "boot": "100cm arch", "audio": "Canton opt."}, {"uid": "veldurafbil:xpeng-g6-awd-performance", "category": "new_offer", "tier": "tentative", "model": "XPeng G6 AWD", "title": "2026 XPENG G6 AWD Performance (New)", "year": 2026, "price": 7290000, "priceShort": "7.29M ISK", "priceFull": "7.290.000 ISK", "km": 0, "kmShort": "0 km", "dealer": "Icelandic Dealer (New)", "url": "https://veldurafbil.is/bill/xpeng-g6-awd-performance", "source": "veldurafbil.is", "listedInfo": "", "extra": "w/ EV grant · 80,8 kWh · 510 km WLTP", "image": "https://veldurafbil.is/images/xpeng-g6-alt2.jpg", "fallbackImage": "https://veldurafbil.is/images/xpeng-g6-alt2.jpg", "priority": 10, "priorityLabel": "UNTESTED", "clearance": "165mm", "boot": "103cm sloped", "audio": "18-spk XOPERA"}, {"uid": "veldurafbil:ford-explorer-lr-awd", "category": "new_offer", "tier": "tentative", "model": "Ford Explorer EV AWD", "title": "2026 Ford Explorer LR AWD (New)", "year": 2026, "price": 7490000, "priceShort": "7.49M ISK", "priceFull": "7.490.000 ISK", "km": 0, "kmShort": "0 km", "dealer": "Icelandic Dealer (New)", "url": "https://veldurafbil.is/bill/ford-explorer-lr-awd", "source": "veldurafbil.is", "listedInfo": "", "extra": "w/ EV grant · 82 kWh · 553 km WLTP", "image": "https://veldurafbil.is/images/ford-explorer.jpg", "fallbackImage": "https://veldurafbil.is/images/ford-explorer.jpg", "priority": 10, "priorityLabel": "UNTESTED", "clearance": "148mm (low)", "boot": "101cm arch", "audio": "B&O 10-spk opt."}, {"uid": "veldurafbil:peugeot-e-5008-dual-motor", "category": "new_offer", "tier": "tentative", "model": "Peugeot E-5008 Dual Motor AWD", "title": "2026 Peugeot e-5008 Dual Motor (New)", "year": 2026, "price": 8090000, "priceShort": "8.09M ISK", "priceFull": "8.090.000 ISK", "km": 0, "kmShort": "0 km", "dealer": "Icelandic Dealer (New)", "url": "https://veldurafbil.is/bill/peugeot-e-5008-dual-motor", "source": "veldurafbil.is", "listedInfo": "", "extra": "73 kWh · 467 km WLTP", "image": "https://veldurafbil.is/images/peugeot-e-5008-alt.jpg", "fallbackImage": "https://veldurafbil.is/images/peugeot-e-5008-alt.jpg", "priority": 10, "priorityLabel": "UNTESTED", "clearance": "200mm", "boot": "103cm / 748L", "audio": "Focal opt."}, {"uid": "veldurafbil:skoda-enyaq-85x", "category": "new_offer", "tier": "tentative", "model": "Skoda Enyaq 85x AWD", "title": "2026 Skoda Enyaq 85X (New)", "year": 2026, "price": 8290000, "priceShort": "8.29M ISK", "priceFull": "8.290.000 ISK", "km": 0, "kmShort": "0 km", "dealer": "Icelandic Dealer (New)", "url": "https://veldurafbil.is/bill/skoda-enyaq-85x", "source": "veldurafbil.is", "listedInfo": "", "extra": "77 kWh · 539 km WLTP", "image": "https://veldurafbil.is/images/skoda-enyaq-2025.jpg", "fallbackImage": "https://veldurafbil.is/images/skoda-enyaq-2025.jpg", "priority": 10, "priorityLabel": "UNTESTED", "clearance": "186mm", "boot": "97-100cm arch", "audio": "Canton opt."}, {"uid": "veldurafbil:smart-5-pulse", "category": "new_offer", "tier": "tentative", "model": "Smart #5 AWD", "title": "2026 Smart #5 Pulse (New)", "year": 2026, "price": 8290000, "priceShort": "8.29M ISK", "priceFull": "8.290.000 ISK", "km": 0, "kmShort": "0 km", "dealer": "Icelandic Dealer (New)", "url": "https://veldurafbil.is/bill/smart-5-pulse", "source": "veldurafbil.is", "listedInfo": "", "extra": "94 kWh · 540 km WLTP", "image": "https://veldurafbil.is/images/smart-five-pulse.jpg", "fallbackImage": "https://veldurafbil.is/images/smart-five-pulse.jpg", "priority": 10, "priorityLabel": "UNTESTED", "clearance": "190-231mm", "boot": "630L boxy", "audio": "Sennheiser 20-spk"}, {"uid": "veldurafbil:byd-sealion-7-base", "category": "new_offer", "tier": "tentative", "model": "BYD Sealion 7 AWD", "title": "2026 BYD Sealion 7 (New)", "year": 2026, "price": 8490000, "priceShort": "8.49M ISK", "priceFull": "8.490.000 ISK", "km": 0, "kmShort": "0 km", "dealer": "Icelandic Dealer (New)", "url": "https://veldurafbil.is/bill/byd-sealion-7-base", "source": "veldurafbil.is", "listedInfo": "", "extra": "91,3 kWh · 502 km WLTP", "image": "https://veldurafbil.is/images/byd-sealion-7.jpg", "fallbackImage": "https://veldurafbil.is/images/byd-sealion-7.jpg", "priority": 10, "priorityLabel": "UNTESTED", "clearance": "150-163mm", "boot": "520L sloped", "audio": "12-spk Dynaudio"}, {"uid": "veldurafbil:nissan-ariya-e-4orce", "category": "new_offer", "tier": "tentative", "model": "Nissan Ariya e-4ORCE AWD", "title": "2026 Nissan Ariya e-4ORCE (New)", "year": 2026, "price": 8490000, "priceShort": "8.49M ISK", "priceFull": "8.490.000 ISK", "km": 0, "kmShort": "0 km", "dealer": "Icelandic Dealer (New)", "url": "https://veldurafbil.is/bill/nissan-ariya-e-4orce", "source": "veldurafbil.is", "listedInfo": "", "extra": "87 kWh · 493 km WLTP", "image": "https://veldurafbil.is/images/nissan-ariya.jpg", "fallbackImage": "https://veldurafbil.is/images/nissan-ariya.jpg", "priority": 10, "priorityLabel": "UNTESTED", "clearance": "170-181mm", "boot": "102-103cm arch", "audio": "Bose 10-spk"}]};
+const DATA = {"runDate": "2026-12-15", "runTimeUtc": "2026-12-15T14:03:12.267933+00:00", "primaryCap": 6000000, "tentativeCap": 8500000, "maxKm": 50000, "cutoff": "2024-12+", "loanDefaults": {"bank_label": "Arion Grænt bílalán", "down_payment_isk": 2000000, "term_years": 7, "annual_rate_pct": 10.65}, "counts": {"usedPrimary": 0, "usedTentative": 2, "newOffers": 13, "newToday": 1, "priceDrops": 0, "removed": 0}, "diff": {"isFirstRun": false, "newItems": [{"uid": "notadir:858182", "category": "used_demo", "tier": "tentative", "model": "Skoda Elroq 85x AWD", "title": "2025 Skoda ELROQ 85X STYLE", "year": 2025, "price": 6190000, "priceShort": "6.19M ISK", "priceFull": "6.190.000 ISK", "newPrice": 6790000, "newPriceShort": "6.79M ISK", "savedIsk": 600000, "savedPct": 8.8, "savedLabel": "Save 600k (-9%) vs 6.79M ISK new", "daysOnMarket": 1, "firstSeen": "2026-12-14", "priceDropIsk": 0, "priceHistory": [{"date": "2026-12-15", "price": 6190000}], "km": 29000, "kmShort": "29k km", "dealer": "K7 Krókháls 7 Umboðssala", "url": "https://notadir.is/soluskra/858182?gerd=1762&bid=81", "source": "notadir.is", "listedInfo": "Reg 12/2025 · Updated 2026-12-14", "extra": "286 hp", "image": "https://bilasolur.is/CarImage.aspx?s=81&c=858182&p=5092297&w=600", "fallbackImage": "https://veldurafbil.is/images/skoda-elroq-85x.jpg", "priority": 10, "priorityLabel": "UNTESTED", "clearance": "170mm", "boot": "100cm arch", "audio": "Canton opt."}], "priceChanges": [], "removedItems": []}, "items": [{"uid": "notadir:858182", "category": "used_demo", "tier": "tentative", "model": "Skoda Elroq 85x AWD", "title": "2025 Skoda ELROQ 85X STYLE", "year": 2025, "price": 6190000, "priceShort": "6.19M ISK", "priceFull": "6.190.000 ISK", "newPrice": 6790000, "newPriceShort": "6.79M ISK", "savedIsk": 600000, "savedPct": 8.8, "savedLabel": "Save 600k (-9%) vs 6.79M ISK new", "daysOnMarket": 1, "firstSeen": "2026-12-14", "priceDropIsk": 0, "priceHistory": [{"date": "2026-12-15", "price": 6190000}], "km": 29000, "kmShort": "29k km", "dealer": "K7 Krókháls 7 Umboðssala", "url": "https://notadir.is/soluskra/858182?gerd=1762&bid=81", "source": "notadir.is", "listedInfo": "Reg 12/2025 · Updated 2026-12-14", "extra": "286 hp", "image": "https://bilasolur.is/CarImage.aspx?s=81&c=858182&p=5092297&w=600", "fallbackImage": "https://veldurafbil.is/images/skoda-elroq-85x.jpg", "priority": 10, "priorityLabel": "UNTESTED", "clearance": "170mm", "boot": "100cm arch", "audio": "Canton opt."}, {"uid": "notadir:234099", "category": "used_demo", "tier": "tentative", "model": "Smart #5 AWD", "title": "2025 Smart #5 SUMMIT AWD", "year": 2025, "price": 7090000, "priceShort": "7.09M ISK", "priceFull": "7.090.000 ISK", "newPrice": 8690000, "newPriceShort": "8.69M ISK", "savedIsk": 1600000, "savedPct": 18.4, "savedLabel": "Save 1.60M (-18%) vs 8.69M ISK new", "daysOnMarket": 21, "firstSeen": "2026-11-24", "priceDropIsk": 0, "priceHistory": [{"date": "2026-12-15", "price": 7090000}], "km": 35000, "kmShort": "35k km", "dealer": "K7 Krókháls 7 Umboðssala ekki á staðnum", "url": "https://notadir.is/soluskra/234099?gerd=1761&bid=81", "source": "notadir.is", "listedInfo": "Reg 08/2025 · Updated 2026-11-24", "extra": "589 hp", "image": "https://bilasolur.is/CarImage.aspx?s=81&c=234099&p=5036571&w=600", "fallbackImage": "https://veldurafbil.is/images/smart-five-pulse.jpg", "priority": 10, "priorityLabel": "UNTESTED", "clearance": "190-231mm", "boot": "630L boxy", "audio": "Sennheiser 20-spk"}, {"uid": "veldurafbil:kia-ev5-awd", "category": "new_offer", "tier": "tentative", "model": "Kia EV5 AWD", "title": "2026 Kia EV5 AWD (New)", "year": 2026, "price": 8490777, "priceShort": "8.49M ISK", "priceFull": "8.490.777 ISK", "newPrice": 8490777, "newPriceShort": "8.49M ISK", "savedIsk": 0, "savedPct": 0.0, "savedLabel": "", "daysOnMarket": 0, "firstSeen": "2026-12-15", "priceDropIsk": 0, "priceHistory": [{"date": "2026-12-15", "price": 8490777}], "km": 0, "kmShort": "0 km", "dealer": "Icelandic Dealer (New)", "url": "https://veldurafbil.is/bill/kia-ev5-awd", "source": "veldurafbil.is", "listedInfo": "", "extra": "81,4 kWh · 484 km WLTP", "image": "https://veldurafbil.is/images/kia-ev5-awd.jpg", "fallbackImage": "https://veldurafbil.is/images/kia-ev5-awd.jpg", "priority": 1, "priorityLabel": "#1 FAV", "clearance": "166mm", "boot": "Boxy 513-566L", "audio": "Harman Kardon"}, {"uid": "veldurafbil:hyundai-ioniq-5-long-range-awd", "category": "new_offer", "tier": "tentative", "model": "Hyundai Ioniq 5 AWD", "title": "2026 Hyundai IONIQ 5 Long Range AWD (New)", "year": 2026, "price": 7590000, "priceShort": "7.59M ISK", "priceFull": "7.590.000 ISK", "newPrice": 7590000, "newPriceShort": "7.59M ISK", "savedIsk": 0, "savedPct": 0.0, "savedLabel": "", "daysOnMarket": 0, "firstSeen": "2026-12-15", "priceDropIsk": 0, "priceHistory": [{"date": "2026-12-15", "price": 7590000}], "km": 0, "kmShort": "0 km", "dealer": "Icelandic Dealer (New)", "url": "https://veldurafbil.is/bill/hyundai-ioniq-5-long-range-awd", "source": "veldurafbil.is", "listedInfo": "", "extra": "w/ EV grant · 84 kWh · 546 km WLTP", "image": "https://veldurafbil.is/images/hyundai-ioniq-5.jpg", "fallbackImage": "https://veldurafbil.is/images/hyundai-ioniq-5.jpg", "priority": 2, "priorityLabel": "#2 PICK", "clearance": "160mm", "boot": "104cm widest", "audio": "Bose 8-spk"}, {"uid": "veldurafbil:volkswagen-id-4-pro-4motion", "category": "new_offer", "tier": "tentative", "model": "VW ID.4 Pro 4MOTION", "title": "2026 Volkswagen ID.4 Pro 4MOTION (New)", "year": 2026, "price": 6590000, "priceShort": "6.59M ISK", "priceFull": "6.590.000 ISK", "newPrice": 6590000, "newPriceShort": "6.59M ISK", "savedIsk": 0, "savedPct": 0.0, "savedLabel": "", "daysOnMarket": 0, "firstSeen": "2026-12-15", "priceDropIsk": 0, "priceHistory": [{"date": "2026-12-15", "price": 6590000}], "km": 0, "kmShort": "0 km", "dealer": "Icelandic Dealer (New)", "url": "https://veldurafbil.is/bill/volkswagen-id-4-pro-4motion", "source": "veldurafbil.is", "listedInfo": "", "extra": "w/ EV grant · 77 kWh · 544 km WLTP", "image": "https://veldurafbil.is/images/vw-id-4.jpg", "fallbackImage": "https://veldurafbil.is/images/vw-id-4.jpg", "priority": 3, "priorityLabel": "#3 PICK", "clearance": "163mm", "boot": "101cm arch", "audio": "Harman Kardon opt."}, {"uid": "veldurafbil:hongqi-ehs5-base", "category": "new_offer", "tier": "tentative", "model": "Hongqi EHS5 AWD", "title": "2026 Hongqi EHS5 (New)", "year": 2026, "price": 6090000, "priceShort": "6.09M ISK", "priceFull": "6.090.000 ISK", "newPrice": 6090000, "newPriceShort": "6.09M ISK", "savedIsk": 0, "savedPct": 0.0, "savedLabel": "", "daysOnMarket": 0, "firstSeen": "2026-12-15", "priceDropIsk": 0, "priceHistory": [{"date": "2026-12-15", "price": 6090000}], "km": 0, "kmShort": "0 km", "dealer": "Icelandic Dealer (New)", "url": "https://veldurafbil.is/bill/hongqi-ehs5-base", "source": "veldurafbil.is", "listedInfo": "", "extra": "w/ EV grant · 85 kWh · 522 km WLTP", "image": "https://veldurafbil.is/images/hongqi-ehs5.jpg", "fallbackImage": "https://veldurafbil.is/images/hongqi-ehs5.jpg", "priority": 10, "priorityLabel": "UNTESTED", "clearance": "155mm (low)", "boot": "462L sloped", "audio": "14-spk Dynaudio"}, {"uid": "veldurafbil:leapmotor-c10-design-awd", "category": "new_offer", "tier": "tentative", "model": "Leapmotor C10 AWD", "title": "2026 Leapmotor C10 Design AWD (New)", "year": 2026, "price": 6090000, "priceShort": "6.09M ISK", "priceFull": "6.090.000 ISK", "newPrice": 6090000, "newPriceShort": "6.09M ISK", "savedIsk": 0, "savedPct": 0.0, "savedLabel": "", "daysOnMarket": 0, "firstSeen": "2026-12-15", "priceDropIsk": 0, "priceHistory": [{"date": "2026-12-15", "price": 6090000}], "km": 0, "kmShort": "0 km", "dealer": "Icelandic Dealer (New)", "url": "https://veldurafbil.is/bill/leapmotor-c10-design-awd", "source": "veldurafbil.is", "listedInfo": "", "extra": "w/ EV grant · 81,9 kWh · 435 km WLTP", "image": "https://veldurafbil.is/images/leapmotor-c10.jpg", "fallbackImage": "https://veldurafbil.is/images/leapmotor-c10.jpg", "priority": 10, "priorityLabel": "UNTESTED", "clearance": "180mm", "boot": "435L boxy", "audio": "12-spk (avg)"}, {"uid": "veldurafbil:skoda-elroq-85x", "category": "new_offer", "tier": "tentative", "model": "Skoda Elroq 85x AWD", "title": "2026 Skoda Elroq 85x (New)", "year": 2026, "price": 6790000, "priceShort": "6.79M ISK", "priceFull": "6.790.000 ISK", "newPrice": 6790000, "newPriceShort": "6.79M ISK", "savedIsk": 0, "savedPct": 0.0, "savedLabel": "", "daysOnMarket": 0, "firstSeen": "2026-12-15", "priceDropIsk": 0, "priceHistory": [{"date": "2026-12-15", "price": 6790000}], "km": 0, "kmShort": "0 km", "dealer": "Icelandic Dealer (New)", "url": "https://veldurafbil.is/bill/skoda-elroq-85x", "source": "veldurafbil.is", "listedInfo": "", "extra": "w/ EV grant · 82 kWh · 573 km WLTP", "image": "https://veldurafbil.is/images/skoda-elroq-85x.jpg", "fallbackImage": "https://veldurafbil.is/images/skoda-elroq-85x.jpg", "priority": 10, "priorityLabel": "UNTESTED", "clearance": "170mm", "boot": "100cm arch", "audio": "Canton opt."}, {"uid": "veldurafbil:xpeng-g6-awd-performance", "category": "new_offer", "tier": "tentative", "model": "XPeng G6 AWD", "title": "2026 XPENG G6 AWD Performance (New)", "year": 2026, "price": 7290000, "priceShort": "7.29M ISK", "priceFull": "7.290.000 ISK", "newPrice": 7290000, "newPriceShort": "7.29M ISK", "savedIsk": 0, "savedPct": 0.0, "savedLabel": "", "daysOnMarket": 0, "firstSeen": "2026-12-15", "priceDropIsk": 0, "priceHistory": [{"date": "2026-12-15", "price": 7290000}], "km": 0, "kmShort": "0 km", "dealer": "Icelandic Dealer (New)", "url": "https://veldurafbil.is/bill/xpeng-g6-awd-performance", "source": "veldurafbil.is", "listedInfo": "", "extra": "w/ EV grant · 80,8 kWh · 510 km WLTP", "image": "https://veldurafbil.is/images/xpeng-g6-alt2.jpg", "fallbackImage": "https://veldurafbil.is/images/xpeng-g6-alt2.jpg", "priority": 10, "priorityLabel": "UNTESTED", "clearance": "165mm", "boot": "103cm sloped", "audio": "18-spk XOPERA"}, {"uid": "veldurafbil:ford-explorer-lr-awd", "category": "new_offer", "tier": "tentative", "model": "Ford Explorer EV AWD", "title": "2026 Ford Explorer LR AWD (New)", "year": 2026, "price": 7490000, "priceShort": "7.49M ISK", "priceFull": "7.490.000 ISK", "newPrice": 7490000, "newPriceShort": "7.49M ISK", "savedIsk": 0, "savedPct": 0.0, "savedLabel": "", "daysOnMarket": 0, "firstSeen": "2026-12-15", "priceDropIsk": 0, "priceHistory": [{"date": "2026-12-15", "price": 7490000}], "km": 0, "kmShort": "0 km", "dealer": "Icelandic Dealer (New)", "url": "https://veldurafbil.is/bill/ford-explorer-lr-awd", "source": "veldurafbil.is", "listedInfo": "", "extra": "w/ EV grant · 82 kWh · 553 km WLTP", "image": "https://veldurafbil.is/images/ford-explorer.jpg", "fallbackImage": "https://veldurafbil.is/images/ford-explorer.jpg", "priority": 10, "priorityLabel": "UNTESTED", "clearance": "148mm (low)", "boot": "101cm arch", "audio": "B&O 10-spk opt."}, {"uid": "veldurafbil:peugeot-e-5008-dual-motor", "category": "new_offer", "tier": "tentative", "model": "Peugeot E-5008 Dual Motor AWD", "title": "2026 Peugeot e-5008 Dual Motor (New)", "year": 2026, "price": 8090000, "priceShort": "8.09M ISK", "priceFull": "8.090.000 ISK", "newPrice": 8090000, "newPriceShort": "8.09M ISK", "savedIsk": 0, "savedPct": 0.0, "savedLabel": "", "daysOnMarket": 0, "firstSeen": "2026-12-15", "priceDropIsk": 0, "priceHistory": [{"date": "2026-12-15", "price": 8090000}], "km": 0, "kmShort": "0 km", "dealer": "Icelandic Dealer (New)", "url": "https://veldurafbil.is/bill/peugeot-e-5008-dual-motor", "source": "veldurafbil.is", "listedInfo": "", "extra": "73 kWh · 467 km WLTP", "image": "https://veldurafbil.is/images/peugeot-e-5008-alt.jpg", "fallbackImage": "https://veldurafbil.is/images/peugeot-e-5008-alt.jpg", "priority": 10, "priorityLabel": "UNTESTED", "clearance": "200mm", "boot": "103cm / 748L", "audio": "Focal opt."}, {"uid": "veldurafbil:skoda-enyaq-85x", "category": "new_offer", "tier": "tentative", "model": "Skoda Enyaq 85x AWD", "title": "2026 Skoda Enyaq 85X (New)", "year": 2026, "price": 8290000, "priceShort": "8.29M ISK", "priceFull": "8.290.000 ISK", "newPrice": 8290000, "newPriceShort": "8.29M ISK", "savedIsk": 0, "savedPct": 0.0, "savedLabel": "", "daysOnMarket": 0, "firstSeen": "2026-12-15", "priceDropIsk": 0, "priceHistory": [{"date": "2026-12-15", "price": 8290000}], "km": 0, "kmShort": "0 km", "dealer": "Icelandic Dealer (New)", "url": "https://veldurafbil.is/bill/skoda-enyaq-85x", "source": "veldurafbil.is", "listedInfo": "", "extra": "77 kWh · 539 km WLTP", "image": "https://veldurafbil.is/images/skoda-enyaq-2025.jpg", "fallbackImage": "https://veldurafbil.is/images/skoda-enyaq-2025.jpg", "priority": 10, "priorityLabel": "UNTESTED", "clearance": "186mm", "boot": "97-100cm arch", "audio": "Canton opt."}, {"uid": "veldurafbil:smart-5-pulse", "category": "new_offer", "tier": "tentative", "model": "Smart #5 AWD", "title": "2026 Smart #5 Pulse (New)", "year": 2026, "price": 8290000, "priceShort": "8.29M ISK", "priceFull": "8.290.000 ISK", "newPrice": 8290000, "newPriceShort": "8.29M ISK", "savedIsk": 0, "savedPct": 0.0, "savedLabel": "", "daysOnMarket": 0, "firstSeen": "2026-12-15", "priceDropIsk": 0, "priceHistory": [{"date": "2026-12-15", "price": 8290000}], "km": 0, "kmShort": "0 km", "dealer": "Icelandic Dealer (New)", "url": "https://veldurafbil.is/bill/smart-5-pulse", "source": "veldurafbil.is", "listedInfo": "", "extra": "94 kWh · 540 km WLTP", "image": "https://veldurafbil.is/images/smart-five-pulse.jpg", "fallbackImage": "https://veldurafbil.is/images/smart-five-pulse.jpg", "priority": 10, "priorityLabel": "UNTESTED", "clearance": "190-231mm", "boot": "630L boxy", "audio": "Sennheiser 20-spk"}, {"uid": "veldurafbil:byd-sealion-7-base", "category": "new_offer", "tier": "tentative", "model": "BYD Sealion 7 AWD", "title": "2026 BYD Sealion 7 (New)", "year": 2026, "price": 8490000, "priceShort": "8.49M ISK", "priceFull": "8.490.000 ISK", "newPrice": 8490000, "newPriceShort": "8.49M ISK", "savedIsk": 0, "savedPct": 0.0, "savedLabel": "", "daysOnMarket": 0, "firstSeen": "2026-12-15", "priceDropIsk": 0, "priceHistory": [{"date": "2026-12-15", "price": 8490000}], "km": 0, "kmShort": "0 km", "dealer": "Icelandic Dealer (New)", "url": "https://veldurafbil.is/bill/byd-sealion-7-base", "source": "veldurafbil.is", "listedInfo": "", "extra": "91,3 kWh · 502 km WLTP", "image": "https://veldurafbil.is/images/byd-sealion-7.jpg", "fallbackImage": "https://veldurafbil.is/images/byd-sealion-7.jpg", "priority": 10, "priorityLabel": "UNTESTED", "clearance": "150-163mm", "boot": "520L sloped", "audio": "12-spk Dynaudio"}, {"uid": "veldurafbil:nissan-ariya-e-4orce", "category": "new_offer", "tier": "tentative", "model": "Nissan Ariya e-4ORCE AWD", "title": "2026 Nissan Ariya e-4ORCE (New)", "year": 2026, "price": 8490000, "priceShort": "8.49M ISK", "priceFull": "8.490.000 ISK", "newPrice": 8490000, "newPriceShort": "8.49M ISK", "savedIsk": 0, "savedPct": 0.0, "savedLabel": "", "daysOnMarket": 0, "firstSeen": "2026-12-15", "priceDropIsk": 0, "priceHistory": [{"date": "2026-12-15", "price": 8490000}], "km": 0, "kmShort": "0 km", "dealer": "Icelandic Dealer (New)", "url": "https://veldurafbil.is/bill/nissan-ariya-e-4orce", "source": "veldurafbil.is", "listedInfo": "", "extra": "87 kWh · 493 km WLTP", "image": "https://veldurafbil.is/images/nissan-ariya.jpg", "fallbackImage": "https://veldurafbil.is/images/nissan-ariya.jpg", "priority": 10, "priorityLabel": "UNTESTED", "clearance": "170-181mm", "boot": "102-103cm arch", "audio": "Bose 10-spk"}]};
+const LS_STAR = 'ev_watch_starred_v1';
+const LS_HIDE = 'ev_watch_hidden_v1';
+const LS_LOAN = 'ev_watch_loan_v2';
 
+let starred = new Set(JSON.parse(localStorage.getItem(LS_STAR) || '[]'));
+let hidden = new Set(JSON.parse(localStorage.getItem(LS_HIDE) || '[]'));
+let showHidden = false;
 let activeFilter = 'all';
 let activeSort = 'priority';
+let loan = Object.assign(
+  { down: DATA.loanDefaults.down_payment_isk, term: DATA.loanDefaults.term_years, rate: DATA.loanDefaults.annual_rate_pct },
+  JSON.parse(localStorage.getItem(LS_LOAN) || '{}')
+);
 
 function esc(s) {
   return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+function calcMonthly(priceIsk) {
+  const principal = Math.max(0, priceIsk - loan.down);
+  if (principal <= 0) return 'Cash / 0 kr./mo';
+  const r = (loan.rate / 100) / 12;
+  const n = loan.term * 12;
+  const pmt = r > 0 ? principal * (r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1) : principal / n;
+  const rounded = Math.round(pmt / 500) * 500;
+  return `~${rounded.toLocaleString('de-DE')} kr./mo`;
+}
+
+function syncLoanUI() {
+  document.getElementById('dpRange').value = loan.down;
+  document.getElementById('rateRange').value = loan.rate;
+  document.getElementById('dpVal').textContent = `${(loan.down / 1e6).toFixed(2)}M ISK`;
+  document.getElementById('rateVal').textContent = `${Number(loan.rate).toFixed(2)}%`;
+  document.getElementById('termVal').textContent = `${loan.term} years`;
+  document.getElementById('loanSummary').textContent =
+    `${(loan.down / 1e6).toFixed(1)}M down · ${loan.term}y @ ${Number(loan.rate).toFixed(1)}%`;
+  document.querySelectorAll('.term-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.term) === loan.term));
+  localStorage.setItem(LS_LOAN, JSON.stringify(loan));
 }
 
 function renderHeader() {
@@ -261,21 +394,27 @@ function renderDiff() {
 
 function sortList(arr) {
   return [...arr].sort((a, b) => {
+    if (activeSort === 'savings') return (b.savedPct - a.savedPct) || (a.price - b.price);
     if (activeSort === 'price') return a.price - b.price || a.priority - b.priority;
+    if (activeSort === 'dom') return (b.daysOnMarket - a.daysOnMarket) || (a.price - b.price);
     if (activeSort === 'km') {
       const ka = a.km < 0 ? 999999 : a.km;
       const kb = b.km < 0 ? 999999 : b.km;
       return ka - kb || a.price - b.price;
     }
+    const sa = starred.has(a.uid) ? 0 : 1;
+    const sb = starred.has(b.uid) ? 0 : 1;
     const ta = a.tier === 'primary' ? 0 : 1;
     const tb = b.tier === 'primary' ? 0 : 1;
-    return ta - tb || a.priority - b.priority || a.price - b.price;
+    return sa - sb || ta - tb || a.priority - b.priority || a.price - b.price;
   });
 }
 
 function cardHtml(it) {
   const isNew = it.category === 'new_offer';
   const isPrimary = it.tier === 'primary';
+  const isStar = starred.has(it.uid);
+  const isHid = hidden.has(it.uid);
   const pct = Math.min(100, Math.max(6, (it.price / DATA.tentativeCap) * 100));
   const mark = (DATA.primaryCap / DATA.tentativeCap) * 100;
   const prioCls = it.priority <= 3 ? `p${it.priority}` : 'p-other';
@@ -283,9 +422,23 @@ function cardHtml(it) {
     ? `<span class="pill top new-offer">${it.extra.toLowerCase().includes('grant') ? 'NEW · EV GRANT' : 'NEW OFFER'}</span>`
     : `<span class="pill top ${isPrimary ? 'primary' : 'tentative'}">${isPrimary ? 'TARGET <=6M' : 'TENTATIVE'}</span>`;
   const priceCls = isNew ? 'new-offer' : (isPrimary ? 'primary' : 'tentative');
+
   const metaParts = [it.kmShort, it.dealer];
   if (it.listedInfo) metaParts.push(it.listedInfo.split(' · ')[0]);
   if (isNew && it.extra) metaParts.push(it.extra);
+
+  // New-price savings + days on market + tracked price drops
+  const dealPills = [];
+  if (!isNew && it.savedLabel) {
+    const sCls = it.savedPct >= 10 ? 'good' : (it.savedPct > 0 ? 'mid' : 'warn');
+    dealPills.push(`<span class="deal-pill ${sCls}">${esc(it.savedLabel)}</span>`);
+  }
+  if (!isNew && it.daysOnMarket > 0) {
+    dealPills.push(`<span class="deal-pill dom">${it.daysOnMarket}d on market</span>`);
+  }
+  if (it.priceDropIsk > 0) {
+    dealPills.push(`<span class="deal-pill drop">Down ${Math.round(it.priceDropIsk/1000)}k tracked</span>`);
+  }
 
   const specs = [
     it.clearance ? `<span class="spec">Clearance: ${esc(it.clearance)}</span>` : '',
@@ -294,19 +447,27 @@ function cardHtml(it) {
   ].filter(Boolean).join('');
 
   return `
-    <a class="car-card ${isPrimary && !isNew ? 'primary' : ''}" href="${esc(it.url)}" target="_blank" rel="noopener">
+    <a class="car-card ${isPrimary && !isNew ? 'primary' : ''} ${isStar ? 'starred' : ''}" href="${esc(it.url)}" target="_blank" rel="noopener">
       <div class="thumb">
         <img src="${esc(it.image)}" alt="${esc(it.title)}" loading="lazy" onerror="this.onerror=null;this.src='${esc(it.fallbackImage)}'" />
         ${topPill}
         <span class="pill bot ${prioCls}">${esc(it.priorityLabel)}</span>
+        <div class="card-actions">
+          <button type="button" class="act-btn ${isStar ? 'starred' : ''}" data-action="star" data-uid="${esc(it.uid)}" title="Star favorite">&#9733;</button>
+          <button type="button" class="act-btn" data-action="hide" data-uid="${esc(it.uid)}" title="${isHid ? 'Restore car' : 'Hide car'}">${isHid ? '&#8634;' : '&times;'}</button>
+        </div>
       </div>
       <div class="body">
         <div>
           <div class="top-row">
             <div class="title">${esc(it.title)}</div>
-            <div class="price ${priceCls}">${esc(it.priceShort)}</div>
+            <div class="price-col">
+              <div class="price ${priceCls}">${esc(it.priceShort)}</div>
+              <div class="monthly">${esc(calcMonthly(it.price))}</div>
+            </div>
           </div>
           <div class="meta">${esc(metaParts.filter(Boolean).join(' · '))}</div>
+          ${dealPills.length ? `<div class="deal-badges">${dealPills.join('')}</div>` : ''}
         </div>
         <div class="bar-wrap">
           <div class="bar-track">
@@ -323,17 +484,19 @@ function cardHtml(it) {
 
 function renderCards() {
   const root = document.getElementById('cardsRoot');
-  let filtered = DATA.items;
-  if (activeFilter === 'primary') filtered = DATA.items.filter(x => x.tier === 'primary');
-  else if (activeFilter === 'used_demo') filtered = DATA.items.filter(x => x.category === 'used_demo');
-  else if (activeFilter === 'new_offer') filtered = DATA.items.filter(x => x.category === 'new_offer');
+  const visibleItems = showHidden ? DATA.items.filter(x => hidden.has(x.uid)) : DATA.items.filter(x => !hidden.has(x.uid));
 
-  if (!filtered.length) {
-    root.innerHTML = `<div class="empty">No cars currently match this filter.</div>`;
-    return;
+  let filtered = visibleItems;
+  if (!showHidden) {
+    if (activeFilter === 'starred') filtered = visibleItems.filter(x => starred.has(x.uid));
+    else if (activeFilter === 'primary') filtered = visibleItems.filter(x => x.tier === 'primary');
+    else if (activeFilter === 'used_demo') filtered = visibleItems.filter(x => x.category === 'used_demo');
+    else if (activeFilter === 'new_offer') filtered = visibleItems.filter(x => x.category === 'new_offer');
   }
 
-  if (activeFilter === 'all') {
+  if (!filtered.length) {
+    root.innerHTML = `<div class="empty">${showHidden ? 'No hidden cars.' : 'No cars currently match this filter.'}</div>`;
+  } else if (activeFilter === 'all' && !showHidden) {
     const used = sortList(filtered.filter(x => x.category === 'used_demo'));
     const news = sortList(filtered.filter(x => x.category === 'new_offer'));
     let html = '';
@@ -343,24 +506,75 @@ function renderCards() {
     html += `<div class="list">${news.map(cardHtml).join('')}</div>`;
     root.innerHTML = html;
   } else {
-    const sorted = sortList(filtered);
-    root.innerHTML = `<div class="list">${sorted.map(cardHtml).join('')}</div>`;
+    const hdr = showHidden ? `<div class="sec-hdr"><span>Hidden Cars (${filtered.length})</span><span>Tap &#8634; to restore</span></div>` : '';
+    root.innerHTML = hdr + `<div class="list">${sortList(filtered).map(cardHtml).join('')}</div>`;
+  }
+
+  // Update hidden toggle bar
+  const hiddenCount = DATA.items.filter(x => hidden.has(x.uid)).length;
+  const hBar = document.getElementById('hiddenBar');
+  if (hiddenCount > 0 || showHidden) {
+    hBar.innerHTML = `<button type="button" class="hidden-btn" id="toggleHiddenBtn">${showHidden ? 'Back to active cars' : `Show hidden cars (${hiddenCount})`}</button>`;
+  } else {
+    hBar.innerHTML = '';
   }
 }
+
+document.getElementById('cardsRoot').addEventListener('click', e => {
+  const btn = e.target.closest('.act-btn');
+  if (!btn) return;
+  e.preventDefault();
+  e.stopPropagation();
+  const uid = btn.dataset.uid;
+  if (btn.dataset.action === 'star') {
+    if (starred.has(uid)) starred.delete(uid); else starred.add(uid);
+    localStorage.setItem(LS_STAR, JSON.stringify([...starred]));
+  } else if (btn.dataset.action === 'hide') {
+    if (hidden.has(uid)) hidden.delete(uid); else hidden.add(uid);
+    localStorage.setItem(LS_HIDE, JSON.stringify([...hidden]));
+    if (showHidden && hidden.size === 0) showHidden = false;
+  }
+  renderCards();
+});
+
+document.getElementById('hiddenBar').addEventListener('click', e => {
+  if (e.target.id === 'toggleHiddenBtn') {
+    showHidden = !showHidden;
+    renderCards();
+  }
+});
 
 document.getElementById('tabs').addEventListener('click', e => {
   const btn = e.target.closest('.tab');
   if (!btn) return;
+  showHidden = false;
   document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
   activeFilter = btn.dataset.filter;
   renderCards();
 });
+
 document.getElementById('sortSel').addEventListener('change', e => {
   activeSort = e.target.value;
   renderCards();
 });
 
+document.getElementById('loanToggle').addEventListener('click', () => {
+  document.getElementById('loanBody').classList.toggle('open');
+});
+document.getElementById('dpRange').addEventListener('input', e => {
+  loan.down = Number(e.target.value); syncLoanUI(); renderCards();
+});
+document.getElementById('rateRange').addEventListener('input', e => {
+  loan.rate = Number(e.target.value); syncLoanUI(); renderCards();
+});
+document.getElementById('termBtns').addEventListener('click', e => {
+  const b = e.target.closest('.term-btn');
+  if (!b) return;
+  loan.term = Number(b.dataset.term); syncLoanUI(); renderCards();
+});
+
+syncLoanUI();
 renderHeader();
 renderDiff();
 renderCards();
