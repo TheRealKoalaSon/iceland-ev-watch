@@ -65,6 +65,8 @@ AWD_MARKERS = re.compile(
 )
 
 ALLOWED_LISTING_DOMAINS = {
+    "bilasolur.is",
+    "www.bilasolur.is",
     "allirbilar.is",
     "www.allirbilar.is",
     "notadir.is",
@@ -73,6 +75,20 @@ ALLOWED_LISTING_DOMAINS = {
     "www.auto.is",
     "veldurafbil.is",
     "www.veldurafbil.is",
+}
+
+BILASOLUR_DEALERS = {
+    "1": "Bílasala Reykjavíkur",
+    "10": "Bílamiðstöðin",
+    "19": "Bílaland (BL)",
+    "25": "Brimborg",
+    "48": "Hekla Notaðir",
+    "71": "Netbílar.is",
+    "81": "Askja Notaðir",
+    "100": "Bílasala Akureyrar",
+    "105": "Íslandsbílar",
+    "114": "Heimsbílar",
+    "148": "Askja Reykjanesbær",
 }
 
 MONTH_MAP = {
@@ -127,21 +143,76 @@ def http_get(url: str, retries: int = 3, base_delay: float = 2.0) -> str:
     raise RuntimeError(f"Failed to fetch {url}: {last_err}")
 
 
-def fetch_image_data_uri(url: str, fallback_url: str = "") -> str:
+def http_get_bytes(url: str, timeout: int = 12) -> tuple[bytes, str]:
+    req = urllib.request.Request(url, headers=HEADERS)
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        raw = resp.read()
+        ct = (resp.headers.get("Content-Type") or "image/jpeg").split(";")[0].strip()
+        return raw, ct
+
+
+def sync_local_thumbs(listings: list[Listing], cfg: dict[str, Any]) -> dict[str, str]:
+    """
+    Download & save car photos into docs/thumbs/<safe_uid>.jpg so GitHub Pages
+    serves all thumbnails from the exact same origin (instant load, zero hotlink issues).
+    Returns a map of uid -> relative path ('thumbs/<file>').
+    """
+    thumbs_dir = DOCS_DIR / "thumbs"
+    thumbs_dir.mkdir(parents=True, exist_ok=True)
+    meta_by_model = model_meta_map(cfg)
+    uid_to_rel: dict[str, str] = {}
+    keep_files: set[str] = set()
+
+    for it in listings:
+        safe = re.sub(r"[^a-zA-Z0-9_-]", "_", it.uid)
+        fname = f"{safe}.jpg"
+        fpath = thumbs_dir / fname
+        fb = meta_by_model.get(it.model_group, {}).get("fallback_image", "")
+
+        # Reuse cached file if already downloaded and valid (>2KB)
+        if fpath.exists() and fpath.stat().st_size > 2000:
+            uid_to_rel[it.uid] = f"thumbs/{fname}"
+            keep_files.add(fname)
+            continue
+
+        for candidate in [it.image_url, fb]:
+            if not candidate:
+                continue
+            try:
+                raw, ct = http_get_bytes(candidate, timeout=12)
+                if len(raw) < 1000 or not ct.startswith("image/"):
+                    continue
+                fpath.write_bytes(raw)
+                uid_to_rel[it.uid] = f"thumbs/{fname}"
+                keep_files.add(fname)
+                break
+            except Exception:
+                continue
+
+    # Clean up thumbnails of sold/removed cars to keep repo tiny
+    for existing in thumbs_dir.glob("*.jpg"):
+        if existing.name not in keep_files:
+            try:
+                existing.unlink()
+            except Exception:
+                pass
+
+    return uid_to_rel
+
+
+def fetch_image_data_uri(url: str, fallback_url: str = "", local_thumb: Path | None = None) -> str:
+    if local_thumb and local_thumb.exists() and local_thumb.stat().st_size > 1000:
+        b64 = base64.b64encode(local_thumb.read_bytes()).decode("ascii")
+        return f"data:image/jpeg;base64,{b64}"
     for candidate in [url, fallback_url]:
         if not candidate:
             continue
         try:
-            req = urllib.request.Request(candidate, headers=HEADERS)
-            with urllib.request.urlopen(req, timeout=10) as resp:
-                raw = resp.read()
-                if len(raw) < 500:
-                    continue
-                ct = (resp.headers.get("Content-Type") or "image/jpeg").split(";")[0].strip()
-                if not ct.startswith("image/"):
-                    continue
-                b64 = base64.b64encode(raw).decode("ascii")
-                return f"data:{ct};base64,{b64}"
+            raw, ct = http_get_bytes(candidate, timeout=10)
+            if len(raw) < 500 or not ct.startswith("image/"):
+                continue
+            b64 = base64.b64encode(raw).decode("ascii")
+            return f"data:{ct};base64,{b64}"
         except Exception:
             continue
     return ""
@@ -424,6 +495,227 @@ def listing_history_metrics(uid: str, price_isk: int, history: dict[str, dict[st
         "price_drop_isk": price_drop_isk,
         "price_history": h.get("price_history") or [{"date": run_date, "price": price_isk}],
     }
+
+
+# ---------------------------------------------------------------------------
+# Source 0: bilasolur.is (Nationwide official Icelandic dealer network)
+# ---------------------------------------------------------------------------
+
+def fetch_bilasolur(cfg: dict[str, Any], exclusions: list[re.Pattern[str]]) -> tuple[list[Listing], list[str]]:
+    """
+    Submit the ASP.NET WebForms search on bilasolur.is (Electric + 4WD/AWD +
+    year_from + price_to + mileage_to), follow the redirect to SearchResults.aspx?id=<GUID>,
+    and parse all pages cleanly. Works reliably from cloud IPs (GitHub Actions)
+    and covers BL/Bílaland, Brimborg, Hekla, Askja, Netbílar, Bílalíf, etc.
+    """
+    results: list[Listing] = []
+    errors: list[str] = []
+    cut_y, cut_m = rolling_cutoff(cfg["max_age_months"])
+    year_from = str(cut_y)  # Fetch cut_y too so exact month check (e.g. 12/2024) works!
+    price_to_k = str(cfg["tentative_max_price_isk"] // 1000)
+    mileage_to_k = str(cfg["max_mileage_km"] // 1000)
+    max_km = cfg["max_mileage_km"]
+    meta_by_model = model_meta_map(cfg)
+
+    try:
+        home_html = http_get("https://bilasolur.is/DefaultBilasolur.aspx")
+    except Exception as e:
+        return [], [f"bilasolur.is home: {e}"]
+
+    def hidden_val(name: str) -> str:
+        m = re.search(rf'name="{re.escape(name)}"[^>]*value="([^"]*)"', home_html)
+        if not m:
+            m = re.search(rf'value="([^"]*)"[^>]*name="{re.escape(name)}"', home_html)
+        return html.unescape(m.group(1)) if m else ""
+
+    form_data = {
+        "__EVENTTARGET": "",
+        "__EVENTARGUMENT": "",
+        "__VIEWSTATE": hidden_val("__VIEWSTATE"),
+        "__VIEWSTATEGENERATOR": hidden_val("__VIEWSTATEGENERATOR"),
+        "__EVENTVALIDATION": hidden_val("__EVENTVALIDATION"),
+        "ctl00$contentSearchEngine$ctl00$src_f1_hidden": "",
+        "ctl00$contentSearchEngine$ctl00$src_g1_hidden": "",
+        "ctl00$contentSearchEngine$ctl00$search_arf": year_from,
+        "ctl00$contentSearchEngine$ctl00$search_vt": price_to_k,
+        "ctl00$contentSearchEngine$ctl00$search_et": mileage_to_k,
+        "ctl00$contentSearchEngine$ctl00$search_drv_4": "on",
+        "ctl00$contentSearchEngine$ctl00$search_fe": "on",
+        "ctl00$contentSearchEngine$ctl00$btnSearch": "Leita",
+    }
+    # Drop empty __EVENTVALIDATION if page does not include it
+    if not form_data["__EVENTVALIDATION"]:
+        form_data.pop("__EVENTVALIDATION", None)
+
+    encoded = urllib.parse.urlencode(form_data).encode("utf-8")
+    post_headers = dict(HEADERS)
+    post_headers["Content-Type"] = "application/x-www-form-urlencoded"
+    post_headers["Referer"] = "https://bilasolur.is/DefaultBilasolur.aspx"
+
+    try:
+        req = urllib.request.Request(
+            "https://bilasolur.is/DefaultBilasolur.aspx",
+            data=encoded,
+            method="POST",
+            headers=post_headers,
+        )
+        with urllib.request.urlopen(req, timeout=25) as resp:
+            final_url = resp.geturl()
+            page1_html = resp.read().decode("utf-8", errors="replace")
+    except Exception as e:
+        return [], [f"bilasolur.is POST search: {e}"]
+
+    m_guid = re.search(r"[?&]id=([0-9a-fA-F-]+)", final_url)
+    search_guid = m_guid.group(1) if m_guid else ""
+
+    pages_html: list[str] = [page1_html]
+    if search_guid:
+        # Discover highest page number from pagination links (SearchResults.aspx?page=N&id=...)
+        page_nums = [int(n) for n in re.findall(r"SearchResults\.aspx\?page=(\d+)&amp;id=", page1_html)]
+        page_nums += [int(n) for n in re.findall(r"SearchResults\.aspx\?page=(\d+)&id=", page1_html)]
+        max_page = min(max(page_nums) if page_nums else 1, 10)
+        for pg in range(2, max_page + 1):
+            time.sleep(0.5)
+            try:
+                pg_url = f"https://bilasolur.is/SearchResults.aspx?page={pg}&id={search_guid}"
+                pages_html.append(http_get(pg_url))
+            except Exception as e:
+                errors.append(f"bilasolur.is page {pg}: {e}")
+                break
+
+    seen_cids: set[str] = set()
+    for pg_html in pages_html:
+        # Scope strictly to a.sr-link cards (avoids dealer ad iframes)
+        cards = re.findall(
+            r'<a class="sr-link" href="(CarDetails\.aspx\?[^"]+)">(.*?)</a>',
+            pg_html,
+            re.S,
+        )
+        for raw_href, card_body in cards:
+            href = html.unescape(raw_href)
+            qs = urllib.parse.parse_qs(urllib.parse.urlparse(href).query)
+            bid = (qs.get("bid") or [""])[0]
+            cid = (qs.get("cid") or [""])[0]
+            sid = (qs.get("sid") or [""])[0]
+            if not cid or cid in seen_cids:
+                continue
+            seen_cids.add(cid)
+
+            # Title
+            m_title = re.search(r'<div class="car-make-and-model">(.*?)</div>', card_body, re.S)
+            if not m_title:
+                continue
+            raw_title = strip_tags(m_title.group(1))
+
+            # Tech details: [0] = "7/2025 · 6.000 km." or "2026 · Nýtt ökutæki", [1] = "Rafmagn", [2] = "Sjálfskipting · Fjórhjóladrif"
+            m_tech = re.search(r'<div class="tech-details">(.*?)</div>\s*</div>', card_body, re.S)
+            tech_divs = [strip_tags(d) for d in re.findall(r"<div[^>]*>(.*?)</div>", m_tech.group(1), re.S)] if m_tech else []
+            tech_all = " · ".join(tech_divs)
+
+            # Strictly pure electric (Rafmagn only, no Bensín/Dísil/Tengiltvinn/Hybrid)
+            if not re.search(r"\bRafmagn\b", tech_all, re.I):
+                continue
+            if re.search(r"Bensín|Dísil|Tengiltvinn|Hybrid|Plug", tech_all, re.I):
+                continue
+            # Strictly AWD (Fjórhjóladrif)
+            if not re.search(r"Fjórhjóladrif", tech_all, re.I):
+                continue
+
+            # Parse registration month/year & mileage from first tech div
+            first_line = tech_divs[0] if tech_divs else ""
+            reg_month: int | None = None
+            year = 0
+            m_my = re.search(r"(\d{1,2})/(20\d{2})", first_line)
+            if m_my:
+                reg_month = int(m_my.group(1))
+                year = int(m_my.group(2))
+            else:
+                m_y = re.search(r"\b(20\d{2})\b", first_line)
+                if m_y:
+                    year = int(m_y.group(1))
+
+            if not passes_age_check(year, reg_month, cfg["max_age_months"]):
+                continue
+
+            is_new_vehicle = bool(re.search(r"Nýtt ökutæki", first_line, re.I))
+            mileage_km: int | None = 0 if is_new_vehicle else None
+            m_km = re.search(r"([\d.]+)\s*km", first_line, re.I)
+            if m_km:
+                mileage_km = int(m_km.group(1).replace(".", ""))
+            if mileage_km is not None and mileage_km > max_km:
+                continue
+
+            # Parse price from .car-price (ignore line-through old prices; prefer final/effective price)
+            m_pblk = re.search(r'<div class="car-price">(.*?)</div>\s*<div class="pills">', card_body, re.S)
+            if not m_pblk:
+                m_pblk = re.search(r'<div class="car-price">(.*?)</div>\s*</div>', card_body, re.S)
+            p_html = m_pblk.group(1) if m_pblk else ""
+            # Remove strikethrough old-price divs before extracting active price
+            active_p_html = re.sub(r'<div[^>]*line-through[^>]*>.*?</div>', '', p_html, flags=re.S | re.I)
+            price_nums = [int(p.replace(".", "")) for p in re.findall(r"(\d{1,2}\.\d{3}\.\d{3})", strip_tags(active_p_html))]
+            if not price_nums:
+                continue
+            price_isk = min(price_nums)  # If EV-grant price + list price both appear, take the effective (grant) price
+
+            tier = assign_tier(price_isk, cfg)
+            if not tier:
+                continue
+
+            model_group = match_target_model(raw_title, cfg, exclusions, confirmed_awd=True)
+            if not model_group:
+                continue
+
+            # Skip pure catalog "Nýtt ökutæki" duplicates if veldurafbil already tracks them, EXCEPT if <= 6M (great dealer stock deal!)
+            if is_new_vehicle and price_isk > cfg["primary_max_price_isk"]:
+                continue
+
+            # Extract car photo
+            img_url = ""
+            m_img = re.search(r'<img class="swiper-slide"[^>]*src="([^"]+)"', card_body)
+            if m_img:
+                img_url = html.unescape(m_img.group(1))
+            if not img_url:
+                img_url = meta_by_model.get(model_group, {}).get("fallback_image", "")
+
+            # Dealer & location
+            dealer = BILASOLUR_DEALERS.get(bid, f"Bílasölur (#{bid})" if bid else "Bílasölur.is")
+            m_loc = re.search(r'class="pill pill-at-site"[^>]*title="([^"]+)"', card_body)
+            if m_loc:
+                loc_txt = re.sub(r"^Á staðnum\s*/\s*", "", html.unescape(m_loc.group(1))).strip()
+                if loc_txt:
+                    dealer = loc_txt if dealer.startswith("Bílasölur") else f"{dealer} ({loc_txt})"
+
+            reg_str = f"Reg {reg_month:02d}/{year}" if reg_month else str(year)
+            extra = "New stock" if is_new_vehicle else ""
+            # Check if dealer had a strikethrough price reduction!
+            old_nums = [int(p.replace(".", "")) for p in re.findall(r"(\d{1,2}\.\d{3}\.\d{3})", strip_tags(p_html))]
+            if old_nums and max(old_nums) > price_isk and "rafbílastyrk" not in strip_tags(p_html).lower():
+                extra = f"{extra} · Was {fmt_isk_short(max(old_nums))}".strip(" ·")
+
+            clean_url = f"https://bilasolur.is/CarDetails.aspx?bid={bid}&cid={cid}&sid={sid}" if sid else f"https://bilasolur.is/CarDetails.aspx?bid={bid}&cid={cid}"
+            nice_title = f"{year} {raw_title.title()}" if str(year) not in raw_title else raw_title.title()
+
+            results.append(
+                Listing(
+                    uid=f"bilasolur:{bid}:{cid}",
+                    source="bilasolur.is",
+                    category="used_demo",
+                    model_group=model_group,
+                    title=nice_title,
+                    year=year,
+                    reg_month=reg_month,
+                    price_isk=price_isk,
+                    mileage_km=mileage_km,
+                    dealer=dealer,
+                    url=clean_url,
+                    listed_info=reg_str,
+                    extra=extra,
+                    tier=tier,
+                    image_url=img_url,
+                )
+            )
+
+    return results, errors
 
 
 # ---------------------------------------------------------------------------
@@ -883,7 +1175,7 @@ def fetch_veldurafbil(cfg: dict[str, Any], exclusions: list[re.Pattern[str]]) ->
 # ---------------------------------------------------------------------------
 
 def deduplicate(listings: list[Listing]) -> list[Listing]:
-    priority = {"notadir.is": 0, "allirbilar.is": 1, "auto.is": 2, "veldurafbil.is": 3}
+    priority = {"notadir.is": 0, "bilasolur.is": 1, "allirbilar.is": 2, "auto.is": 3, "veldurafbil.is": 4}
     trusted = [x for x in listings if is_trusted_listing_url(x.url)]
     sorted_items = sorted(trusted, key=lambda x: (priority.get(x.source, 9), x.price_isk))
 
@@ -973,6 +1265,7 @@ def build_interactive_webapp(
     diff: dict[str, Any],
     history: dict[str, dict[str, Any]],
     benchmarks: dict[str, int],
+    thumb_map: dict[str, str],
     cfg: dict[str, Any],
     run_date: str,
     run_time_utc: str,
@@ -1024,8 +1317,8 @@ def build_interactive_webapp(
             "source": it.source,
             "listedInfo": it.listed_info,
             "extra": it.extra,
-            "image": it.image_url or meta.get("fallback_image", ""),
-            "fallbackImage": meta.get("fallback_image", ""),
+            "image": thumb_map.get(it.uid) or it.image_url or meta.get("fallback_image", ""),
+            "fallbackImage": it.image_url or meta.get("fallback_image", ""),
             "priority": prio,
             "priorityLabel": meta.get("priority_label") or "UNTESTED",
             "clearance": meta.get("clearance", ""),
@@ -1526,7 +1819,7 @@ function cardHtml(it) {{
   return `
     <a class="car-card ${{isPrimary && !isNew ? 'primary' : ''}} ${{isStar ? 'starred' : ''}}" href="${{esc(it.url)}}" target="_blank" rel="noopener">
       <div class="thumb">
-        <img src="${{esc(it.image)}}" alt="${{esc(it.title)}}" loading="lazy" onerror="this.onerror=null;this.src='${{esc(it.fallbackImage)}}'" />
+        <img src="${{esc(it.image)}}" alt="${{esc(it.title)}}" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${{esc(it.fallbackImage)}}'" />
         ${{topPill}}
         <span class="pill bot ${{prioCls}}">${{esc(it.priorityLabel)}}</span>
         <div class="card-actions">
@@ -1686,6 +1979,7 @@ def build_preview_card_html(
     diff: dict[str, Any],
     history: dict[str, dict[str, Any]],
     benchmarks: dict[str, int],
+    thumb_map: dict[str, str],
     cfg: dict[str, Any],
     run_date: str,
 ) -> tuple[str, int]:
@@ -1707,7 +2001,9 @@ def build_preview_card_html(
     for item in used_shown + new_shown:
         if item.uid not in img_cache:
             fb = meta_by_model.get(item.model_group, {}).get("fallback_image", "")
-            img_cache[item.uid] = fetch_image_data_uri(item.image_url, fb)
+            rel = thumb_map.get(item.uid)
+            local_p = (DOCS_DIR / rel) if rel else None
+            img_cache[item.uid] = fetch_image_data_uri(item.image_url, fb, local_thumb=local_p)
 
     new_cnt = len(diff["new_items"])
     drop_cnt = sum(1 for c in diff["price_changes"] if c["delta"] < 0)
@@ -2177,21 +2473,29 @@ def main() -> int:
             r.setdefault("image_url", "")
             prev_by_source.setdefault(r.get("source", ""), []).append(Listing(**r))
 
+        bilasolur_ok = False
         for name, fn in [
-            ("allirbilar.is", fetch_allirbilar),
+            ("bilasolur.is", fetch_bilasolur),
             ("notadir.is", fetch_notadir),
+            ("allirbilar.is", fetch_allirbilar),
             ("auto.is", fetch_auto_is),
             ("veldurafbil.is", fetch_veldurafbil),
         ]:
             print(f"[SCAN] Fetching {name}...", file=sys.stderr)
             found, errs = fn(cfg, exclusions)
             print(f"[SCAN] {name}: {len(found)} matches, {len(errs)} error(s)", file=sys.stderr)
+            if name == "bilasolur.is" and not errs:
+                bilasolur_ok = True
             # Carry forward previous listings from a source if it transiently errored with 0 results
             if errs and not found and prev_by_source.get(name):
                 print(f"[WARN] Carrying forward {len(prev_by_source[name])} cached listing(s) for {name} to prevent false removals.", file=sys.stderr)
                 found = prev_by_source[name]
             all_listings.extend(found)
-            errors.extend(errs)
+            # Suppress noisy allirbilar 429 warning on cloud IPs when bilasolur.is succeeded
+            if name == "allirbilar.is" and bilasolur_ok and errs:
+                print("[INFO] allirbilar.is rate-limited on cloud IP; covered by bilasolur.is.", file=sys.stderr)
+            else:
+                errors.extend(errs)
 
         listings = deduplicate(all_listings)
         diff = compute_diff(prev_state, listings)
@@ -2202,13 +2506,16 @@ def main() -> int:
     REPORTS_DIR.mkdir(parents=True, exist_ok=True)
     DOCS_DIR.mkdir(parents=True, exist_ok=True)
 
+    # 0. Cache same-origin thumbnails into docs/thumbs/ so photos always load on phones
+    thumb_map = sync_local_thumbs(listings, cfg)
+
     # 1. Build responsive interactive GitHub Pages web app (docs/index.html)
-    webapp_html = build_interactive_webapp(listings, diff, history, benchmarks, cfg, run_date, now_iso)
+    webapp_html = build_interactive_webapp(listings, diff, history, benchmarks, thumb_map, cfg, run_date, now_iso)
     (DOCS_DIR / "index.html").write_text(webapp_html, encoding="utf-8")
     (DOCS_DIR / ".nojekyll").write_text("", encoding="utf-8")
 
     # 2. Render compact Retina preview PNG for ntfy push notification
-    preview_html, est_height = build_preview_card_html(listings, diff, history, benchmarks, cfg, run_date)
+    preview_html, est_height = build_preview_card_html(listings, diff, history, benchmarks, thumb_map, cfg, run_date)
     preview_html_path = REPORTS_DIR / "preview_card.html"
     png_path = REPORTS_DIR / "daily_card.png"
     preview_html_path.write_text(preview_html, encoding="utf-8")
