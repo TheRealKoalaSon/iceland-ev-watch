@@ -1,0 +1,38 @@
+name: Daily Iceland AWD EV Watch
+
+on:
+  schedule:
+    # 08:00 UTC = 08:00 Atlantic/Reykjavik (Iceland has no DST)
+    - cron: "0 8 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  track:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Run Iceland AWD EV Tracker
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          DASHBOARD_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+        run: python3 ev_tracker.py
+
+      - name: Commit updated state and live dashboard
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/state.json docs/index.html docs/.nojekyll reports/latest.md
+          if ! git diff --cached --quiet; then
+            git commit -m "Update Iceland AWD EV dashboard ($(date -u +%Y-%m-%d))"
+            git push
+          fi
