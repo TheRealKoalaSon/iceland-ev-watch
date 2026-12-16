@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0b1120" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<title>Iceland AWD EV — Pros, Cons &amp; Comparison</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  :root {
+    --bg: #0b1120;
+    --card: rgba(30, 41, 59, 0.8);
+    --border: rgba(148, 163, 184, 0.18);
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --emerald: #34d399;
+    --amber: #fbbf24;
+    --cyan: #38bdf8;
+    --rose: #fb7185;
+  }
+  html, body { overflow-x: hidden; max-width: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: linear-gradient(165deg, #0b1120 0%, #111827 55%, #0f172a 100%);
+    color: var(--text);
+    min-height: 100vh;
+    padding: max(16px, env(safe-area-inset-top)) 14px max(32px, env(safe-area-inset-bottom));
+  }
+  .wrap { max-width: 980px; width: 100%; margin: 0 auto; }
+  a { color: inherit; text-decoration: none; }
+
+  .topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .back-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.35);
+    color: #7dd3fc; font-size: 12.5px; font-weight: 700; padding: 6px 12px; border-radius: 999px;
+  }
+  .brand { font-size: 11px; font-weight: 800; letter-spacing: 1.5px; color: var(--cyan); text-transform: uppercase; }
+  h1 { font-size: 22px; font-weight: 800; letter-spacing: -0.4px; margin-top: 2px; }
+  .sub { font-size: 12px; color: var(--muted); margin: 4px 0 14px; line-height: 1.45; }
+
+  .cmp-tray {
+    display: none; background: rgba(15, 23, 42, 0.92); border: 1px solid rgba(56, 189, 248, 0.5);
+    border-radius: 14px; padding: 14px; margin-bottom: 14px;
+  }
+  .cmp-tray.open { display: block; }
+  .cmp-hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .cmp-hdr strong { font-size: 13.5px; color: var(--cyan); }
+  .clear-btn {
+    background: none; border: 1px solid var(--border); color: var(--muted);
+    font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 8px; cursor: pointer;
+  }
+  .tbl-wrap { width: 100%; overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 520px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid rgba(148,163,184,0.12); vertical-align: top; }
+  th { color: var(--muted); font-weight: 700; }
+  td.lbl { color: var(--muted); font-weight: 700; width: 130px; }
+
+  .controls {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 8px; margin-bottom: 12px; position: sticky; top: 0; z-index: 20;
+    background: rgba(11, 17, 32, 0.92); backdrop-filter: blur(10px); padding: 8px 0;
+  }
+  .tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+  .tab {
+    background: rgba(30, 41, 59, 0.85); color: #cbd5e1; border: 1px solid var(--border);
+    border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
+  }
+  .tab.active { background: #0284c7; border-color: #38bdf8; color: #fff; }
+  .right-ctrl { display: flex; gap: 6px; width: 100%; max-width: 380px; }
+  .search, .sort-sel {
+    background: rgba(30, 41, 59, 0.95); color: #e2e8f0; border: 1px solid var(--border);
+    border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 600;
+  }
+  .search { flex: 1; min-width: 110px; }
+
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } .right-ctrl { max-width: 100%; } }
+
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 15px;
+    padding: 14px; display: flex; flex-direction: column; gap: 11px;
+  }
+  .card.selected { border-color: var(--cyan); box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.45); }
+  .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .badge-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .tag {
+    font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 6px; letter-spacing: 0.4px;
+    background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.35);
+  }
+  .tag.p1 { background: #f59e0b; color: #1c1917; border-color: #f59e0b; }
+  .tag.p2 { background: #38bdf8; color: #082f49; border-color: #38bdf8; }
+  .tag.p3 { background: #a78bfa; color: #1e1b4b; border-color: #a78bfa; }
+  .dealer { font-size: 11.5px; color: var(--muted); }
+  .card h2 { font-size: 16px; font-weight: 800; margin-top: 4px; }
+  .price-note { font-size: 12px; color: var(--amber); font-weight: 700; margin-top: 2px; }
+
+  .score-box { text-align: right; flex-shrink: 0; }
+  .ov-num { font-size: 20px; font-weight: 900; line-height: 1; }
+  .ov-sub { font-size: 10.5px; color: var(--muted); font-weight: 600; }
+  .cmp-btn {
+    margin-top: 6px; font-size: 11.5px; font-weight: 700; padding: 5px 10px; border-radius: 8px;
+    border: 1px solid var(--border); background: rgba(15, 23, 42, 0.78); color: #e2e8f0; cursor: pointer;
+  }
+  .cmp-btn.on { background: #0284c7; border-color: #38bdf8; color: #fff; }
+
+  .bars { display: flex; flex-direction: column; gap: 6px; }
+  .bar-row { display: flex; align-items: center; gap: 8px; font-size: 11.5px; }
+  .bar-lbl { width: 88px; flex-shrink: 0; color: var(--muted); font-weight: 600; }
+  .bar-track { flex: 1; height: 7px; border-radius: 999px; background: rgba(15, 23, 42, 0.85); overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 999px; }
+  .bar-val { width: 88px; text-align: right; font-weight: 700; flex-shrink: 0; font-size: 11px; }
+
+  .specs { border-top: 1px solid rgba(148,163,184,0.12); padding-top: 9px; font-size: 12px; line-height: 1.45; display: flex; flex-direction: column; gap: 4px; }
+  .specs strong { color: var(--muted); font-weight: 700; }
+  .fit-pill { display: inline-block; font-size: 10.5px; font-weight: 800; padding: 1px 6px; border-radius: 5px; margin-right: 4px; }
+  .fit-good { background: rgba(16,185,129,0.2); color: var(--emerald); }
+  .fit-mid { background: rgba(245,158,11,0.18); color: var(--amber); }
+  .fit-bad { background: rgba(244,63,94,0.2); color: var(--rose); }
+
+  .pc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; border-top: 1px solid rgba(148,163,184,0.12); padding-top: 9px; font-size: 12px; line-height: 1.4; }
+  @media (max-width: 520px) { .pc-grid { grid-template-columns: 1fr; } }
+  .pc-title { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 4px; }
+  .pc-title.pro { color: var(--emerald); }
+  .pc-title.con { color: var(--rose); }
+  .pc-list { list-style: none; display: flex; flex-direction: column; gap: 4px; }
+  .pc-list.con { color: var(--muted); }
+
+  .footer { margin-top: 20px; font-size: 11px; color: #64748b; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div>
+      <div class="brand">Iceland EV Watch &bull; Buyer's Matrix</div>
+      <h1>AWD Electric SUV Comparison</h1>
+    </div>
+    <a class="back-btn" href="./">&larr; Back to Live Listings</a>
+  </div>
+  <div class="sub">
+    Scored across your 5 priorities: <strong>Range</strong> &bull; <strong>QOL / ADAS (360° cameras, lane centering)</strong> &bull; <strong>Speakers</strong> &bull; <strong>Boot / 2-Crate Fit (102&times;67.5&times;47 cm)</strong> &bull; <strong>Snow Clearance</strong>. Tap <strong>+ Compare</strong> on up to 3 cars to inspect side-by-side.
+  </div>
+
+  <div id="cmpTray" class="cmp-tray">
+    <div class="cmp-hdr">
+      <strong>Side-by-Side Comparison (<span id="cmpCount">0</span>/3)</strong>
+      <button type="button" id="clearCmp" class="clear-btn">Clear</button>
+    </div>
+    <div id="cmpWrap" class="tbl-wrap"></div>
+  </div>
+
+  <div class="controls">
+    <div id="tabs" class="tabs">
+      <button class="tab active" data-f="all">All (16)</button>
+      <button class="tab" data-f="fav">Top Picks (#1–#3)</button>
+      <button class="tab" data-f="crate">Best 2-Crate Fit</button>
+      <button class="tab" data-f="snow">Snow &ge;175mm</button>
+      <button class="tab" data-f="audio">Top Audio</button>
+      <button class="tab" data-f="budget">&le; 7.0M ISK</button>
+    </div>
+    <div class="right-ctrl">
+      <input id="searchBox" class="search" type="text" placeholder="Search brand..." />
+      <select id="sortSel" class="sort-sel" aria-label="Sort models">
+        <option value="overall">Sort: Overall</option>
+        <option value="priority">Sort: My Priority</option>
+        <option value="range">Sort: Range</option>
+        <option value="qol">Sort: QOL / ADAS</option>
+        <option value="audio">Sort: Speakers</option>
+        <option value="boot">Sort: Boot / Crates</option>
+        <option value="snow">Sort: Snow Clear.</option>
+        <option value="price">Sort: Lowest Price</option>
+      </select>
+    </div>
+  </div>
+
+  <div id="grid" class="grid"></div>
+
+  <div class="footer">
+    <span>2-crate target: 2&times; Nomad Aviation Carrier M (102 &times; 67.5 &times; 47 cm)</span>
+    <span><a href="./" style="color:var(--cyan);font-weight:700">Open Live Iceland Listings &rarr;</a></span>
+  </div>
+</div>
+
+<script>
+const CARS = [
+  {
+    id: "kia-ev5", brand: "Kia", model: "EV5 AWD", priority: 1, tag: "#1 FAV", tagCls: "p1", dealer: "Askja",
+    priceNew: 8.49, priceUsed: null, priceNote: "8.49M new (used AWD rare so far)",
+    bestTrim: "Earth AWD w/ HK pack or GT-Line AWD",
+    rangeKm: 484, battery: "81.4 kWh (LFP)", clearanceMm: 166,
+    bootText: "513–566 L · Very boxy square tailgate", crateFit: "Strong",
+    audioText: "Harman Kardon 8-spk + sub (upper trims)",
+    qolText: "HDA2 lane centering, 360° camera, Blind-Spot View Monitor in dash, heat pump, V2L",
+    scores: { range: 7.8, qol: 9.2, audio: 8.5, boot: 9.0, snow: 7.5 },
+    pros: ["Loved it on test drive — great all-arounder", "Boxy vertical tailgate fits 2 crates easily", "Blind-Spot Camera in cluster + smooth HDA2 lane control", "Harman Kardon + sub + 7-year Kia warranty"],
+    cons: ["400V charges slower (~38 min 10–80%) than Ioniq 5/XPeng", "166 mm clearance is mid-pack for deep snow", "Used AWD scarce under 7.5M (avoid 218 hp 2WD listings)"]
+  },
+  {
+    id: "ioniq-5", brand: "Hyundai", model: "IONIQ 5 AWD (2025+)", priority: 2, tag: "#2 PICK", tagCls: "p2", dealer: "BL / Bílaland",
+    priceNew: 7.59, priceUsed: 6.49, priceNote: "6.49M used (Calligraphy!) · 7.59M–8.49M new",
+    bestTrim: "Calligraphy / Limited AWD (84 kWh)",
+    rangeKm: 546, battery: "84 kWh (NMC, 800V)", clearanceMm: 160,
+    bootText: "527 L · 104 cm between wheel arches (widest mid-size)", crateFit: "Strong",
+    audioText: "Bose 8-spk + amp (Calligraphy/Limited)",
+    qolText: "HDA2 + auto lane change, 360° camera, Blind-Spot View Monitor, rear wiper on 2025+, 18-min 800V charge",
+    scores: { range: 8.8, qol: 9.3, audio: 8.0, boot: 9.0, snow: 7.2 },
+    pros: ["104 cm between wheel arches fits both 51 cm crates cleanly", "2025+ facelift adds 84 kWh, rear wiper & physical buttons", "800V ultra-fast charging + best-in-class HDA2 & cameras", "2025 Calligraphy AWD listed used right now at 6.49M (-24%!)"],
+    cons: ["160 mm clearance is slightly low for deep unplowed snow ruts", "Bose 8-spk is good (8/10) but behind Dynaudio/HK 16-spk", "Wide turning circle in tight city spots"]
+  },
+  {
+    id: "vw-id4", brand: "Volkswagen", model: "ID.4 AWD (Pro 4MOTION / GTX)", priority: 3, tag: "#3 PICK", tagCls: "p3", dealer: "Hekla",
+    priceNew: 6.59, priceUsed: 5.50, priceNote: "6.59M new (Pro) / 7.39M (GTX) · ~5.5–6.5M used",
+    bestTrim: "2024+ Pro 4MOTION or GTX w/ Harman Kardon + DCC",
+    rangeKm: 544, battery: "77 kWh usable (NMC)", clearanceMm: 163,
+    bootText: "543 L · 101 cm arch width (1 cm snug — test tapered crates)", crateFit: "Tight (Test)",
+    audioText: "Harman Kardon 9-spk opt. (common on GTX; base 7-spk avg)",
+    qolText: "Travel Assist lane centering, IQ.Light Matrix LED, 360° Area View opt., battery preconditioning (2024+)",
+    scores: { range: 8.5, qol: 8.5, audio: 7.8, boot: 8.0, snow: 7.6 },
+    pros: ["Great value new (6.59M w/ grant) & strong Hekla service in Iceland", "2024+ upgrade adds preconditioning, smoother OS & 286–340 hp", "Travel Assist + IQ.Light Matrix LED excel in winter darkness", "GTX keeps exact same 163–165 mm clearance & often adds HK audio"],
+    cons: ["101 cm arch width is 1 cm shy of 102 cm — verify crate fit in person", "GTX passive suspension is firmer unless equipped with DCC comfort mode", "Capacitive touch buttons on steering wheel"]
+  },
+  {
+    id: "mg-mgs6", brand: "MG", model: "MGS6 EV Dual Motor AWD", priority: 10, tag: "VALUE GEM", tagCls: "", dealer: "BL",
+    priceNew: 6.39, priceUsed: null, priceNote: "6.39M new w/ grant (6.79M list)",
+    bestTrim: "Luxury / Dual Motor AWD (360 hp)",
+    rangeKm: 485, battery: "77 kWh", clearanceMm: 190,
+    bootText: "581–674 L rear + 67 L frunk (huge family boot)", crateFit: "Strong",
+    audioText: "11-speaker premium system + subwoofer standard on AWD",
+    qolText: "360° HD camera, MG Pilot (ACC + lane centering + blind-spot), HUD, heated/cooled seats",
+    scores: { range: 7.9, qol: 8.1, audio: 8.3, boot: 9.4, snow: 9.0 },
+    pros: ["190 mm snow clearance + Dual Motor AWD brand new for 6.39M ISK!", "Massive 581–674 L boot + 67 L frunk easily fits 2 crates + gear", "11-speaker audio w/ subwoofer standard on AWD"],
+    cons: ["Brand-new 2026 model — limited long-term Nordic reliability history", "MG Pilot lane assist can feel slightly more intrusive than Kia/VW", "Lower resale prestige than Kia/Hyundai/Škoda"]
+  },
+  {
+    id: "enyaq-85x", brand: "Škoda", model: "Enyaq 85x AWD (2024+)", priority: 10, tag: "WINTER KING", tagCls: "", dealer: "Hekla",
+    priceNew: 8.29, priceUsed: 7.40, priceNote: "8.29M new · ~7.2–7.9M used (2024+ 85x)",
+    bestTrim: "85x Selection/Style/L&K w/ Canton audio",
+    rangeKm: 539, battery: "77 kWh usable (NMC)", clearanceMm: 186,
+    bootText: "585 L · 97–100 cm at wheel arches, 132 cm behind arches", crateFit: "Tight (Test)",
+    audioText: "Canton 12-spk + sub optional (base 8-spk avg)",
+    qolText: "Travel Assist lane centering, Matrix LED, 360° camera opt., HUD, physical buttons, built-in ice scraper",
+    scores: { range: 8.5, qol: 8.6, audio: 7.8, boot: 8.3, snow: 9.0 },
+    pros: ["186 mm snow clearance + proven Icelandic winter durability", "Comfortable ride + real physical climate controls", "585 L boxy boot with strong vertical clearance"],
+    cons: ["97–100 cm right between arches — test placing crates slightly toward tailgate", "Canton audio & 360° camera are paid options (check listing spec)", "New/demo 85x sits near top of budget (8.29M)"]
+  },
+  {
+    id: "elroq-85x", brand: "Škoda", model: "Elroq 85x AWD", priority: 10, tag: "COMPACT VALUE", tagCls: "", dealer: "Hekla",
+    priceNew: 6.79, priceUsed: 6.19, priceNote: "6.19M used right now! · 6.79M new w/ grant",
+    bestTrim: "85x Style/Selection w/ Canton",
+    rangeKm: 573, battery: "82 kWh gross (77 net)", clearanceMm: 170,
+    bootText: "470 L · ~100 cm arch width, shorter length than Enyaq", crateFit: "Tight (Test)",
+    audioText: "Canton optional (base 8-spk avg)",
+    qolText: "Latest Škoda OS + Travel Assist + Matrix LED + optional 360° camera",
+    scores: { range: 8.9, qol: 8.5, audio: 7.6, boot: 7.2, snow: 8.0 },
+    pros: ["573 km WLTP range + 2025 used unit listed right now at 6.19M ISK", "1.5M ISK cheaper than Enyaq 85x with the same AWD powertrain", "170 mm snow clearance"],
+    cons: ["Shorter 470 L boot & ~100 cm arch width — must test both 67.5 cm deep crates", "Base audio is average unless Canton is installed"]
+  },
+  {
+    id: "peugeot-e5008", brand: "Peugeot", model: "E-5008 Dual Motor AWD", priority: 10, tag: "CRATE + SNOW", tagCls: "", dealer: "Brimborg",
+    priceNew: 8.09, priceUsed: 7.29, priceNote: "7.29M used (GT AWD!) · 8.09M–8.71M new",
+    bestTrim: "GT / GT Exclusive AWD w/ Focal 10-spk Hi-Fi",
+    rangeKm: 467, battery: "73 kWh usable (NMC)", clearanceMm: 200,
+    bootText: "748 L (rear row flat) · 103 cm arch width + vertical hatch", crateFit: "Easy Fit",
+    audioText: "Optional Focal 10-spk Hi-Fi (base 6-spk avg)",
+    qolText: "21\" panoramic i-Cockpit, VisioPark 360° camera, Drive Assist Plus 2.0, Pixel LED",
+    scores: { range: 7.4, qol: 8.4, audio: 7.8, boot: 9.8, snow: 9.4 },
+    pros: ["200 mm snow clearance — highest of any mid-size SUV on your list", "103 cm arch width + 748 L boxy rear = effortless 2-crate fit", "2025 GT AWD used at Brimborg for 7.29M ISK (-16%)"],
+    cons: ["Shorter 467 km WLTP range (~330–360 km in winter)", "Need optional Focal upgrade for great sound", "Small steering wheel i-Cockpit layout isn't for everyone"]
+  },
+  {
+    id: "nissan-ariya", brand: "Nissan", model: "Ariya e-4ORCE AWD", priority: 10, tag: "SNOW + BOSE", tagCls: "", dealer: "BL",
+    priceNew: 8.49, priceUsed: 8.19, priceNote: "8.19M used (Evolve) · 8.49M new",
+    bestTrim: "Evolve 87 kWh e-4ORCE AWD",
+    rangeKm: 493, battery: "87 kWh usable (NMC)", clearanceMm: 180,
+    bootText: "415–466 L (AWD) · 102–103 cm arch width, slightly sloped", crateFit: "Fits (Check Hatch)",
+    audioText: "Bose 10-speaker premium audio standard on Evolve",
+    qolText: "ProPILOT Assist w/ Navi-link, 360° Around View Monitor, digital mirror, HUD",
+    scores: { range: 8.1, qol: 8.6, audio: 8.7, boot: 7.6, snow: 8.8 },
+    pros: ["e-4ORCE AWD torque control is phenomenal on snow & ice", "180 mm clearance + quiet, plush lounge interior", "Bose 10-speaker audio standard on Evolve; 102–103 cm arch width"],
+    cons: ["Slower ~130 kW max DC charging", "AWD trims reduce boot depth (415 L) — verify hatch clears crates", "Used Evolve prices still high (8.19M–8.49M)"]
+  },
+  {
+    id: "mercedes-eqb", brand: "Mercedes-Benz", model: "EQB 300 / 350 4MATIC", priority: 10, tag: "BOXY LUXURY", tagCls: "", dealer: "Askja",
+    priceNew: 8.59, priceUsed: 6.49, priceNote: "6.49M–6.69M used right now! · 8.59M+ new",
+    bestTrim: "EQB 300/350 4MATIC w/ Burmester + 360°",
+    rangeKm: 448, battery: "66.5 kWh usable", clearanceMm: 170,
+    bootText: "495 L · 105 cm arch width + dead-vertical square tailgate", crateFit: "Easy Fit",
+    audioText: "Optional Burmester 12-spk surround (base 9-spk decent)",
+    qolText: "MBUX voice/nav, sharp 360° camera, optional Driving Assistance Pack",
+    scores: { range: 6.9, qol: 8.2, audio: 8.3, boot: 9.3, snow: 8.2 },
+    pros: ["105 cm wide square boot + upright hatch = zero crate slope issues", "2025 EQB 300 4MATIC (only 3k km!) listed at Askja for 6.69M ISK (-22%)", "Premium Mercedes cabin & great optional Burmester audio"],
+    cons: ["Smallest battery (66.5 kWh) & shortest winter range (~300–340 km)", "100 kW max fast charging is slow for 2026 road trips", "Burmester, 360° cam & full lane assist are often paid options"]
+  },
+  {
+    id: "xpeng-g6", brand: "XPeng", model: "G6 Performance AWD", priority: 10, tag: "TECH + AUDIO", tagCls: "", dealer: "Askja",
+    priceNew: 7.29, priceUsed: 6.49, priceNote: "6.49M used · 7.29M new w/ grant",
+    bestTrim: "AWD Performance (fully loaded)",
+    rangeKm: 510, battery: "80.8 kWh (800V)", clearanceMm: 165,
+    bootText: "571 L · 103 cm arch width, sloped coupe glass", crateFit: "Fits (Check Slope)",
+    audioText: "18-speaker XOPERA (960W) standard — phenomenal",
+    qolText: "XPILOT (360° + transparent chassis, auto-park, lane centering), 280+ kW 800V charging, heated/cooled seats",
+    scores: { range: 8.4, qol: 9.0, audio: 9.4, boot: 8.0, snow: 7.6 },
+    pros: ["18-speaker XOPERA sound system is near best-in-class", "Fully loaded standard (360° cam, auto-park, 800V ultra-fast charging)", "103 cm arch width; used Performance AWD at 6.49M ISK"],
+    cons: ["Sloped coupe hatch — test that tailgate closes cleanly over 47 cm crates", "165 mm clearance is modest; screen-heavy controls & no rear wiper"]
+  },
+  {
+    id: "byd-sealion-7", brand: "BYD", model: "Sealion 7 Excellence AWD", priority: 10, tag: "DYNAUDIO", tagCls: "", dealer: "Vatt (byd.is)",
+    priceNew: 8.49, priceUsed: 7.25, priceNote: "7.25M used right now! · 8.49M new",
+    bestTrim: "Excellence AWD (91.3 kWh)",
+    rangeKm: 502, battery: "91.3 kWh (Blade LFP)", clearanceMm: 157,
+    bootText: "520 L + 58 L frunk · coupe-sloped hatch", crateFit: "Test Slope",
+    audioText: "12-speaker Dynaudio standard — rich & warm",
+    qolText: "360° HD camera, HUD, rotating 15.6\" screen, lane centering, Nappa leather, 230 kW charging",
+    scores: { range: 8.3, qol: 8.6, audio: 9.0, boot: 7.8, snow: 7.0 },
+    pros: ["Huge 91.3 kWh Blade LFP battery + fast 230 kW DC charging", "12-speaker Dynaudio + upscale Nappa leather cabin", "2025 used AWD at 7.25M ISK (save 1.24M vs new)"],
+    cons: ["157 mm clearance is on the lower side for deep snow", "Coupe hatch slope — test both crates before buying"]
+  },
+  {
+    id: "hongqi-ehs5", brand: "Hongqi", model: "EHS5 Premium AWD", priority: 10, tag: "UNDER 6M NEW", tagCls: "", dealer: "BL",
+    priceNew: 5.99, priceUsed: null, priceNote: "5.99M–6.09M new w/ grant!",
+    bestTrim: "Premium AWD (610 hp, 85 kWh)",
+    rangeKm: 522, battery: "85 kWh (LFP)", clearanceMm: 155,
+    bootText: "462 L · sloped rear glass (MUST test crates!)", crateFit: "Risky (Test!)",
+    audioText: "14-speaker Dynaudio standard — big step over Leapmotor",
+    qolText: "360° camera, AR-HUD, lane centering, 265 kW fast charge, 5-star Euro NCAP, heat pump",
+    scores: { range: 8.3, qol: 8.5, audio: 9.1, boot: 6.5, snow: 6.6 },
+    pros: ["Crazy value at 5.99M new: 610 hp AWD, 85 kWh, 522 km WLTP, 265 kW charge", "14-speaker Dynaudio far better than Leapmotor at same price", "5-year warranty through BL"],
+    cons: ["Only 155 mm ground clearance — low for Icelandic snow ruts", "462 L sloped boot may fail 2-crate test (bring crates to BL!)", "Flush handles can freeze in sleet; 484 kg low payload"]
+  },
+  {
+    id: "polestar-4", brand: "Polestar", model: "Polestar 4 LR Dual Motor", priority: 10, tag: "STRETCH LUXURY", tagCls: "", dealer: "Brimborg",
+    priceNew: 9.59, priceUsed: 8.40, priceNote: "9.59M new (watch used/demo <= 8.5M)",
+    bestTrim: "LR Dual Motor + Plus Pack (Harman Kardon)",
+    rangeKm: 590, battery: "100 kWh (NMC)", clearanceMm: 176,
+    bootText: "526 L · 116 cm between wheel arches (widest of all!)", crateFit: "Easy Width",
+    audioText: "12-spk standard · Harman Kardon 16-spk (1,400W) w/ Plus Pack",
+    qolText: "Google Built-in, Pilot Assist + lane change, 360° cam, HD digital mirror, 100 kWh range",
+    scores: { range: 9.4, qol: 9.1, audio: 9.5, boot: 8.6, snow: 8.2 },
+    pros: ["Huge 590 km WLTP range (100 kWh) + 116 cm widest boot floor", "Harman Kardon 16-speaker (1,400W) + Google Maps built-in", "166–186 mm clearance handles winter well"],
+    cons: ["9.59M ISK new — only rare used/demo units fit under 8.5M", "No rear window (camera mirror); check 47 cm crate height under roofline"]
+  },
+  {
+    id: "audi-q4", brand: "Audi", model: "Q4 e-tron 45 / 55 quattro", priority: 10, tag: "REFINED", tagCls: "", dealer: "Hekla",
+    priceNew: 9.49, priceUsed: 7.99, priceNote: "7.99M used right now! · 9.49M new",
+    bestTrim: "Tech Plus / S-Line quattro w/ SONOS",
+    rangeKm: 543, battery: "82 kWh gross (77 net)", clearanceMm: 180,
+    bootText: "520 L · 100 cm arch width (sibling to Enyaq/ID.4)", crateFit: "Tight (Test)",
+    audioText: "SONOS 10-spk premium audio on upper trims (base 8-spk ok)",
+    qolText: "Adaptive Cruise Assist, Matrix LED, AR-HUD, optional 360° camera, real climate buttons",
+    scores: { range: 8.5, qol: 8.5, audio: 8.6, boot: 8.0, snow: 8.7 },
+    pros: ["180 mm snow clearance + refined Audi cabin + physical climate buttons", "2025 Q4 45 quattro (11k km) available right now at 7.99M ISK (-16%)", "SONOS audio sounds crisp; 543 km range w/ preconditioning"],
+    cons: ["100 cm arch width is 2 cm shy of 102 cm — test both crates", "SONOS & 360° camera are optional on base Tech trims"]
+  },
+  {
+    id: "bmw-ix3", brand: "BMW", model: "iX3 50 xDrive (Neue Klasse)", priority: 10, tag: "FUTURE DREAM", tagCls: "", dealer: "BL",
+    priceNew: 12.54, priceUsed: null, priceNote: "12.54M–13.09M new (tracked for future drops)",
+    bestTrim: "50 xDrive Neue Klasse (800V)",
+    rangeKm: 750, battery: "108.7 kWh (800V Neue Klasse)", clearanceMm: 179,
+    bootText: "520 L rear + 58 L frunk", crateFit: "Good",
+    audioText: "Harman Kardon surround optional",
+    qolText: "Next-gen BMW Panoramic iDrive X across windshield, Driving Assistant Pro, 360° view, 400 kW charge",
+    scores: { range: 10.0, qol: 9.6, audio: 9.0, boot: 8.5, snow: 8.7 },
+    pros: ["679–805 km WLTP range (108.7 kWh) & brand-new 800V Neue Klasse build", "179 mm snow clearance + next-gen Panoramic iDrive & ADAS"],
+    cons: ["12.54M+ new — ~4M ISK above budget right now; won't hit <=8.5M used soon"]
+  },
+  {
+    id: "leapmotor-c10", brand: "Leapmotor", model: "C10 Design AWD", priority: 10, tag: "BUDGET 6M NEW", tagCls: "", dealer: "Þverholt / Stellantis",
+    priceNew: 5.99, priceUsed: null, priceNote: "5.99M–6.09M new AWD w/ grant",
+    bestTrim: "Design AWD (81.9 kWh)",
+    rangeKm: 435, battery: "81.9 kWh", clearanceMm: 180,
+    bootText: "435 L boxy floor", crateFit: "Check Depth",
+    audioText: "12-spk system (you rated sound 'just ok')",
+    qolText: "360° camera, adaptive cruise + lane centering (chatty chimes), panoramic roof, heated/cooled seats",
+    scores: { range: 7.0, qol: 7.4, audio: 6.5, boot: 7.4, snow: 8.5 },
+    pros: ["180 mm snow clearance + AWD brand-new under 6.0M ISK", "Roomy rear cabin & strong comfort features for the price"],
+    cons: ["Test-drove as 7/10 with just-ok sound quality", "Shorter 435 km WLTP range (~300–330 km winter) & screen-only controls"]
+  }
+];
+
+function overall(c) {
+  const s = c.scores;
+  return Math.round(((s.range + s.qol + s.audio + s.boot + s.snow) / 5) * 10);
+}
+function barColor(v) { return v >= 8.5 ? "var(--emerald)" : (v >= 7.3 ? "var(--cyan)" : "var(--amber)"); }
+function fitCls(f) {
+  if (f.includes("Easy") || f === "Strong" || f === "Good") return "fit-good";
+  if (f.includes("Risky") || f.includes("Fails")) return "fit-bad";
+  return "fit-mid";
+}
+function esc(s) { return String(s ?? "").replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+
+let activeFilter = "all", activeSort = "overall", searchQuery = "", compared = [];
+
+function renderCompare() {
+  const tray = document.getElementById("cmpTray");
+  document.getElementById("cmpCount").textContent = compared.length;
+  if (!compared.length) { tray.classList.remove("open"); return; }
+  tray.classList.add("open");
+  const picked = compared.map(id => CARS.find(c => c.id === id)).filter(Boolean);
+  const rows = [
+    ["Overall", c => `<strong>${overall(c)} / 100</strong>`],
+    ["Iceland Price", c => esc(c.priceNote)],
+    ["Best Trim", c => esc(c.bestTrim)],
+    ["Range", c => `<strong>${c.rangeKm} km</strong> (${esc(c.battery)})`],
+    ["Snow Clearance", c => `<strong>${c.clearanceMm} mm</strong>`],
+    ["Boot & Crates", c => `<strong>${esc(c.crateFit)}</strong> — ${esc(c.bootText)}`],
+    ["Speakers", c => esc(c.audioText)],
+    ["QOL & ADAS", c => esc(c.qolText)]
+  ];
+  document.getElementById("cmpWrap").innerHTML = `
+    <table>
+      <thead><tr><th>Feature</th>${picked.map(c => `<th>${esc(c.brand)} ${esc(c.model)}</th>`).join("")}</tr></thead>
+      <tbody>${rows.map(([l, fn]) => `<tr><td class="lbl">${l}</td>${picked.map(c => `<td>${fn(c)}</td>`).join("")}</tr>`).join("")}</tbody>
+    </table>`;
+}
+
+function renderGrid() {
+  let list = CARS.filter(c => {
+    if (searchQuery && !`${c.brand} ${c.model} ${c.audioText} ${c.bestTrim}`.toLowerCase().includes(searchQuery.toLowerCase())) return false;
+    if (activeFilter === "fav") return c.priority <= 3;
+    if (activeFilter === "crate") return c.scores.boot >= 8.5;
+    if (activeFilter === "snow") return c.clearanceMm >= 175;
+    if (activeFilter === "audio") return c.scores.audio >= 8.5;
+    if (activeFilter === "budget") return Math.min(c.priceUsed ?? 99, c.priceNew) <= 7.0;
+    return true;
+  });
+
+  list.sort((a, b) => {
+    if (activeSort === "priority") return (a.priority - b.priority) || (overall(b) - overall(a));
+    if (activeSort === "range") return b.rangeKm - a.rangeKm;
+    if (activeSort === "qol") return b.scores.qol - a.scores.qol;
+    if (activeSort === "audio") return b.scores.audio - a.scores.audio;
+    if (activeSort === "boot") return b.scores.boot - a.scores.boot;
+    if (activeSort === "snow") return b.clearanceMm - a.clearanceMm;
+    if (activeSort === "price") return Math.min(a.priceUsed ?? 99, a.priceNew) - Math.min(b.priceUsed ?? 99, b.priceNew);
+    return overall(b) - overall(a);
+  });
+
+  document.getElementById("grid").innerHTML = list.map(c => {
+    const ov = overall(c);
+    const isCmp = compared.includes(c.id);
+    const bars = [
+      ["Range", c.scores.range, `${c.rangeKm} km`],
+      ["QOL / ADAS", c.scores.qol, `${c.scores.qol}/10`],
+      ["Speakers", c.scores.audio, `${c.scores.audio}/10`],
+      ["Boot / Crates", c.scores.boot, c.crateFit],
+      ["Snow Clear.", c.scores.snow, `${c.clearanceMm} mm`]
+    ];
+    return `
+      <div class="card ${isCmp ? 'selected' : ''}">
+        <div class="card-top">
+          <div>
+            <div class="badge-row">
+              <span class="tag ${c.tagCls}">${esc(c.tag)}</span>
+              <span class="dealer">${esc(c.dealer)}</span>
+            </div>
+            <h2>${esc(c.brand)} ${esc(c.model)}</h2>
+            <div class="price-note">${esc(c.priceNote)}</div>
+          </div>
+          <div class="score-box">
+            <div class="ov-num" style="color:${barColor(ov/10)}">${ov}<span class="ov-sub">/100</span></div>
+            <button type="button" data-cmp="${c.id}" class="cmp-btn ${isCmp ? 'on' : ''}">${isCmp ? 'Comparing ✓' : '+ Compare'}</button>
+          </div>
+        </div>
+        <div class="bars">
+          ${bars.map(([l, v, txt]) => `
+            <div class="bar-row">
+              <span class="bar-lbl">${l}</span>
+              <div class="bar-track"><div class="bar-fill" style="width:${v*10}%;background:${barColor(v)}"></div></div>
+              <span class="bar-val">${esc(txt)}</span>
+            </div>`).join("")}
+        </div>
+        <div class="specs">
+          <div><strong>Best trim:</strong> ${esc(c.bestTrim)}</div>
+          <div><strong>Speakers:</strong> ${esc(c.audioText)}</div>
+          <div><strong>QOL / ADAS:</strong> ${esc(c.qolText)}</div>
+          <div><strong>Boot:</strong> <span class="fit-pill ${fitCls(c.crateFit)}">${esc(c.crateFit)}</span>${esc(c.bootText)}</div>
+        </div>
+        <div class="pc-grid">
+          <div>
+            <div class="pc-title pro">Pros</div>
+            <ul class="pc-list">${c.pros.map(p => `<li>+ ${esc(p)}</li>`).join("")}</ul>
+          </div>
+          <div>
+            <div class="pc-title con">Cons</div>
+            <ul class="pc-list con">${c.cons.map(x => `<li>&minus; ${esc(x)}</li>`).join("")}</ul>
+          </div>
+        </div>
+      </div>`;
+  }).join("");
+}
+
+document.getElementById("tabs").addEventListener("click", e => {
+  const b = e.target.closest(".tab");
+  if (!b) return;
+  activeFilter = b.dataset.f;
+  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t === b));
+  renderGrid();
+});
+document.getElementById("sortSel").addEventListener("change", e => { activeSort = e.target.value; renderGrid(); });
+document.getElementById("searchBox").addEventListener("input", e => { searchQuery = e.target.value.trim(); renderGrid(); });
+document.getElementById("clearCmp").addEventListener("click", () => { compared = []; renderCompare(); renderGrid(); });
+document.getElementById("grid").addEventListener("click", e => {
+  const b = e.target.closest(".cmp-btn");
+  if (!b) return;
+  const id = b.dataset.cmp;
+  if (compared.includes(id)) compared = compared.filter(x => x !== id);
+  else { if (compared.length >= 3) compared.shift(); compared.push(id); }
+  renderCompare(); renderGrid();
+});
+renderGrid();
+</script>
+</body>
+</html>
