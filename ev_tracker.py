@@ -1301,7 +1301,7 @@ def compute_diff(prev_state: dict[str, Any], current: list[Listing]) -> dict[str
 # Interactive Mobile Web App (docs/index.html) for GitHub Pages
 # ---------------------------------------------------------------------------
 
-def build_interactive_webapp(
+def _build_webapp_payload(
     listings: list[Listing],
     diff: dict[str, Any],
     history: dict[str, dict[str, Any]],
@@ -1310,7 +1310,7 @@ def build_interactive_webapp(
     cfg: dict[str, Any],
     run_date: str,
     run_time_utc: str,
-) -> str:
+) -> dict[str, Any]:
     meta_by_model = model_meta_map(cfg)
     primary_cap = cfg["primary_max_price_isk"]
     tentative_cap = cfg["tentative_max_price_isk"]
@@ -1424,7 +1424,20 @@ def build_interactive_webapp(
         },
         "items": [pack_item(x) for x in used_all + new_all],
     }
+    return payload
 
+
+def build_interactive_webapp(
+    listings: list[Listing],
+    diff: dict[str, Any],
+    history: dict[str, dict[str, Any]],
+    benchmarks: dict[str, int],
+    thumb_map: dict[str, str],
+    cfg: dict[str, Any],
+    run_date: str,
+    run_time_utc: str,
+) -> str:
+    payload = _build_webapp_payload(listings, diff, history, benchmarks, thumb_map, cfg, run_date, run_time_utc)
     data_json = json.dumps(payload, ensure_ascii=False).replace("</", "<\\/")
 
     return f"""<!DOCTYPE html>
@@ -1674,6 +1687,7 @@ def build_interactive_webapp(
       <h1>AWD Electric SUV Watch</h1>
     </div>
     <div class="header-right">
+      <a class="cmp-link" href="sheet.html">A4 Sheet &rarr;</a>
       <a class="cmp-link" href="compare.html">Compare Models &rarr;</a>
       <div class="date-pill" id="runDate"></div>
     </div>
@@ -2088,6 +2102,750 @@ renderCards();
 """
 
 
+def build_a4_sheet_page(
+    listings: list[Listing],
+    diff: dict[str, Any],
+    history: dict[str, dict[str, Any]],
+    benchmarks: dict[str, int],
+    thumb_map: dict[str, str],
+    cfg: dict[str, Any],
+    run_date: str,
+    run_time_utc: str,
+) -> str:
+    payload = _build_webapp_payload(listings, diff, history, benchmarks, thumb_map, cfg, run_date, run_time_utc)
+    data_json = json.dumps(payload, ensure_ascii=False).replace("</", "<\\/")
+
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Iceland AWD EV Watch — One-Page A4 Sheet</title>
+<style>
+  :root {{
+    --desk: #e2e8f0;
+    --sheet: #ffffff;
+    --ink: #0f172a;
+    --muted: #475569;
+    --subtle: #64748b;
+    --line: #cbd5e1;
+    --row-alt: #f8fafc;
+    --row-hover: #eff6ff;
+    --emerald: #047857;
+    --emerald-bg: #ecfdf5;
+    --emerald-bd: #6ee7b7;
+    --amber: #b45309;
+    --amber-bg: #fffbeb;
+    --amber-bd: #fcd34d;
+    --rose: #b91c1c;
+    --rose-bg: #fef2f2;
+    --rose-bd: #fca5a5;
+    --blue: #0369a1;
+    --blue-bg: #f0f9ff;
+    --blue-bd: #7dd3fc;
+    --chip-bg: #f1f5f9;
+    --chip-bd: #cbd5e1;
+    --thead: #0f172a;
+    --thead-ink: #f8fafc;
+  }}
+  body.dark {{
+    --desk: #070d19;
+    --sheet: #0f172a;
+    --ink: #f1f5f9;
+    --muted: #94a3b8;
+    --subtle: #64748b;
+    --line: #1e293b;
+    --row-alt: #131f36;
+    --row-hover: #1e293b;
+    --emerald: #34d399;
+    --emerald-bg: rgba(16,185,129,0.13);
+    --emerald-bd: rgba(52,211,153,0.45);
+    --amber: #fbbf24;
+    --amber-bg: rgba(245,158,11,0.14);
+    --amber-bd: rgba(251,191,36,0.4);
+    --rose: #fda4af;
+    --rose-bg: rgba(225,29,72,0.22);
+    --rose-bd: rgba(251,113,133,0.55);
+    --blue: #38bdf8;
+    --blue-bg: rgba(56,189,248,0.12);
+    --blue-bd: rgba(56,189,248,0.4);
+    --chip-bg: #1e293b;
+    --chip-bd: #334155;
+    --thead: #1e293b;
+    --thead-ink: #e2e8f0;
+  }}
+  * {{ box-sizing: border-box; margin: 0; padding: 0; }}
+  body {{
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--desk);
+    color: var(--ink);
+    padding: 12px;
+    line-height: 1.25;
+  }}
+
+  /* Screen-only control toolbar */
+  .toolbar {{
+    max-width: 1180px;
+    margin: 0 auto 10px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: #0f172a;
+    color: #f8fafc;
+    padding: 8px 12px;
+    border-radius: 10px;
+    box-shadow: 0 4px 14px rgba(15,23,42,0.15);
+  }}
+  .tb-group {{ display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }}
+  .nav-btn, .tab-btn, .mini-btn, .print-btn {{
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 700;
+    border-radius: 999px;
+    padding: 5px 10px;
+    cursor: pointer;
+    text-decoration: none;
+    border: 1px solid #334155;
+    background: #1e293b;
+    color: #cbd5e1;
+    white-space: nowrap;
+  }}
+  .nav-btn:hover, .tab-btn:hover, .mini-btn:hover {{ border-color: #38bdf8; color: #fff; }}
+  .tab-btn.active {{ background: #38bdf8; border-color: #38bdf8; color: #082f49; }}
+  .mini-btn.active {{ background: #10b981; border-color: #10b981; color: #052e16; }}
+  .print-btn {{
+    background: linear-gradient(135deg, #10b981, #0ea5e9);
+    border: none;
+    color: #042f2e;
+    padding: 6px 13px;
+  }}
+  .print-btn:hover {{ filter: brightness(1.08); }}
+  .tb-sep {{ width: 1px; height: 18px; background: #334155; margin: 0 2px; }}
+  .tb-label {{ font-size: 10.5px; color: #94a3b8; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; }}
+
+  /* A4 Landscape Sheet Container */
+  .a4-sheet {{
+    width: 100%;
+    max-width: 1180px;
+    margin: 0 auto;
+    background: var(--sheet);
+    border-radius: 8px;
+    box-shadow: 0 8px 28px rgba(15,23,42,0.16);
+    padding: 14px 16px 12px;
+    border: 1px solid var(--line);
+  }}
+  .sheet-hdr {{
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 10px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--ink);
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+  }}
+  .sheet-kicker {{
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--blue);
+  }}
+  .sheet-title {{
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.3px;
+    line-height: 1.1;
+  }}
+  .sheet-meta {{
+    text-align: right;
+    font-size: 10.5px;
+    color: var(--muted);
+    line-height: 1.35;
+  }}
+  .sheet-meta strong {{ color: var(--ink); }}
+
+  /* Compact KPI ribbon */
+  .kpi-strip {{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 8px;
+    font-size: 10.5px;
+  }}
+  .kpi-pill {{
+    background: var(--row-alt);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 4px 8px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }}
+  .kpi-pill b {{ font-size: 11.5px; color: var(--ink); }}
+  .kpi-pill.green {{ background: var(--emerald-bg); border-color: var(--emerald-bd); color: var(--emerald); }}
+  .kpi-pill.green b {{ color: var(--emerald); }}
+
+  /* Dense One-Page Table */
+  .tbl-wrap {{ width: 100%; overflow-x: auto; }}
+  table {{
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11px;
+    table-layout: auto;
+  }}
+  thead th {{
+    background: var(--thead);
+    color: var(--thead-ink);
+    font-size: 9.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.45px;
+    padding: 6px 6px;
+    text-align: left;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    border-bottom: 1px solid var(--line);
+  }}
+  thead th:hover {{ background: #1e3a5f; }}
+  thead th.sorted::after {{ content: " ▼"; font-size: 8px; color: #38bdf8; }}
+  thead th.sorted.asc::after {{ content: " ▲"; font-size: 8px; color: #38bdf8; }}
+  thead th.num, tbody td.num {{ text-align: right; }}
+  thead th.ctr, tbody td.ctr {{ text-align: center; }}
+
+  tbody tr {{
+    border-bottom: 1px solid var(--line);
+  }}
+  tbody tr:nth-child(even) {{ background: var(--row-alt); }}
+  tbody tr:hover {{ background: var(--row-hover); }}
+  tbody tr.primary-row {{ background: var(--emerald-bg); }}
+  tbody tr.primary-row:hover {{ filter: brightness(0.97); }}
+  tbody td {{
+    padding: 5px 6px;
+    vertical-align: middle;
+  }}
+
+  /* Ultra-compact density when >24 rows shown so everything fits on 1 A4 page */
+  .a4-sheet.dense table {{ font-size: 9.8px; }}
+  .a4-sheet.dense tbody td {{ padding: 3px 5px; }}
+  .a4-sheet.dense thead th {{ padding: 4px 5px; font-size: 8.8px; }}
+  .a4-sheet.dense .sub-line {{ font-size: 8.5px; }}
+  .a4-sheet.dense .badge {{ font-size: 8.5px; padding: 1px 4px; }}
+
+  .star-btn {{
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 13px;
+    color: #94a3b8;
+    line-height: 1;
+    padding: 1px 2px;
+  }}
+  .star-btn.on {{ color: #f59e0b; }}
+  .prio-tag {{
+    display: inline-block;
+    font-size: 8.5px;
+    font-weight: 800;
+    padding: 1px 4px;
+    border-radius: 3px;
+    margin-left: 2px;
+    vertical-align: middle;
+  }}
+  .prio-1 {{ background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; }}
+  .prio-2 {{ background: #e0f2fe; color: #075985; border: 1px solid #38bdf8; }}
+  .prio-3 {{ background: #f3e8ff; color: #6b21a8; border: 1px solid #c084fc; }}
+
+  .car-link {{
+    color: var(--ink);
+    font-weight: 700;
+    text-decoration: none;
+  }}
+  .car-link:hover {{ color: var(--blue); text-decoration: underline; }}
+  .sub-line {{
+    font-size: 9.5px;
+    color: var(--subtle);
+    margin-top: 1px;
+    white-space: nowrap;
+  }}
+  .new-tag {{
+    display: inline-block;
+    font-size: 8px;
+    font-weight: 800;
+    background: var(--blue-bg);
+    color: var(--blue);
+    border: 1px solid var(--blue-bd);
+    border-radius: 3px;
+    padding: 0 3px;
+    margin-left: 3px;
+    vertical-align: middle;
+  }}
+
+  .price-val {{ font-weight: 800; font-size: 11.5px; white-space: nowrap; }}
+  .price-val.target {{ color: var(--emerald); }}
+  .loan-mo {{ font-weight: 700; white-space: nowrap; color: var(--ink); }}
+  .loan-dp {{ font-size: 9px; color: var(--subtle); white-space: nowrap; }}
+
+  .badge {{
+    display: inline-block;
+    font-size: 9.3px;
+    font-weight: 700;
+    padding: 1.5px 5px;
+    border-radius: 4px;
+    white-space: nowrap;
+    border: 1px solid var(--chip-bd);
+    background: var(--chip-bg);
+    color: var(--ink);
+  }}
+  .b-green {{ background: var(--emerald-bg); border-color: var(--emerald-bd); color: var(--emerald); }}
+  .b-amber {{ background: var(--amber-bg); border-color: var(--amber-bd); color: var(--amber); }}
+  .b-red {{ background: #dc2626; border-color: #991b1b; color: #ffffff; font-weight: 800; }}
+  .b-rose {{ background: var(--rose-bg); border-color: var(--rose-bd); color: var(--rose); }}
+  .b-blue {{ background: var(--blue-bg); border-color: var(--blue-bd); color: var(--blue); }}
+  .b-muted {{ color: var(--subtle); background: transparent; border-color: var(--line); font-weight: 600; }}
+
+  .sheet-ftr {{
+    margin-top: 8px;
+    padding-top: 6px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 9.5px;
+    color: var(--subtle);
+  }}
+  .empty-row {{ text-align: center; padding: 24px; color: var(--muted); font-size: 13px; }}
+
+  /* Exact A4 Landscape Print Styling */
+  @page {{
+    size: A4 landscape;
+    margin: 6mm;
+  }}
+  @media print {{
+    body, body.dark {{
+      --desk: #ffffff;
+      --sheet: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --subtle: #64748b;
+      --line: #cbd5e1;
+      --row-alt: #f8fafc;
+      --emerald: #047857;
+      --emerald-bg: #ecfdf5;
+      --emerald-bd: #6ee7b7;
+      --amber: #b45309;
+      --amber-bg: #fffbeb;
+      --amber-bd: #fcd34d;
+      --rose: #b91c1c;
+      --rose-bg: #fef2f2;
+      --rose-bd: #fca5a5;
+      --blue: #0369a1;
+      --blue-bg: #f0f9ff;
+      --blue-bd: #7dd3fc;
+      --chip-bg: #f1f5f9;
+      --chip-bd: #cbd5e1;
+      --thead: #0f172a;
+      --thead-ink: #ffffff;
+      background: #ffffff !important;
+      padding: 0 !important;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }}
+    .no-print {{ display: none !important; }}
+    .a4-sheet {{
+      max-width: none !important;
+      width: 100% !important;
+      box-shadow: none !important;
+      border: none !important;
+      border-radius: 0 !important;
+      padding: 0 !important;
+    }}
+    .sheet-title {{ font-size: 15px; }}
+    .sheet-hdr {{ padding-bottom: 5px; margin-bottom: 5px; }}
+    .kpi-strip {{ margin-bottom: 5px; gap: 5px; font-size: 9.5px; }}
+    .kpi-pill {{ padding: 2.5px 6px; }}
+    table {{ font-size: 9.2px !important; }}
+    thead th {{ padding: 4px 4px !important; font-size: 8.2px !important; }}
+    tbody td {{ padding: 3.2px 4px !important; }}
+    .a4-sheet.dense table {{ font-size: 8.1px !important; }}
+    .a4-sheet.dense tbody td {{ padding: 2px 3.5px !important; }}
+    .a4-sheet.dense thead th {{ padding: 3px 3.5px !important; font-size: 7.5px !important; }}
+    .badge {{ font-size: 8px !important; padding: 1px 4px !important; }}
+    .sub-line {{ font-size: 8px !important; }}
+    .car-link {{ text-decoration: none; }}
+    tr {{ page-break-inside: avoid; }}
+  }}
+</style>
+</head>
+<body>
+
+<div class="toolbar no-print">
+  <div class="tb-group">
+    <a class="nav-btn" href="./">&larr; Live Cards</a>
+    <a class="nav-btn" href="compare.html">Compare Models</a>
+    <span class="tb-sep"></span>
+    <button type="button" class="tab-btn active" data-filter="used_demo" id="tabUsed">Used &amp; Demo</button>
+    <button type="button" class="tab-btn" data-filter="all" id="tabAll">All Cars</button>
+    <button type="button" class="tab-btn" data-filter="new_offer" id="tabNew">New Offers</button>
+    <button type="button" class="tab-btn" data-filter="primary">&le; 6.0M</button>
+    <button type="button" class="tab-btn" data-filter="starred">&#9733; Starred</button>
+    <button type="button" class="tab-btn" data-filter="carplay">CarPlay Only</button>
+  </div>
+  <div class="tb-group">
+    <span class="tb-label">Arion</span>
+    <button type="button" class="mini-btn" data-dp="20">20%</button>
+    <button type="button" class="mini-btn" data-dp="30">30%</button>
+    <button type="button" class="mini-btn" data-dp="40">40%</button>
+    <button type="button" class="mini-btn" data-dp="50">50%</button>
+    <span class="tb-sep"></span>
+    <button type="button" class="mini-btn" data-term="3">3y</button>
+    <button type="button" class="mini-btn" data-term="5">5y</button>
+    <button type="button" class="mini-btn" data-term="7">7y</button>
+    <span class="tb-sep"></span>
+    <button type="button" class="nav-btn" id="themeBtn">Dark Mode</button>
+    <button type="button" class="print-btn" id="printBtn">Print / Save A4 PDF</button>
+  </div>
+</div>
+
+<div class="a4-sheet" id="a4Sheet">
+  <div class="sheet-hdr">
+    <div>
+      <div class="sheet-kicker">Iceland AWD Electric SUV Watch &bull; One-Page A4 Comparison</div>
+      <div class="sheet-title" id="sheetTitle">Used &amp; Demo AWD Listings</div>
+    </div>
+    <div class="sheet-meta" id="sheetMeta"></div>
+  </div>
+
+  <div class="kpi-strip" id="kpiStrip"></div>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th class="ctr" data-sort="priority" title="Sort by priority & star">&#9733;</th>
+          <th data-sort="title">Car &amp; Trim (click to open listing)</th>
+          <th class="num" data-sort="price">Price</th>
+          <th class="num" data-sort="saved">vs New</th>
+          <th class="num" data-sort="price" id="loanColHdr">Arion /mo</th>
+          <th class="num" data-sort="year">Year &middot; km</th>
+          <th class="ctr" data-sort="clearance">Snow</th>
+          <th data-sort="boot">Boot / 2 Crates</th>
+          <th data-sort="audio">Speakers</th>
+          <th data-sort="carplay">CarPlay</th>
+          <th data-sort="hud">Head-Up Display</th>
+        </tr>
+      </thead>
+      <tbody id="sheetBody"></tbody>
+    </table>
+  </div>
+
+  <div class="sheet-ftr">
+    <span>2-crate target: 2&times; Nomad Aviation Carrier M (102 &times; 67.5 &times; 47 cm) &bull; Click any column header to sort &bull; Click any car name to open live listing</span>
+    <span id="sheetFooterRight"></span>
+  </div>
+</div>
+
+<script>
+const DATA = {data_json};
+const LS_STAR = 'ev_watch_starred_v1';
+const LS_HIDE = 'ev_watch_hidden_v1';
+const LS_LOAN = 'ev_watch_loan_v3';
+const LS_THEME = 'ev_watch_sheet_dark_v1';
+
+let starred = new Set(JSON.parse(localStorage.getItem(LS_STAR) || '[]'));
+let hidden = new Set(JSON.parse(localStorage.getItem(LS_HIDE) || '[]'));
+
+const DEFAULT_TIERS = [
+  {{ min_down_pct: 50, ltv_label: '0-50% LTV', std_rate: 9.85, ev_rate: 9.25 }},
+  {{ min_down_pct: 40, ltv_label: '51-60% LTV', std_rate: 10.60, ev_rate: 10.00 }},
+  {{ min_down_pct: 30, ltv_label: '61-70% LTV', std_rate: 10.65, ev_rate: 10.05 }},
+  {{ min_down_pct: 20, ltv_label: '71-80% LTV', std_rate: 10.85, ev_rate: 10.25 }}
+];
+const ARION_TIERS = (DATA.loanDefaults && DATA.loanDefaults.arion_tiers) || DEFAULT_TIERS;
+
+function getArionTier(downPct) {{
+  for (const t of ARION_TIERS) {{
+    if (downPct >= t.min_down_pct) return t;
+  }}
+  return ARION_TIERS[ARION_TIERS.length - 1];
+}}
+
+const savedLoan = JSON.parse(localStorage.getItem(LS_LOAN) || 'null') || {{}};
+let loan = {{
+  downPct: Math.max(20, Math.min(80, Number(savedLoan.downPct ?? DATA.loanDefaults.down_payment_pct ?? 20))),
+  term: [3, 5, 7].includes(Number(savedLoan.term)) ? Number(savedLoan.term) : (DATA.loanDefaults.term_years || 7)
+}};
+
+let activeFilter = 'used_demo';
+let sortKey = 'priority';
+let sortDir = 1; // 1 = asc / default best-first, -1 = desc
+
+function esc(s) {{
+  return String(s ?? '').replace(/[&<>"']/g, m => ({{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}}[m]));
+}}
+
+function calcMonthly(priceIsk) {{
+  const tier = getArionTier(loan.downPct);
+  const principal = priceIsk * (1 - loan.downPct / 100);
+  const r = (tier.ev_rate / 100) / 12;
+  const n = loan.term * 12;
+  if (principal <= 0 || n <= 0) return 0;
+  if (r <= 0) return Math.round(principal / n);
+  return Math.round(principal * (r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1));
+}}
+
+function fmtMoK(isk) {{
+  const k = Math.round(isk / 1000);
+  return `~${{k}}k/mo`;
+}}
+
+function fmtDownM(priceIsk) {{
+  return `${{((priceIsk * loan.downPct / 100) / 1_000_000).toFixed(2)}}M`;
+}}
+
+function parseMm(s) {{
+  const m = String(s || '').match(/(\\d+)\\s*mm/i);
+  return m ? parseInt(m[1], 10) : 0;
+}}
+
+function clearanceBadge(s) {{
+  if (!s) return '<span class="badge b-muted">&mdash;</span>';
+  const mm = parseMm(s);
+  const cls = mm >= 175 ? 'b-green' : (mm >= 160 ? 'b-amber' : 'b-rose');
+  return `<span class="badge ${{cls}}">${{esc(s)}}</span>`;
+}}
+
+function carplayBadge(s) {{
+  if (!s) return '<span class="badge b-muted">&mdash;</span>';
+  const low = s.toLowerCase();
+  if (low.includes('no carplay')) return `<span class="badge b-red">NO CARPLAY</span>`;
+  if (low.includes('2027')) return `<span class="badge b-amber">Jan 2027+</span>`;
+  return `<span class="badge b-blue">${{esc(s.replace('Wireless CarPlay', 'Wireless'))}}</span>`;
+}}
+
+function hudBadge(s) {{
+  if (!s) return '<span class="badge b-muted">&mdash;</span>';
+  const low = s.toLowerCase();
+  if (low.includes('no head-up')) return `<span class="badge b-muted">${{esc(s)}}</span>`;
+  if (low.includes('optional')) return `<span class="badge">${{esc(s)}}</span>`;
+  return `<span class="badge b-green">${{esc(s)}}</span>`;
+}}
+
+function syncControls() {{
+  localStorage.setItem(LS_LOAN, JSON.stringify(loan));
+  document.querySelectorAll('[data-dp]').forEach(b => b.classList.toggle('active', Number(b.dataset.dp) === loan.downPct));
+  document.querySelectorAll('[data-term]').forEach(b => b.classList.toggle('active', Number(b.dataset.term) === loan.term));
+  document.querySelectorAll('[data-filter]').forEach(b => b.classList.toggle('active', b.dataset.filter === activeFilter));
+  const usedCnt = DATA.items.filter(x => !hidden.has(x.uid) && x.category === 'used_demo').length;
+  const newCnt = DATA.items.filter(x => !hidden.has(x.uid) && x.category === 'new_offer').length;
+  const allCnt = usedCnt + newCnt;
+  document.getElementById('tabUsed').textContent = `Used & Demo (${{usedCnt}})`;
+  document.getElementById('tabAll').textContent = `All Cars (${{allCnt}})`;
+  document.getElementById('tabNew').textContent = `New Offers (${{newCnt}})`;
+}}
+
+function getFiltered() {{
+  return DATA.items.filter(x => {{
+    if (hidden.has(x.uid)) return false;
+    if (activeFilter === 'used_demo') return x.category === 'used_demo';
+    if (activeFilter === 'new_offer') return x.category === 'new_offer';
+    if (activeFilter === 'primary') return x.tier === 'primary';
+    if (activeFilter === 'starred') return starred.has(x.uid);
+    if (activeFilter === 'carplay') return !(x.carplay || '').toLowerCase().includes('no carplay');
+    return true;
+  }});
+}}
+
+function sortItems(arr) {{
+  const copy = [...arr];
+  copy.sort((a, b) => {{
+    let cmp = 0;
+    if (sortKey === 'priority') {{
+      const sa = starred.has(a.uid) ? 0 : 1, sb = starred.has(b.uid) ? 0 : 1;
+      const ta = a.tier === 'primary' ? 0 : 1, tb = b.tier === 'primary' ? 0 : 1;
+      cmp = (sa - sb) || (ta - tb) || (a.priority - b.priority) || (a.price - b.price);
+    }} else if (sortKey === 'title') {{
+      cmp = a.title.localeCompare(b.title);
+    }} else if (sortKey === 'price') {{
+      cmp = a.price - b.price;
+    }} else if (sortKey === 'saved') {{
+      cmp = (b.savedPct || 0) - (a.savedPct || 0);
+    }} else if (sortKey === 'year') {{
+      cmp = (b.year - a.year) || ((a.km < 0 ? 9e9 : a.km) - (b.km < 0 ? 9e9 : b.km));
+    }} else if (sortKey === 'clearance') {{
+      cmp = parseMm(b.clearance) - parseMm(a.clearance);
+    }} else if (sortKey === 'boot') {{
+      cmp = (a.boot || '').localeCompare(b.boot || '');
+    }} else if (sortKey === 'audio') {{
+      cmp = (a.audio || '').localeCompare(b.audio || '');
+    }} else if (sortKey === 'carplay') {{
+      const ca = (a.carplay || '').toLowerCase().includes('no carplay') ? 2 : ((a.carplay || '').includes('2027') ? 1 : 0);
+      const cb = (b.carplay || '').toLowerCase().includes('no carplay') ? 2 : ((b.carplay || '').includes('2027') ? 1 : 0);
+      cmp = ca - cb || a.price - b.price;
+    }} else if (sortKey === 'hud') {{
+      const ha = (a.hud || '').toLowerCase().includes('no head-up') ? 2 : ((a.hud || '').toLowerCase().includes('optional') ? 1 : 0);
+      const hb = (b.hud || '').toLowerCase().includes('no head-up') ? 2 : ((b.hud || '').toLowerCase().includes('optional') ? 1 : 0);
+      cmp = ha - hb || a.price - b.price;
+    }}
+    return cmp * sortDir;
+  }});
+  return copy;
+}}
+
+const FILTER_TITLES = {{
+  used_demo: 'Used & Demo AWD EVs',
+  all: 'All Live AWD EVs (Used & New Offers)',
+  new_offer: 'Brand-New AWD EV Dealer Offers',
+  primary: 'Primary Target AWD EVs (≤ 6.0M ISK)',
+  starred: 'Starred AWD EV Shortlist',
+  carplay: 'AWD EVs With Built-In Apple CarPlay'
+}};
+
+function render() {{
+  syncControls();
+  const tier = getArionTier(loan.downPct);
+  const rows = sortItems(getFiltered());
+  const sheet = document.getElementById('a4Sheet');
+  sheet.classList.toggle('dense', rows.length > 24);
+
+  document.getElementById('sheetTitle').textContent = `${{FILTER_TITLES[activeFilter] || 'AWD EVs'}} (${{rows.length}})`;
+  document.getElementById('sheetMeta').innerHTML = `
+    <div><strong>Updated:</strong> ${{esc(DATA.runDate)}} (${{esc(DATA.runTimeUtc.slice(11,16))}} UTC)</div>
+    <div><strong>Arion Gr&aelig;nt b&iacute;lal&aacute;n:</strong> ${{loan.downPct}}% down &bull; ${{loan.term}} yr @ ${{tier.ev_rate.toFixed(2)}}% (${{esc(tier.ltv_label)}})</div>
+  `;
+  document.getElementById('loanColHdr').textContent = `Arion ${{(loan.downPct)}}%/${{loan.term}}y`;
+  document.getElementById('sheetFooterRight').textContent = `Pure Electric AWD · Max 24 mo (${{DATA.cutoff}}) · ≤ 50k km · therealkoalason.github.io/iceland-ev-watch`;
+
+  const targetCnt = rows.filter(x => x.tier === 'primary').length;
+  const minPrice = rows.length ? Math.min(...rows.map(x => x.price)) : 0;
+  const bestSav = rows.reduce((best, x) => (x.savedPct > (best?.savedPct || 0) ? x : best), null);
+  const cpReady = rows.filter(x => !(x.carplay || '').toLowerCase().includes('no carplay')).length;
+  const hudReady = rows.filter(x => x.hud && !x.hud.toLowerCase().includes('no head-up') && !x.hud.toLowerCase().includes('optional')).length;
+
+  document.getElementById('kpiStrip').innerHTML = `
+    <div class="kpi-pill green"><span>&le; 6.0M Target:</span> <b>${{targetCnt}}</b></div>
+    <div class="kpi-pill"><span>Lowest Price:</span> <b>${{minPrice ? (minPrice / 1_000_000).toFixed(2) + 'M ISK' : '—'}}</b></div>
+    <div class="kpi-pill"><span>Best Savings:</span> <b>${{bestSav && bestSav.savedPct > 0 ? '-' + Math.round(bestSav.savedPct) + '% (' + esc(bestSav.model.replace(' AWD','')) + ')' : '—'}}</b></div>
+    <div class="kpi-pill"><span>Built-in CarPlay:</span> <b>${{cpReady}}/${{rows.length}}</b></div>
+    <div class="kpi-pill"><span>Head-Up Display incl.:</span> <b>${{hudReady}}/${{rows.length}}</b></div>
+  `;
+
+  document.querySelectorAll('thead th[data-sort]').forEach(th => {{
+    th.classList.toggle('sorted', th.dataset.sort === sortKey);
+    th.classList.toggle('asc', th.dataset.sort === sortKey && sortDir === -1);
+  }});
+
+  const tbody = document.getElementById('sheetBody');
+  if (!rows.length) {{
+    tbody.innerHTML = '<tr><td colspan="11" class="empty-row">No listings match this filter.</td></tr>';
+    return;
+  }}
+
+  tbody.innerHTML = rows.map(it => {{
+    const isStar = starred.has(it.uid);
+    const isPrim = it.tier === 'primary';
+    const prioHtml = it.priority <= 3 ? `<span class="prio-tag prio-${{it.priority}}">#${{it.priority}}</span>` : '';
+    const newBadge = it.category === 'new_offer' ? '<span class="new-tag">NEW</span>' : '';
+    const domTxt = it.category === 'used_demo' && it.daysOnMarket ? ` · ${{it.daysOnMarket}}d` : '';
+    const savHtml = it.savedPct > 0
+      ? `<span class="badge b-green">-${{Math.round(it.savedPct)}}%</span><div class="loan-dp">-${{(it.savedIsk / 1_000_000).toFixed(2)}}M</div>`
+      : '<span class="badge b-muted">&mdash;</span>';
+    const mo = calcMonthly(it.price);
+    const kmTxt = it.km === 0 ? '0 km' : (it.km > 0 ? `${{Math.round(it.km / 1000)}}k km` : '—');
+    return `
+      <tr class="${{isPrim ? 'primary-row' : ''}}">
+        <td class="ctr" style="white-space:nowrap">
+          <button type="button" class="star-btn ${{isStar ? 'on' : ''}}" data-star="${{esc(it.uid)}}" title="Star car">&#9733;</button>${{prioHtml}}
+        </td>
+        <td>
+          <a class="car-link" href="${{esc(it.url)}}" target="_blank" rel="noopener noreferrer">${{esc(it.title)}}</a>${{newBadge}}
+          <div class="sub-line">${{esc(it.dealer)}}${{domTxt}}</div>
+        </td>
+        <td class="num">
+          <div class="price-val ${{isPrim ? 'target' : ''}}">${{esc(it.priceShort)}}</div>
+          ${{it.newPriceShort ? `<div class="loan-dp">new ${{esc(it.newPriceShort)}}</div>` : ''}}
+        </td>
+        <td class="num">${{savHtml}}</td>
+        <td class="num">
+          <div class="loan-mo">${{fmtMoK(mo)}}</div>
+          <div class="loan-dp">${{fmtDownM(it.price)}} down</div>
+        </td>
+        <td class="num" style="white-space:nowrap">
+          <strong>${{it.year}}</strong>
+          <div class="loan-dp">${{kmTxt}}</div>
+        </td>
+        <td class="ctr">${{clearanceBadge(it.clearance)}}</td>
+        <td>${{esc(it.boot || '—')}}</td>
+        <td>${{esc(it.audio || '—')}}</td>
+        <td>${{carplayBadge(it.carplay)}}</td>
+        <td>${{hudBadge(it.hud)}}</td>
+      </tr>
+    `;
+  }}).join('');
+}}
+
+document.querySelectorAll('[data-filter]').forEach(btn => {{
+  btn.addEventListener('click', () => {{
+    activeFilter = btn.dataset.filter;
+    render();
+  }});
+}});
+
+document.querySelectorAll('[data-dp]').forEach(btn => {{
+  btn.addEventListener('click', () => {{
+    loan.downPct = Number(btn.dataset.dp);
+    render();
+  }});
+}});
+
+document.querySelectorAll('[data-term]').forEach(btn => {{
+  btn.addEventListener('click', () => {{
+    loan.term = Number(btn.dataset.term);
+    render();
+  }});
+}});
+
+document.querySelectorAll('thead th[data-sort]').forEach(th => {{
+  th.addEventListener('click', () => {{
+    const k = th.dataset.sort;
+    if (sortKey === k) sortDir *= -1;
+    else {{ sortKey = k; sortDir = 1; }}
+    render();
+  }});
+}});
+
+document.getElementById('sheetBody').addEventListener('click', e => {{
+  const btn = e.target.closest('[data-star]');
+  if (!btn) return;
+  const uid = btn.dataset.star;
+  if (starred.has(uid)) starred.delete(uid); else starred.add(uid);
+  localStorage.setItem(LS_STAR, JSON.stringify([...starred]));
+  render();
+}});
+
+const themeBtn = document.getElementById('themeBtn');
+if (localStorage.getItem(LS_THEME) === '1') {{
+  document.body.classList.add('dark');
+  themeBtn.textContent = 'Paper Mode';
+}}
+themeBtn.addEventListener('click', () => {{
+  const isDark = document.body.classList.toggle('dark');
+  localStorage.setItem(LS_THEME, isDark ? '1' : '0');
+  themeBtn.textContent = isDark ? 'Paper Mode' : 'Dark Mode';
+}});
+
+document.getElementById('printBtn').addEventListener('click', () => window.print());
+
+render();
+</script>
+</body>
+</html>
+"""
+
+
 # ---------------------------------------------------------------------------
 # Visual PNG Preview Card Renderer (for ntfy banner preview)
 # ---------------------------------------------------------------------------
@@ -2484,6 +3242,7 @@ def send_ntfy_notification(
     if dashboard_url:
         base_dash = dashboard_url.rstrip("/") + "/"
         actions.append(f"view, Live Listings, {base_dash}")
+        actions.append(f"view, A4 Sheet, {base_dash}sheet.html")
         actions.append(f"view, Compare Chart, {base_dash}compare.html")
 
     ranked_used = sort_by_priority(diff["new_items"], cfg) + used_p + used_t
@@ -2671,9 +3430,11 @@ def main() -> int:
     # 0. Cache same-origin thumbnails into docs/thumbs/ so photos always load on phones
     thumb_map = sync_local_thumbs(listings, cfg)
 
-    # 1. Build responsive interactive GitHub Pages web app (docs/index.html)
+    # 1. Build responsive interactive GitHub Pages web app (docs/index.html) & A4 one-page sheet (docs/sheet.html)
     webapp_html = build_interactive_webapp(listings, diff, history, benchmarks, thumb_map, cfg, run_date, now_iso)
     (DOCS_DIR / "index.html").write_text(webapp_html, encoding="utf-8")
+    a4_html = build_a4_sheet_page(listings, diff, history, benchmarks, thumb_map, cfg, run_date, now_iso)
+    (DOCS_DIR / "sheet.html").write_text(a4_html, encoding="utf-8")
     (DOCS_DIR / ".nojekyll").write_text("", encoding="utf-8")
 
     # 2. Render compact Retina preview PNG for ntfy push notification
