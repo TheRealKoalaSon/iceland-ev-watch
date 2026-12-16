@@ -3,16 +3,7 @@
 **Filters:** Pure Electric · AWD · Max 24 months old (cutoff 2024-12+) · ≤ 50.000 km · Primary ≤ 6.000.000 ISK · Tentative ≤ 8.500.000 ISK
 
 ## Changes Since Last Run
-- **NEW:** [2026 Volkswagen ID.4 GTX (New)](https://veldurafbil.is/bill/volkswagen-id-4-gtx) — **7.490.000 ISK** · 0 km (New) · Icelandic Dealer (New)
-- **NEW:** [2025 Vw Id.4 Gtx 250Kw Awd M.Krók](https://bilasolur.is/CarDetails.aspx?bid=105&cid=239762&sid=1088432) — **6.990.000 ISK** · 17.000 km · Íslandsbílar (Hólshrauni 5 (við Fjarðarkaup) Hafnarfirði)
-- **NEW:** [2026 Vw Id.4 Gtx](https://bilasolur.is/CarDetails.aspx?bid=80&cid=183793&sid=1094860) — **7.190.000 ISK** · 1.500 km · Hekla notaðir bílar - Þorraholt 2 - 4, 210 Garðabæ
-- **NEW:** [2026 Vw Id.4 Gtx](https://bilasolur.is/CarDetails.aspx?bid=80&cid=258347&sid=1100772) — **7.190.000 ISK** · 3.000 km · Hekla notaðir bílar - Þorraholt 2 - 4, 210 Garðabæ
-- **SOLD/REMOVED:** ~~2025 Mg Mg Marvel R Electric~~ — 5.290.000 ISK
-- **SOLD/REMOVED:** ~~2025 Ford Explorer Select Awd Ev~~ — 6.490.000 ISK
-- **SOLD/REMOVED:** ~~2025 Ford Explorer Select Awd 79"~~ — 6.780.000 ISK
-- **SOLD/REMOVED:** ~~2025 Ford Explorer Premium Lr Awd~~ — 6.790.000 ISK
-- **SOLD/REMOVED:** ~~2025 Ford Explorer Ev Premium~~ — 7.190.000 ISK
-- **SOLD/REMOVED:** ~~2026 Ford Explorer LR AWD (New)~~ — 7.490.000 ISK
+- No changes since the previous run.
 
 ## Used / Demo — Primary Target (<= 6.0M ISK) (2)
 | Model | Listing | Price | vs New | Market Age | Mileage | Dealer |
