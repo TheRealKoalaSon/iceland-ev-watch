@@ -1316,9 +1316,16 @@ def build_interactive_webapp(
     tentative_cap = cfg["tentative_max_price_isk"]
     cut_y, cut_m = rolling_cutoff(cfg["max_age_months"])
     loan_defaults = cfg.get("loan_defaults") or {
-        "down_payment_isk": 2000000,
+        "bank_label": "Arion Grænt bílalán",
+        "down_payment_pct": 20,
         "term_years": 7,
-        "annual_rate_pct": 9.85,
+        "ev_discount_pct": 0.6,
+        "arion_tiers": [
+            {"min_down_pct": 50, "ltv_label": "0–50% LTV", "std_rate": 9.85, "ev_rate": 9.25},
+            {"min_down_pct": 40, "ltv_label": "51–60% LTV", "std_rate": 10.60, "ev_rate": 10.00},
+            {"min_down_pct": 30, "ltv_label": "61–70% LTV", "std_rate": 10.65, "ev_rate": 10.05},
+            {"min_down_pct": 20, "ltv_label": "71–80% LTV", "std_rate": 10.85, "ev_rate": 10.25},
+        ],
     }
 
     used_all = sort_by_priority([x for x in listings if x.category == "used_demo"], cfg)
@@ -1479,16 +1486,27 @@ def build_interactive_webapp(
   .loan-toggle span.muted {{ color: var(--muted); font-weight: 600; font-size: 11.5px; }}
   .loan-body {{ display: none; padding: 0 14px 14px; border-top: 1px solid rgba(148,163,184,0.12); }}
   .loan-body.open {{ display: block; }}
-  .loan-grid {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }}
+  .loan-grid {{ display: grid; grid-template-columns: 1.3fr 1fr; gap: 12px; margin-top: 10px; }}
   .loan-field label {{ display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); font-weight: 600; margin-bottom: 5px; }}
   .loan-field strong {{ color: var(--cyan); }}
   .loan-field input[type="range"] {{ width: 100%; accent-color: #38bdf8; cursor: pointer; }}
-  .term-btns {{ display: flex; gap: 6px; }}
-  .term-btn {{
-    flex: 1; background: rgba(15,23,42,0.7); color: #cbd5e1; border: 1px solid var(--border);
-    border-radius: 8px; padding: 5px 0; font-size: 11.5px; font-weight: 700; cursor: pointer;
+  .dp-presets, .term-btns {{ display: flex; gap: 5px; margin-top: 6px; }}
+  .term-btn, .dp-btn {{
+    flex: 1; background: rgba(15,23,42,0.75); color: #cbd5e1; border: 1px solid var(--border);
+    border-radius: 8px; padding: 5px 0; font-size: 11px; font-weight: 700; cursor: pointer;
   }}
-  .term-btn.active {{ background: #0284c7; border-color: #38bdf8; color: #fff; }}
+  .term-btn.active, .dp-btn.active {{ background: #0284c7; border-color: #38bdf8; color: #fff; }}
+  .tier-strip {{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; }}
+  .tier-box {{
+    background: rgba(15, 23, 42, 0.65); border: 1px solid var(--border); border-radius: 9px;
+    padding: 6px 8px; text-align: center; cursor: pointer;
+  }}
+  .tier-box.active {{ border-color: rgba(52, 211, 153, 0.7); background: rgba(6, 78, 59, 0.42); }}
+  .tier-pct {{ font-size: 10.5px; font-weight: 800; color: var(--muted); }}
+  .tier-box.active .tier-pct {{ color: var(--emerald); }}
+  .tier-rate {{ font-size: 13px; font-weight: 800; color: #f8fafc; margin-top: 1px; }}
+  .tier-std {{ font-size: 9.5px; color: #64748b; }}
+  @media (max-width: 560px) {{ .tier-strip {{ grid-template-columns: repeat(2, 1fr); }} }}
 
   .diff-box {{
     background: var(--card); border: 1px solid var(--border);
@@ -1573,7 +1591,8 @@ def build_interactive_webapp(
   .price.primary {{ color: var(--emerald); }}
   .price.tentative {{ color: var(--amber); }}
   .price.new-offer {{ color: var(--cyan); }}
-  .monthly {{ font-size: 11px; font-weight: 700; color: #94a3b8; margin-top: 1px; white-space: nowrap; }}
+  .monthly {{ font-size: 11px; font-weight: 700; color: #cbd5e1; margin-top: 2px; white-space: nowrap; }}
+  .down-sub {{ font-size: 10px; font-weight: 600; color: #64748b; white-space: nowrap; }}
   .meta {{ font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.35; }}
 
   .deal-badges {{ display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }}
@@ -1658,22 +1677,26 @@ def build_interactive_webapp(
     <div class="loan-body" id="loanBody">
       <div class="loan-grid">
         <div class="loan-field">
-          <label><span>Down payment</span><strong id="dpVal"></strong></label>
-          <input type="range" id="dpRange" min="0" max="6000000" step="250000" />
+          <label><span>Down payment (min 20%)</span><strong id="dpVal"></strong></label>
+          <input type="range" id="dpRange" min="20" max="80" step="5" />
+          <div class="dp-presets" id="dpPresets">
+            <button type="button" class="dp-btn" data-dp="20">20%</button>
+            <button type="button" class="dp-btn" data-dp="30">30%</button>
+            <button type="button" class="dp-btn" data-dp="40">40%</button>
+            <button type="button" class="dp-btn" data-dp="50">50%</button>
+          </div>
         </div>
         <div class="loan-field">
-          <label><span>Arion EV rate (std -0.60%)</span><strong id="rateVal"></strong></label>
-          <input type="range" id="rateRange" min="5" max="13" step="0.05" />
-        </div>
-        <div class="loan-field">
-          <label><span>Loan term</span><strong id="termVal"></strong></label>
+          <label><span>Loan term &amp; Arion EV rate</span><strong id="rateVal"></strong></label>
           <div class="term-btns" id="termBtns">
             <button type="button" class="term-btn" data-term="3">3 yr</button>
             <button type="button" class="term-btn" data-term="5">5 yr</button>
             <button type="button" class="term-btn" data-term="7">7 yr</button>
           </div>
+          <div style="font-size:10.5px;color:#94a3b8;margin-top:6px;" id="rateHint"></div>
         </div>
       </div>
+      <div class="tier-strip" id="tierStrip"></div>
     </div>
   </div>
 
@@ -1719,41 +1742,75 @@ def build_interactive_webapp(
 const DATA = {data_json};
 const LS_STAR = 'ev_watch_starred_v1';
 const LS_HIDE = 'ev_watch_hidden_v1';
-const LS_LOAN = 'ev_watch_loan_v2';
+const LS_LOAN = 'ev_watch_loan_v3';
 
 let starred = new Set(JSON.parse(localStorage.getItem(LS_STAR) || '[]'));
 let hidden = new Set(JSON.parse(localStorage.getItem(LS_HIDE) || '[]'));
 let showHidden = false;
 let activeFilter = 'all';
 let activeSort = 'priority';
+const ARION_TIERS = DATA.loanDefaults.arion_tiers || [
+  {{ min_down_pct: 50, ltv_label: '0–50% LTV', std_rate: 9.85, ev_rate: 9.25 }},
+  {{ min_down_pct: 40, ltv_label: '51–60% LTV', std_rate: 10.60, ev_rate: 10.00 }},
+  {{ min_down_pct: 30, ltv_label: '61–70% LTV', std_rate: 10.65, ev_rate: 10.05 }},
+  {{ min_down_pct: 20, ltv_label: '71–80% LTV', std_rate: 10.85, ev_rate: 10.25 }}
+];
 let loan = Object.assign(
-  {{ down: DATA.loanDefaults.down_payment_isk, term: DATA.loanDefaults.term_years, rate: DATA.loanDefaults.annual_rate_pct }},
+  {{ downPct: DATA.loanDefaults.down_payment_pct || 20, term: DATA.loanDefaults.term_years || 7 }},
   JSON.parse(localStorage.getItem(LS_LOAN) || '{{}}')
 );
+if (loan.downPct < 20) loan.downPct = 20;
 
 function esc(s) {{
   return String(s ?? '').replace(/[&<>"']/g, m => ({{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}}[m]));
 }}
 
-function calcMonthly(priceIsk) {{
-  const principal = Math.max(0, priceIsk - loan.down);
-  if (principal <= 0) return 'Cash / 0 kr./mo';
-  const r = (loan.rate / 100) / 12;
+function activeArionTier(downPct) {{
+  for (const t of ARION_TIERS) {{
+    if (downPct >= t.min_down_pct) return t;
+  }}
+  return ARION_TIERS[ARION_TIERS.length - 1];
+}}
+
+function calcLoan(priceIsk) {{
+  const downIsk = Math.round(priceIsk * (loan.downPct / 100));
+  const principal = Math.max(0, priceIsk - downIsk);
+  const tier = activeArionTier(loan.downPct);
+  if (principal <= 0) return {{ monthly: 'Cash / 0 kr./mo', downTxt: `${{loan.downPct}}% down` }};
+  const r = (tier.ev_rate / 100) / 12;
   const n = loan.term * 12;
   const pmt = r > 0 ? principal * (r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1) : principal / n;
   const rounded = Math.round(pmt / 500) * 500;
-  return `~${{rounded.toLocaleString('de-DE')}} kr./mo`;
+  const downM = (downIsk / 1e6).toFixed(2);
+  return {{
+    monthly: `~${{rounded.toLocaleString('de-DE')}} kr./mo`,
+    downTxt: `${{loan.downPct}}% down: ${{downM}}M`
+  }};
 }}
 
 function syncLoanUI() {{
-  document.getElementById('dpRange').value = loan.down;
-  document.getElementById('rateRange').value = loan.rate;
-  document.getElementById('dpVal').textContent = `${{(loan.down / 1e6).toFixed(2)}}M ISK`;
-  document.getElementById('rateVal').textContent = `${{Number(loan.rate).toFixed(2)}}%`;
-  document.getElementById('termVal').textContent = `${{loan.term}} years`;
+  const tier = activeArionTier(loan.downPct);
+  document.getElementById('dpRange').value = loan.downPct;
+  document.getElementById('dpVal').textContent = `${{loan.downPct}}% (${{100 - loan.downPct}}% loan)`;
+  document.getElementById('rateVal').textContent = `${{tier.ev_rate.toFixed(2)}}% EV`;
+  document.getElementById('rateHint').textContent =
+    `Arion ${{tier.ltv_label}}: ${{tier.std_rate.toFixed(2)}}% std − 0.60% Grænt = ${{tier.ev_rate.toFixed(2)}}%`;
   document.getElementById('loanSummary').textContent =
-    `${{(loan.down / 1e6).toFixed(1)}}M down · ${{loan.term}}y @ ${{Number(loan.rate).toFixed(1)}}%`;
+    `${{loan.downPct}}% down · ${{loan.term}}y @ ${{tier.ev_rate.toFixed(2)}}%`;
   document.querySelectorAll('.term-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.term) === loan.term));
+  document.querySelectorAll('.dp-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.dp) === loan.downPct));
+
+  const ordered = [...ARION_TIERS].reverse();
+  document.getElementById('tierStrip').innerHTML = ordered.map(t => {{
+    const isAct = t.min_down_pct === tier.min_down_pct;
+    const lbl = t.min_down_pct === 50 ? '50%+ down' : `${{t.min_down_pct}}–${{t.min_down_pct + 9}}% down`;
+    return `<div class="tier-box ${{isAct ? 'active' : ''}}" data-dp="${{t.min_down_pct}}">
+      <div class="tier-pct">${{lbl}}</div>
+      <div class="tier-rate">${{t.ev_rate.toFixed(2)}}%</div>
+      <div class="tier-std">std ${{t.std_rate.toFixed(2)}}%</div>
+    </div>`;
+  }}).join('');
+
   localStorage.setItem(LS_LOAN, JSON.stringify(loan));
 }}
 
@@ -1865,6 +1922,8 @@ function cardHtml(it) {{
     it.audio ? `<span class="spec">Audio: ${{esc(it.audio)}}</span>` : '',
   ].filter(Boolean).join('');
 
+  const loanEst = calcLoan(it.price);
+
   return `
     <a class="car-card ${{isPrimary && !isNew ? 'primary' : ''}} ${{isStar ? 'starred' : ''}}" href="${{esc(it.url)}}" target="_blank" rel="noopener">
       <div class="thumb">
@@ -1882,7 +1941,8 @@ function cardHtml(it) {{
             <div class="title">${{esc(it.title)}}</div>
             <div class="price-col">
               <div class="price ${{priceCls}}">${{esc(it.priceShort)}}</div>
-              <div class="monthly">${{esc(calcMonthly(it.price))}}</div>
+              <div class="monthly">${{esc(loanEst.monthly)}}</div>
+              <div class="down-sub">${{esc(loanEst.downTxt)}}</div>
             </div>
           </div>
           <div class="meta">${{esc(metaParts.filter(Boolean).join(' · '))}}</div>
@@ -1982,10 +2042,17 @@ document.getElementById('loanToggle').addEventListener('click', () => {{
   document.getElementById('loanBody').classList.toggle('open');
 }});
 document.getElementById('dpRange').addEventListener('input', e => {{
-  loan.down = Number(e.target.value); syncLoanUI(); renderCards();
+  loan.downPct = Number(e.target.value); syncLoanUI(); renderCards();
 }});
-document.getElementById('rateRange').addEventListener('input', e => {{
-  loan.rate = Number(e.target.value); syncLoanUI(); renderCards();
+document.getElementById('dpPresets').addEventListener('click', e => {{
+  const b = e.target.closest('.dp-btn');
+  if (!b) return;
+  loan.downPct = Number(b.dataset.dp); syncLoanUI(); renderCards();
+}});
+document.getElementById('tierStrip').addEventListener('click', e => {{
+  const box = e.target.closest('.tier-box');
+  if (!box) return;
+  loan.downPct = Number(box.dataset.dp); syncLoanUI(); renderCards();
 }});
 document.getElementById('termBtns').addEventListener('click', e => {{
   const b = e.target.closest('.term-btn');

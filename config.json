@@ -16,9 +16,15 @@
   },
   "loan_defaults": {
     "bank_label": "Arion Grænt bílalán",
-    "down_payment_isk": 2000000,
+    "down_payment_pct": 20,
     "term_years": 7,
-    "annual_rate_pct": 10.65
+    "ev_discount_pct": 0.6,
+    "arion_tiers": [
+      {"min_down_pct": 50, "ltv_label": "0–50% LTV", "std_rate": 9.85, "ev_rate": 9.25},
+      {"min_down_pct": 40, "ltv_label": "51–60% LTV", "std_rate": 10.60, "ev_rate": 10.00},
+      {"min_down_pct": 30, "ltv_label": "61–70% LTV", "std_rate": 10.65, "ev_rate": 10.05},
+      {"min_down_pct": 20, "ltv_label": "71–80% LTV", "std_rate": 10.85, "ev_rate": 10.25}
+    ]
   },
   "target_models": [
     {
