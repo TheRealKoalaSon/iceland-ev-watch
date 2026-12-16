@@ -2336,8 +2336,8 @@ def build_a4_sheet_page(
 
   /* Screen-only control toolbar */
   .toolbar {{
-    max-width: 1340px;
-    margin: 0 auto 10px;
+    max-width: 1200px;
+    margin: 0 auto 8px;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -2380,12 +2380,12 @@ def build_a4_sheet_page(
   /* A4 Landscape Sheet Container */
   .a4-sheet {{
     width: 100%;
-    max-width: 1340px;
+    max-width: 1200px;
     margin: 0 auto;
     background: var(--sheet-grad);
     border-radius: 10px;
     box-shadow: 0 12px 32px rgba(0,0,0,0.45);
-    padding: 13px 15px 11px;
+    padding: 11px 12px 10px;
     border: 1px solid var(--line);
   }}
   .sheet-hdr {{
@@ -2452,19 +2452,19 @@ def build_a4_sheet_page(
   table {{
     width: 100%;
     border-collapse: collapse;
-    font-size: 10.6px;
+    font-size: 10.2px;
     table-layout: auto;
   }}
   thead th {{
     background: var(--thead);
     color: var(--thead-ink);
-    font-size: 9px;
+    font-size: 8.6px;
     font-weight: 800;
     text-transform: uppercase;
-    letter-spacing: 0.45px;
-    padding: 6px 5px;
+    letter-spacing: 0.35px;
+    padding: 5.5px 4px;
     text-align: left;
-    white-space: nowrap;
+    line-height: 1.2;
     cursor: pointer;
     user-select: none;
     border-bottom: 1.5px solid var(--line);
@@ -2484,7 +2484,7 @@ def build_a4_sheet_page(
   tbody tr.fav-row {{ background: rgba(56,189,248,0.07); }}
   tbody tr.primary-row {{ background: var(--emerald-bg); }}
   tbody td {{
-    padding: 5.5px 5px;
+    padding: 4.5px 4px;
     vertical-align: middle;
   }}
 
@@ -2514,8 +2514,8 @@ def build_a4_sheet_page(
   .model-name {{
     color: var(--ink);
     font-weight: 800;
-    font-size: 11.2px;
-    white-space: nowrap;
+    font-size: 10.8px;
+    line-height: 1.2;
   }}
   .model-link {{
     color: inherit;
@@ -2523,14 +2523,18 @@ def build_a4_sheet_page(
   }}
   .model-link:hover {{ color: var(--blue); text-decoration: underline; }}
   .trim-line {{
-    font-size: 9.2px;
+    font-size: 8.8px;
     color: var(--muted);
     margin-top: 1.5px;
-    white-space: nowrap;
-    max-width: 245px;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    line-height: 1.22;
+    max-width: 175px;
   }}
+  .spk-cell {{
+    font-size: 9.6px;
+    line-height: 1.22;
+    max-width: 105px;
+  }}
+  .sub-badge {{ margin-top: 2px; }}
   .trim-chip {{
     color: var(--blue);
     font-weight: 700;
@@ -2667,16 +2671,16 @@ def build_a4_sheet_page(
       <thead>
         <tr>
           <th class="ctr" data-sort="priority" title="Sort by priority & star">&#9733;</th>
-          <th data-sort="name">Model &amp; Smart Trim (1 per car)</th>
-          <th class="num" data-sort="newPrice">New Price</th>
-          <th class="num" data-sort="avgUsed">Avg Sale Price</th>
-          <th class="num" data-sort="loan" id="loanColHdr">Arion 20%/7y</th>
+          <th data-sort="name">Model &amp; Smart Trim</th>
+          <th class="num" data-sort="newPrice">New<br/>(ISK)</th>
+          <th class="num" data-sort="avgUsed">Avg Sale<br/>(ISK)</th>
+          <th class="num" data-sort="loan" id="loanColHdr">Arion<br/>20%/7y</th>
           <th class="num" data-sort="range">Range</th>
           <th class="ctr" data-sort="clearance">Snow</th>
-          <th data-sort="boot">Boot / 2 Crates</th>
+          <th data-sort="boot">Boot /<br/>2 Crates</th>
           <th data-sort="audio">Speakers</th>
-          <th data-sort="carplay">CarPlay</th>
-          <th data-sort="hud">Head-Up Display</th>
+          <th class="ctr" data-sort="carplay">CarPlay</th>
+          <th class="ctr" data-sort="hud">Head-Up<br/>Display</th>
         </tr>
       </thead>
       <tbody id="sheetBody"></tbody>
@@ -2758,10 +2762,18 @@ function parseMm(s) {{
   return m ? parseInt(m[1], 10) : 0;
 }}
 
+function stripIsk(s) {{
+  return String(s || '').replace(/\\s*ISK$/i, '');
+}}
+
 function clearanceBadge(s) {{
   if (!s) return '<span class="badge b-muted">&mdash;</span>';
   const mm = parseMm(s);
   const cls = mm >= 175 ? 'b-green' : (mm >= 160 ? 'b-amber' : 'b-rose');
+  const m = String(s).match(/^([^(]+?)\\s*(\\([^)]+\\))$/);
+  if (m) {{
+    return `<span class="badge ${{cls}}">${{esc(m[1].trim())}}</span><div class="sub-num">${{esc(m[2])}}</div>`;
+  }}
   return `<span class="badge ${{cls}}">${{esc(s)}}</span>`;
 }}
 
@@ -2769,14 +2781,14 @@ function fitBadge(f) {{
   if (!f) return '';
   const low = f.toLowerCase();
   const cls = (low.includes('easy') || low === 'strong' || low === 'good') ? 'b-green' : (low.includes('risky') ? 'b-rose' : 'b-amber');
-  return `<span class="badge ${{cls}}" style="margin-left:3px">${{esc(f)}}</span>`;
+  return `<span class="badge ${{cls}}">${{esc(f)}}</span>`;
 }}
 
 function carplayCell(m) {{
   const s = m.carplay || '';
   const low = s.toLowerCase();
   if (low.includes('no carplay')) {{
-    const note = m.carplayNote ? `<div class="sub-num" style="color:var(--amber)">Jan 2027+ orders</div>` : '';
+    const note = m.carplayNote ? `<div class="sub-num" style="color:var(--amber)">Jan 2027+</div>` : '';
     return `<span class="badge b-red">NO CARPLAY</span>${{note}}`;
   }}
   return `<span class="badge b-blue">${{esc(s.replace('Wireless CarPlay', 'Wireless'))}}</span>`;
@@ -2785,9 +2797,12 @@ function carplayCell(m) {{
 function hudBadge(s) {{
   if (!s) return '<span class="badge b-muted">&mdash;</span>';
   const low = s.toLowerCase();
-  if (low.includes('no head-up')) return `<span class="badge b-muted">${{esc(s)}}</span>`;
-  if (low.includes('optional')) return `<span class="badge">${{esc(s)}}</span>`;
-  return `<span class="badge b-green">${{esc(s)}}</span>`;
+  const m = String(s).match(/^([^(]+?)\\s*(\\([^)]+\\))$/);
+  const mainTxt = m ? m[1].trim() : s;
+  const subTxt = m ? `<div class="sub-num">${{esc(m[2])}}</div>` : '';
+  if (low.includes('no head-up')) return `<span class="badge b-muted">${{esc(mainTxt)}}</span>${{subTxt}}`;
+  if (low.includes('optional')) return `<span class="badge">${{esc(mainTxt)}}</span>${{subTxt}}`;
+  return `<span class="badge b-green">${{esc(mainTxt)}}</span>${{subTxt}}`;
 }}
 
 function syncControls() {{
@@ -2876,7 +2891,7 @@ function render() {{
     <div><strong>Market Data:</strong> ${{esc(DATA.runDate)}} (${{esc(DATA.runTimeUtc.slice(11,16))}} UTC)</div>
     <div><strong>Arion Gr&aelig;nt b&iacute;lal&aacute;n:</strong> ${{loan.downPct}}% down &bull; ${{loan.term}} yr @ ${{tier.ev_rate.toFixed(2)}}% (${{esc(tier.ltv_label)}})</div>
   `;
-  document.getElementById('loanColHdr').textContent = `Arion ${{loan.downPct}}%/${{loan.term}}y`;
+  document.getElementById('loanColHdr').innerHTML = `Arion<br/>${{loan.downPct}}%/${{loan.term}}y`;
   document.getElementById('sheetFooterRight').textContent = `1 smart row per watched model · Pure Electric AWD · Max 24 mo (${{DATA.cutoff}}) · therealkoalason.github.io/iceland-ev-watch`;
 
   const withUsed = rows.filter(m => m.usedCount > 0);
@@ -2912,37 +2927,36 @@ function render() {{
 
     const trimDetail = [
       m.bestTrim ? `<span class="trim-chip">${{esc(m.bestTrim)}}</span>` : '',
-      m.trimsNote ? esc(m.trimsNote) : '',
       m.dealer ? esc(m.dealer) : ''
     ].filter(Boolean).join(' · ');
 
     const newCls = m.newPrice && m.newPrice <= DATA.primaryCap ? 'target' : (m.newPrice > DATA.tentativeCap ? 'over' : '');
     const newCell = m.newPrice
-      ? `<div class="price-val ${{newCls}}">${{esc(m.newPriceShort)}}</div>` +
-        (m.newPriceHighShort ? `<div class="sub-num">up to ${{esc(m.newPriceHighShort)}}</div>` : (m.newOfferCount ? `<div class="sub-num" style="color:var(--emerald)">${{m.newOfferCount}} new offer${{m.newOfferCount > 1 ? 's' : ''}}</div>` : ''))
+      ? `<div class="price-val ${{newCls}}">${{esc(stripIsk(m.newPriceShort))}}</div>` +
+        (m.newPriceHighShort ? `<div class="sub-num">to ${{esc(stripIsk(m.newPriceHighShort))}}</div>` : (m.newOfferCount ? `<div class="sub-num" style="color:var(--emerald)">${{m.newOfferCount}} offer${{m.newOfferCount > 1 ? 's' : ''}}</div>` : ''))
       : '<span class="badge b-muted">&mdash;</span>';
 
     let usedCell = '';
     if (m.usedCount > 0) {{
       const uCls = m.avgUsed <= DATA.primaryCap ? 'target' : '';
       const savTag = m.avgSavedPct > 0 ? ` <span class="badge b-green">-${{Math.round(m.avgSavedPct)}}%</span>` : '';
-      const lowTxt = m.usedCount > 1 ? ` · low ${{esc(m.minUsedShort)}}` : '';
+      const lowTxt = m.usedCount > 1 ? ` · ${{esc(stripIsk(m.minUsedShort))}}` : '';
       const linkPart = m.bestUrl
         ? `<a class="live-link" href="${{esc(m.bestUrl)}}" target="_blank" rel="noopener noreferrer">${{m.usedCount}} live${{lowTxt}} &rarr;</a>`
         : `${{m.usedCount}} live${{lowTxt}}`;
-      usedCell = `<div class="price-val ${{uCls}}">${{esc(m.avgUsedShort)}}${{savTag}}</div><div class="sub-num">${{linkPart}}</div>`;
+      usedCell = `<div class="price-val ${{uCls}}">${{esc(stripIsk(m.avgUsedShort))}}${{savTag}}</div><div class="sub-num">${{linkPart}}</div>`;
     }} else {{
       const newLink = m.bestUrl
         ? `<a class="live-link" href="${{esc(m.bestUrl)}}" target="_blank" rel="noopener noreferrer">New offer &rarr;</a>`
         : 'Watchlist';
-      usedCell = `<span class="badge b-muted">No used live</span><div class="sub-num">${{newLink}}</div>`;
+      usedCell = `<span class="badge b-muted">No used</span><div class="sub-num">${{newLink}}</div>`;
     }}
 
     const lp = effectiveLoanPrice(m);
     const mo = calcMonthly(lp);
-    const basisTag = (loanBasis === 'used' && m.avgUsed) ? 'used avg' : 'new';
+    const basisTag = (loanBasis === 'used' && m.avgUsed) ? 'used' : 'new';
     const loanCell = lp
-      ? `<div class="price-val">${{fmtMoK(mo)}}</div><div class="sub-num">${{fmtDownM(lp)}} down (${{basisTag}})</div>`
+      ? `<div class="price-val">${{fmtMoK(mo)}}</div><div class="sub-num">${{fmtDownM(lp)}} (${{basisTag}})</div>`
       : '<span class="badge b-muted">&mdash;</span>';
 
     const rCls = m.rangeKm >= 540 ? 'range-hi' : (m.rangeKm >= 480 ? 'range-mid' : 'range-lo');
@@ -2962,10 +2976,13 @@ function render() {{
         <td class="num">${{loanCell}}</td>
         <td class="num">${{rangeCell}}</td>
         <td class="ctr">${{clearanceBadge(m.clearance)}}</td>
-        <td style="white-space:nowrap">${{esc(m.boot || '—')}}${{fitBadge(m.crateFit)}}</td>
-        <td>${{esc(m.audio || '—')}}</td>
-        <td>${{carplayCell(m)}}</td>
-        <td>${{hudBadge(m.hud)}}</td>
+        <td>
+          <div>${{esc(m.boot || '—')}}</div>
+          <div class="sub-badge">${{fitBadge(m.crateFit)}}</div>
+        </td>
+        <td class="spk-cell">${{esc(m.audio || '—')}}</td>
+        <td class="ctr">${{carplayCell(m)}}</td>
+        <td class="ctr">${{hudBadge(m.hud)}}</td>
       </tr>
     `;
   }}).join('');
