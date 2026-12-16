@@ -37,6 +37,8 @@
       "clearance": "166mm",
       "boot": "Boxy 513-566L",
       "audio": "Harman Kardon",
+      "carplay": "Wireless CarPlay",
+      "hud": "HUD (upper trims)",
       "fallback_image": "https://veldurafbil.is/images/kia-ev5-awd.jpg"
     },
     {
@@ -52,6 +54,8 @@
       "clearance": "160mm",
       "boot": "104cm widest",
       "audio": "Bose 8-spk",
+      "carplay": "Wireless CarPlay",
+      "hud": "AR-HUD (Calligraphy)",
       "fallback_image": "https://veldurafbil.is/images/hyundai-ioniq-5.jpg"
     },
     {
@@ -67,6 +71,8 @@
       "clearance": "163mm",
       "boot": "101cm arch",
       "audio": "Harman Kardon opt.",
+      "carplay": "Wireless CarPlay",
+      "hud": "AR-HUD opt.",
       "fallback_image": "https://veldurafbil.is/images/vw-id-4.jpg"
     },
     {
@@ -77,6 +83,8 @@
       "clearance": "180mm",
       "boot": "435L boxy",
       "audio": "12-spk (avg)",
+      "carplay": "No CarPlay (2027+ only)",
+      "hud": "No HUD",
       "fallback_image": "https://veldurafbil.is/images/leapmotor-c10.jpg"
     },
     {
@@ -87,6 +95,8 @@
       "clearance": "155mm (low)",
       "boot": "462L sloped",
       "audio": "14-spk Dynaudio",
+      "carplay": "Wireless CarPlay",
+      "hud": "AR-HUD std.",
       "fallback_image": "https://veldurafbil.is/images/hongqi-ehs5.jpg"
     },
     {
@@ -98,6 +108,8 @@
       "clearance": "186mm",
       "boot": "97-100cm arch",
       "audio": "Canton opt.",
+      "carplay": "Wireless CarPlay",
+      "hud": "AR-HUD opt.",
       "fallback_image": "https://veldurafbil.is/images/skoda-enyaq-2025.jpg"
     },
     {
@@ -109,6 +121,8 @@
       "clearance": "170mm",
       "boot": "100cm arch",
       "audio": "Canton opt.",
+      "carplay": "Wireless CarPlay",
+      "hud": "AR-HUD opt.",
       "fallback_image": "https://veldurafbil.is/images/skoda-elroq-85x.jpg"
     },
     {
@@ -120,6 +134,8 @@
       "clearance": "165-180mm",
       "boot": "105cm boxy",
       "audio": "Burmester 12-spk opt.",
+      "carplay": "Wireless CarPlay",
+      "hud": "HUD opt.",
       "fallback_image": "https://veldurafbil.is/images/mercedes-eqb.jpg"
     },
     {
@@ -130,6 +146,8 @@
       "clearance": "166-186mm",
       "boot": "116cm widest",
       "audio": "Harman Kardon 16-spk opt.",
+      "carplay": "Wireless CarPlay",
+      "hud": "14.7\" HUD (Plus)",
       "fallback_image": "https://veldurafbil.is/images/polestar-4-long-range-dual-motor.jpg"
     },
     {
@@ -141,6 +159,8 @@
       "clearance": "180mm",
       "boot": "100cm arch",
       "audio": "SONOS opt.",
+      "carplay": "Wireless CarPlay",
+      "hud": "AR-HUD opt.",
       "fallback_image": "https://veldurafbil.is/images/audi-q4-e-tron-quattro.jpg"
     },
     {
@@ -152,6 +172,8 @@
       "clearance": "179mm",
       "boot": "520L + 58L frunk",
       "audio": "Harman Kardon opt.",
+      "carplay": "Wireless CarPlay",
+      "hud": "Panoramic HUD std.",
       "fallback_image": "https://veldurafbil.is/images/bmw-ix3.jpg"
     },
     {
@@ -162,6 +184,8 @@
       "clearance": "170-181mm",
       "boot": "102-103cm arch",
       "audio": "Bose 10-spk",
+      "carplay": "Wireless CarPlay",
+      "hud": "HUD (Evolve)",
       "fallback_image": "https://veldurafbil.is/images/nissan-ariya.jpg"
     },
     {
@@ -175,6 +199,8 @@
       "clearance": "200mm",
       "boot": "103cm / 748L",
       "audio": "Focal opt.",
+      "carplay": "Wireless CarPlay",
+      "hud": "High i-Cockpit (no HUD)",
       "fallback_image": "https://veldurafbil.is/images/peugeot-e-5008-alt.jpg"
     },
     {
@@ -185,6 +211,8 @@
       "clearance": "150-163mm",
       "boot": "520L sloped",
       "audio": "12-spk Dynaudio",
+      "carplay": "Wireless CarPlay",
+      "hud": "W-HUD std.",
       "fallback_image": "https://veldurafbil.is/images/byd-sealion-7.jpg"
     },
     {
@@ -195,6 +223,8 @@
       "clearance": "165mm",
       "boot": "103cm sloped",
       "audio": "18-spk XOPERA",
+      "carplay": "Wireless CarPlay",
+      "hud": "No HUD",
       "fallback_image": "https://veldurafbil.is/images/xpeng-g6-alt2.jpg"
     },
     {
@@ -205,6 +235,8 @@
       "clearance": "190mm",
       "boot": "581-674L huge",
       "audio": "11-spk + sub",
+      "carplay": "Wireless CarPlay",
+      "hud": "HUD std. (AWD)",
       "fallback_image": "https://veldurafbil.is/images/mg-mgs6-ev.jpg"
     },
     {
@@ -215,6 +247,8 @@
       "clearance": "175mm",
       "boot": "468L + 80L frunk",
       "audio": "23-spk premium",
+      "carplay": "Wireless CarPlay",
+      "hud": "AR-HUD",
       "fallback_image": "https://veldurafbil.is/images/mazda-cx-6e.jpg"
     }
   ],

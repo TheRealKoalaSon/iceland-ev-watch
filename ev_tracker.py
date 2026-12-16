@@ -1372,6 +1372,8 @@ def build_interactive_webapp(
             "clearance": meta.get("clearance", ""),
             "boot": meta.get("boot", ""),
             "audio": meta.get("audio", ""),
+            "carplay": meta.get("carplay", ""),
+            "hud": meta.get("hud", ""),
         }
 
     payload = {
@@ -1618,6 +1620,8 @@ def build_interactive_webapp(
     background: rgba(15, 23, 42, 0.65); border: 1px solid rgba(148, 163, 184, 0.18);
     padding: 2px 7px; border-radius: 6px;
   }}
+  .spec.warn {{ color: #fda4af; border-color: rgba(251, 113, 133, 0.4); background: rgba(244, 63, 94, 0.14); }}
+  .spec.plus {{ color: #6ee7b7; border-color: rgba(52, 211, 153, 0.35); background: rgba(16, 185, 129, 0.12); }}
   .cta {{ font-size: 11px; font-weight: 700; color: var(--cyan); margin-top: 5px; }}
   .empty {{ padding: 24px; text-align: center; color: var(--muted); background: var(--card); border-radius: 14px; font-size: 13.5px; }}
 
@@ -1916,10 +1920,14 @@ function cardHtml(it) {{
     dealPills.push(`<span class="deal-pill drop">Down ${{Math.round(it.priceDropIsk/1000)}}k tracked</span>`);
   }}
 
+  const cpWarn = it.carplay && it.carplay.toLowerCase().includes('no carplay');
+  const hudPlus = it.hud && !it.hud.toLowerCase().includes('no hud');
   const specs = [
     it.clearance ? `<span class="spec">Clearance: ${{esc(it.clearance)}}</span>` : '',
     it.boot ? `<span class="spec">Boot: ${{esc(it.boot)}}</span>` : '',
     it.audio ? `<span class="spec">Audio: ${{esc(it.audio)}}</span>` : '',
+    it.carplay ? `<span class="spec ${{cpWarn ? 'warn' : ''}}">${{esc(it.carplay)}}</span>` : '',
+    it.hud ? `<span class="spec ${{hudPlus ? 'plus' : ''}}">${{esc(it.hud)}}</span>` : '',
   ].filter(Boolean).join('');
 
   const loanEst = calcLoan(it.price);
