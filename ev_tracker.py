@@ -374,9 +374,6 @@ def build_new_price_benchmarks(listings: list[Listing], cfg: dict[str, Any]) -> 
 def compute_savings(item: Listing, benchmarks: dict[str, int], cfg: dict[str, Any]) -> dict[str, Any]:
     """Compare a used/demo listing against its equivalent new price in Iceland."""
     if item.category == "new_offer":
-        cp_val = meta.get("carplay", "")
-        if meta.get("carplay_new_order") and (it.category == "new_offer" or it.year >= 2027):
-            cp_val = meta["carplay_new_order"]
         return {"new_price": item.price_isk, "saved_isk": 0, "saved_pct": 0.0, "label": ""}
 
     meta = model_meta_map(cfg).get(item.model_group, {})
@@ -389,9 +386,6 @@ def compute_savings(item: Listing, benchmarks: dict[str, int], cfg: dict[str, An
             break
 
     if not new_price or new_price <= 0:
-        cp_val = meta.get("carplay", "")
-        if meta.get("carplay_new_order") and (it.category == "new_offer" or it.year >= 2027):
-            cp_val = meta["carplay_new_order"]
         return {"new_price": 0, "saved_isk": 0, "saved_pct": 0.0, "label": ""}
 
     saved_isk = new_price - item.price_isk
@@ -1248,9 +1242,6 @@ def deduplicate(listings: list[Listing]) -> list[Listing]:
 
 def load_state() -> dict[str, Any]:
     if not STATE_PATH.exists():
-        cp_val = meta.get("carplay", "")
-        if meta.get("carplay_new_order") and (it.category == "new_offer" or it.year >= 2027):
-            cp_val = meta["carplay_new_order"]
         return {"last_run": None, "listings": {}, "history": {}}
     data = json.loads(STATE_PATH.read_text(encoding="utf-8"))
     data.setdefault("history", {})
