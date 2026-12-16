@@ -83,7 +83,8 @@
       "clearance": "180mm",
       "boot": "435L boxy",
       "audio": "12-spk (avg)",
-      "carplay": "No CarPlay (2027+ only)",
+      "carplay": "NO CARPLAY (pre-Jan 2027)",
+      "carplay_new_order": "CarPlay (Jan 2027+ orders)",
       "hud": "No HUD",
       "fallback_image": "https://veldurafbil.is/images/leapmotor-c10.jpg"
     },

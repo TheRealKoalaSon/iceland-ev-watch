@@ -374,6 +374,9 @@ def build_new_price_benchmarks(listings: list[Listing], cfg: dict[str, Any]) -> 
 def compute_savings(item: Listing, benchmarks: dict[str, int], cfg: dict[str, Any]) -> dict[str, Any]:
     """Compare a used/demo listing against its equivalent new price in Iceland."""
     if item.category == "new_offer":
+        cp_val = meta.get("carplay", "")
+        if meta.get("carplay_new_order") and (it.category == "new_offer" or it.year >= 2027):
+            cp_val = meta["carplay_new_order"]
         return {"new_price": item.price_isk, "saved_isk": 0, "saved_pct": 0.0, "label": ""}
 
     meta = model_meta_map(cfg).get(item.model_group, {})
@@ -386,6 +389,9 @@ def compute_savings(item: Listing, benchmarks: dict[str, int], cfg: dict[str, An
             break
 
     if not new_price or new_price <= 0:
+        cp_val = meta.get("carplay", "")
+        if meta.get("carplay_new_order") and (it.category == "new_offer" or it.year >= 2027):
+            cp_val = meta["carplay_new_order"]
         return {"new_price": 0, "saved_isk": 0, "saved_pct": 0.0, "label": ""}
 
     saved_isk = new_price - item.price_isk
@@ -1242,6 +1248,9 @@ def deduplicate(listings: list[Listing]) -> list[Listing]:
 
 def load_state() -> dict[str, Any]:
     if not STATE_PATH.exists():
+        cp_val = meta.get("carplay", "")
+        if meta.get("carplay_new_order") and (it.category == "new_offer" or it.year >= 2027):
+            cp_val = meta["carplay_new_order"]
         return {"last_run": None, "listings": {}, "history": {}}
     data = json.loads(STATE_PATH.read_text(encoding="utf-8"))
     data.setdefault("history", {})
@@ -1339,6 +1348,9 @@ def build_interactive_webapp(
         prio = model_priority(it.model_group, cfg)
         sav = compute_savings(it, benchmarks, cfg)
         hm = listing_history_metrics(it.uid, it.price_isk, history, run_date)
+        cp_val = meta.get("carplay", "")
+        if meta.get("carplay_new_order") and (it.category == "new_offer" or it.year >= 2027):
+            cp_val = meta["carplay_new_order"]
         return {
             "uid": it.uid,
             "category": it.category,
@@ -1372,7 +1384,7 @@ def build_interactive_webapp(
             "clearance": meta.get("clearance", ""),
             "boot": meta.get("boot", ""),
             "audio": meta.get("audio", ""),
-            "carplay": meta.get("carplay", ""),
+            "carplay": cp_val,
             "hud": meta.get("hud", ""),
         }
 
@@ -1620,7 +1632,7 @@ def build_interactive_webapp(
     background: rgba(15, 23, 42, 0.65); border: 1px solid rgba(148, 163, 184, 0.18);
     padding: 2px 7px; border-radius: 6px;
   }}
-  .spec.warn {{ color: #fda4af; border-color: rgba(251, 113, 133, 0.4); background: rgba(244, 63, 94, 0.14); }}
+  .spec.warn {{ color: #fff1f2; border-color: #f43f5e; background: #be123c; font-weight: 800; }}
   .spec.plus {{ color: #6ee7b7; border-color: rgba(52, 211, 153, 0.35); background: rgba(16, 185, 129, 0.12); }}
   .cta {{ font-size: 11px; font-weight: 700; color: var(--cyan); margin-top: 5px; }}
   .empty {{ padding: 24px; text-align: center; color: var(--muted); background: var(--card); border-radius: 14px; font-size: 13.5px; }}
