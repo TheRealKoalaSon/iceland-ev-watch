@@ -38,7 +38,9 @@
       "boot": "Boxy 513-566L",
       "audio": "Harman Kardon",
       "carplay": "Wireless CarPlay",
-      "hud": "HUD (upper trims)",
+      "hud": "Head-Up Display (optional)",
+      "hud_trims": ["gt-line", "gt line", "earth"],
+      "hud_when_trim": "Head-Up Display",
       "fallback_image": "https://veldurafbil.is/images/kia-ev5-awd.jpg"
     },
     {
@@ -55,7 +57,9 @@
       "boot": "104cm widest",
       "audio": "Bose 8-spk",
       "carplay": "Wireless CarPlay",
-      "hud": "AR-HUD (Calligraphy)",
+      "hud": "Head-Up Display (optional)",
+      "hud_trims": ["calligraphy", "limited", "ultimate"],
+      "hud_when_trim": "AR Head-Up Display",
       "fallback_image": "https://veldurafbil.is/images/hyundai-ioniq-5.jpg"
     },
     {
@@ -70,9 +74,9 @@
       },
       "clearance": "163mm",
       "boot": "101cm arch",
-      "audio": "Harman Kardon opt.",
+      "audio": "Harman Kardon (optional)",
       "carplay": "Wireless CarPlay",
-      "hud": "AR-HUD opt.",
+      "hud": "AR Head-Up Display (optional)",
       "fallback_image": "https://veldurafbil.is/images/vw-id-4.jpg"
     },
     {
@@ -85,7 +89,7 @@
       "audio": "12-spk (avg)",
       "carplay": "NO CARPLAY (pre-Jan 2027)",
       "carplay_new_order": "CarPlay (Jan 2027+ orders)",
-      "hud": "No HUD",
+      "hud": "No Head-Up Display",
       "fallback_image": "https://veldurafbil.is/images/leapmotor-c10.jpg"
     },
     {
@@ -97,7 +101,7 @@
       "boot": "462L sloped",
       "audio": "14-spk Dynaudio",
       "carplay": "Wireless CarPlay",
-      "hud": "AR-HUD std.",
+      "hud": "AR Head-Up Display",
       "fallback_image": "https://veldurafbil.is/images/hongqi-ehs5.jpg"
     },
     {
@@ -108,9 +112,11 @@
       "new_price_isk": 8290000,
       "clearance": "186mm",
       "boot": "97-100cm arch",
-      "audio": "Canton opt.",
+      "audio": "Canton (optional)",
       "carplay": "Wireless CarPlay",
-      "hud": "AR-HUD opt.",
+      "hud": "AR Head-Up Display (optional)",
+      "hud_trims": ["l&k", "laurin"],
+      "hud_when_trim": "AR Head-Up Display",
       "fallback_image": "https://veldurafbil.is/images/skoda-enyaq-2025.jpg"
     },
     {
@@ -121,9 +127,9 @@
       "new_price_isk": 6790000,
       "clearance": "170mm",
       "boot": "100cm arch",
-      "audio": "Canton opt.",
+      "audio": "Canton (optional)",
       "carplay": "Wireless CarPlay",
-      "hud": "AR-HUD opt.",
+      "hud": "AR Head-Up Display (optional)",
       "fallback_image": "https://veldurafbil.is/images/skoda-elroq-85x.jpg"
     },
     {
@@ -134,9 +140,9 @@
       "new_price_isk": 8590000,
       "clearance": "165-180mm",
       "boot": "105cm boxy",
-      "audio": "Burmester 12-spk opt.",
+      "audio": "Burmester 12-spk (optional)",
       "carplay": "Wireless CarPlay",
-      "hud": "HUD opt.",
+      "hud": "Head-Up Display (optional)",
       "fallback_image": "https://veldurafbil.is/images/mercedes-eqb.jpg"
     },
     {
@@ -146,9 +152,11 @@
       "new_price_isk": 9590000,
       "clearance": "166-186mm",
       "boot": "116cm widest",
-      "audio": "Harman Kardon 16-spk opt.",
+      "audio": "Harman Kardon 16-spk (optional)",
       "carplay": "Wireless CarPlay",
-      "hud": "14.7\" HUD (Plus)",
+      "hud": "Head-Up Display (optional)",
+      "hud_trims": ["plus"],
+      "hud_when_trim": "Head-Up Display",
       "fallback_image": "https://veldurafbil.is/images/polestar-4-long-range-dual-motor.jpg"
     },
     {
@@ -159,9 +167,9 @@
       "new_price_isk": 9490000,
       "clearance": "180mm",
       "boot": "100cm arch",
-      "audio": "SONOS opt.",
+      "audio": "SONOS (optional)",
       "carplay": "Wireless CarPlay",
-      "hud": "AR-HUD opt.",
+      "hud": "AR Head-Up Display (optional)",
       "fallback_image": "https://veldurafbil.is/images/audi-q4-e-tron-quattro.jpg"
     },
     {
@@ -172,9 +180,9 @@
       "new_price_isk": 12540000,
       "clearance": "179mm",
       "boot": "520L + 58L frunk",
-      "audio": "Harman Kardon opt.",
+      "audio": "Harman Kardon (optional)",
       "carplay": "Wireless CarPlay",
-      "hud": "Panoramic HUD std.",
+      "hud": "Panoramic Head-Up Display",
       "fallback_image": "https://veldurafbil.is/images/bmw-ix3.jpg"
     },
     {
@@ -186,7 +194,9 @@
       "boot": "102-103cm arch",
       "audio": "Bose 10-spk",
       "carplay": "Wireless CarPlay",
-      "hud": "HUD (Evolve)",
+      "hud": "Head-Up Display (optional)",
+      "hud_trims": ["evolve", "evo"],
+      "hud_when_trim": "Head-Up Display",
       "fallback_image": "https://veldurafbil.is/images/nissan-ariya.jpg"
     },
     {
@@ -199,9 +209,9 @@
       },
       "clearance": "200mm",
       "boot": "103cm / 748L",
-      "audio": "Focal opt.",
+      "audio": "Focal (optional)",
       "carplay": "Wireless CarPlay",
-      "hud": "High i-Cockpit (no HUD)",
+      "hud": "No Head-Up Display (high i-Cockpit)",
       "fallback_image": "https://veldurafbil.is/images/peugeot-e-5008-alt.jpg"
     },
     {
@@ -213,7 +223,7 @@
       "boot": "520L sloped",
       "audio": "12-spk Dynaudio",
       "carplay": "Wireless CarPlay",
-      "hud": "W-HUD std.",
+      "hud": "Head-Up Display",
       "fallback_image": "https://veldurafbil.is/images/byd-sealion-7.jpg"
     },
     {
@@ -225,7 +235,7 @@
       "boot": "103cm sloped",
       "audio": "18-spk XOPERA",
       "carplay": "Wireless CarPlay",
-      "hud": "No HUD",
+      "hud": "No Head-Up Display",
       "fallback_image": "https://veldurafbil.is/images/xpeng-g6-alt2.jpg"
     },
     {
@@ -237,7 +247,7 @@
       "boot": "581-674L huge",
       "audio": "11-spk + sub",
       "carplay": "Wireless CarPlay",
-      "hud": "HUD std. (AWD)",
+      "hud": "Head-Up Display",
       "fallback_image": "https://veldurafbil.is/images/mg-mgs6-ev.jpg"
     },
     {
@@ -249,7 +259,7 @@
       "boot": "468L + 80L frunk",
       "audio": "23-spk premium",
       "carplay": "Wireless CarPlay",
-      "hud": "AR-HUD",
+      "hud": "AR Head-Up Display",
       "fallback_image": "https://veldurafbil.is/images/mazda-cx-6e.jpg"
     }
   ],

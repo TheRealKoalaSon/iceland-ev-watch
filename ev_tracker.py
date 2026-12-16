@@ -1342,6 +1342,12 @@ def build_interactive_webapp(
         cp_val = meta.get("carplay", "")
         if meta.get("carplay_new_order") and (it.category == "new_offer" or it.year >= 2027):
             cp_val = meta["carplay_new_order"]
+        hud_val = meta.get("hud", "")
+        hud_trims = meta.get("hud_trims") or []
+        if hud_trims and meta.get("hud_when_trim"):
+            title_l = it.title.lower()
+            if any(re.search(rf"\b{re.escape(tk.lower())}\b", title_l) for tk in hud_trims):
+                hud_val = meta["hud_when_trim"]
         return {
             "uid": it.uid,
             "category": it.category,
@@ -1376,7 +1382,7 @@ def build_interactive_webapp(
             "boot": meta.get("boot", ""),
             "audio": meta.get("audio", ""),
             "carplay": cp_val,
-            "hud": meta.get("hud", ""),
+            "hud": hud_val,
         }
 
     payload = {
@@ -1924,7 +1930,8 @@ function cardHtml(it) {{
   }}
 
   const cpWarn = it.carplay && it.carplay.toLowerCase().includes('no carplay');
-  const hudPlus = it.hud && !it.hud.toLowerCase().includes('no hud');
+  const hudLower = (it.hud || '').toLowerCase();
+  const hudPlus = Boolean(it.hud) && !hudLower.includes('no head-up') && !hudLower.includes('optional');
   const specs = [
     it.clearance ? `<span class="spec">Clearance: ${{esc(it.clearance)}}</span>` : '',
     it.boot ? `<span class="spec">Boot: ${{esc(it.boot)}}</span>` : '',
