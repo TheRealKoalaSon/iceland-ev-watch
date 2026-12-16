@@ -49,12 +49,15 @@
       "fallback_image": "https://veldurafbil.is/images/hyundai-ioniq-5.jpg"
     },
     {
-      "name": "VW ID.4 Pro 4MOTION",
+      "name": "VW ID.4 AWD",
       "priority": 3,
       "priority_label": "#3 PICK",
       "make_patterns": ["\\bvolkswagen\\b", "\\bvw\\b"],
       "model_patterns": ["\\bid\\.?4\\b"],
       "new_price_isk": 6590000,
+      "trim_new_prices": {
+        "gtx": 7390000
+      },
       "clearance": "163mm",
       "boot": "101cm arch",
       "audio": "Harman Kardon opt.",
@@ -179,16 +182,6 @@
       "fallback_image": "https://veldurafbil.is/images/byd-sealion-7.jpg"
     },
     {
-      "name": "BYD Tang EV AWD",
-      "make_patterns": ["\\bbyd\\b"],
-      "model_patterns": ["\\btang\\b"],
-      "new_price_isk": 8990000,
-      "clearance": "180mm",
-      "boot": "7-seat huge",
-      "audio": "12-spk Dynaudio",
-      "fallback_image": "https://veldurafbil.is/images/byd-tang.jpg"
-    },
-    {
       "name": "XPeng G6 AWD",
       "make_patterns": ["\\bxpeng\\b"],
       "model_patterns": ["\\bg6\\b"],
@@ -209,16 +202,6 @@
       "fallback_image": "https://veldurafbil.is/images/mg-mgs6-ev.jpg"
     },
     {
-      "name": "MG Marvel R AWD",
-      "make_patterns": ["\\bmg\\b"],
-      "model_patterns": ["\\bmarvel\\s*r\\b"],
-      "new_price_isk": 7490000,
-      "clearance": "134mm (low)",
-      "boot": "357L small + frunk",
-      "audio": "Bose 9-spk",
-      "fallback_image": "https://veldurafbil.is/images/mg-marvel-r.jpg"
-    },
-    {
       "name": "Mazda CX-6e AWD",
       "make_patterns": ["\\bmazda\\b"],
       "model_patterns": ["\\bcx-?6e\\b", "\\bez-?60\\b"],
@@ -227,21 +210,10 @@
       "boot": "468L + 80L frunk",
       "audio": "23-spk premium",
       "fallback_image": "https://veldurafbil.is/images/mazda-cx-6e.jpg"
-    },
-    {
-      "name": "Ford Explorer EV AWD",
-      "make_patterns": ["\\bford\\b"],
-      "model_patterns": ["\\bexplorer\\b"],
-      "new_price_isk": 7490000,
-      "clearance": "148mm (low)",
-      "boot": "101cm arch",
-      "audio": "B&O 10-spk opt.",
-      "fallback_image": "https://veldurafbil.is/images/ford-explorer.jpg"
     }
   ],
   "exclude_word_patterns": [
     "\\btesla\\b",
-    "\\bgtx\\b",
     "\\bvrs\\b",
     "\\brs\\b",
     "\\bbrabus\\b",
