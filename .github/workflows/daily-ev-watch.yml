@@ -9,15 +9,20 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: ev-watch-main
+  cancel-in-progress: false
+
 jobs:
   track:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.13"
 
@@ -34,5 +39,9 @@ jobs:
           git add -A data/state.json docs/ reports/latest.md
           if ! git diff --cached --quiet; then
             git commit -m "Update Iceland AWD EV dashboard ($(date -u +%Y-%m-%d))"
-            git push
+            for attempt in 1 2 3; do
+              git pull --rebase --autostash origin main && git push origin main && break
+              echo "Push attempt $attempt failed; retrying in 3s..."
+              sleep 3
+            done
           fi
