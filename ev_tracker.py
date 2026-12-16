@@ -1446,6 +1446,11 @@ def build_interactive_webapp(
   .header {{ display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 10px; }}
   .brand {{ font-size: 11px; font-weight: 800; letter-spacing: 1.5px; color: var(--cyan); text-transform: uppercase; }}
   h1 {{ font-size: 22px; font-weight: 800; letter-spacing: -0.4px; margin-top: 2px; }}
+  .header-right {{ display: flex; align-items: center; gap: 6px; }}
+  .cmp-link {{
+    background: rgba(52, 211, 153, 0.14); border: 1px solid rgba(52, 211, 153, 0.4);
+    color: #6ee7b7; font-size: 12px; font-weight: 700; padding: 5px 11px; border-radius: 999px; white-space: nowrap;
+  }}
   .date-pill {{
     background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.35);
     color: #7dd3fc; font-size: 12px; font-weight: 700; padding: 5px 11px; border-radius: 999px; white-space: nowrap;
@@ -1636,7 +1641,10 @@ def build_interactive_webapp(
       <div class="brand">Iceland EV Market Radar</div>
       <h1>AWD Electric SUV Watch</h1>
     </div>
-    <div class="date-pill" id="runDate"></div>
+    <div class="header-right">
+      <a class="cmp-link" href="compare.html">Compare Models &rarr;</a>
+      <div class="date-pill" id="runDate"></div>
+    </div>
   </div>
   <div class="sub" id="subLine"></div>
 
@@ -2166,6 +2174,11 @@ def build_preview_card_html(
   .header {{ display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; }}
   .brand {{ font-size: 11px; font-weight: 700; letter-spacing: 1.6px; color: #38bdf8; text-transform: uppercase; }}
   .h1 {{ font-size: 23px; font-weight: 800; margin-top: 2px; }}
+  .header-right {{ display: flex; align-items: center; gap: 6px; }}
+  .cmp-link {{
+    background: rgba(52, 211, 153, 0.14); border: 1px solid rgba(52, 211, 153, 0.4);
+    color: #6ee7b7; font-size: 12px; font-weight: 700; padding: 5px 11px; border-radius: 999px; white-space: nowrap;
+  }}
   .date-pill {{ background: rgba(56,189,248,0.14); border: 1px solid rgba(56,189,248,0.35); color: #7dd3fc; font-size: 12px; font-weight: 700; padding: 5px 11px; border-radius: 999px; }}
   .filters {{ font-size: 11.5px; color: #94a3b8; margin-bottom: 14px; }}
   .kpis {{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }}
@@ -2384,7 +2397,9 @@ def send_ntfy_notification(
 
     actions: list[str] = []
     if dashboard_url:
-        actions.append(f"view, Open EV Dashboard, {dashboard_url}")
+        base_dash = dashboard_url.rstrip("/") + "/"
+        actions.append(f"view, Live Listings, {base_dash}")
+        actions.append(f"view, Compare Chart, {base_dash}compare.html")
 
     ranked_used = sort_by_priority(diff["new_items"], cfg) + used_p + used_t
     seen_btn: set[str] = set()
