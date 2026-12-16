@@ -2112,7 +2112,150 @@ def build_a4_sheet_page(
     run_date: str,
     run_time_utc: str,
 ) -> str:
-    payload = _build_webapp_payload(listings, diff, history, benchmarks, thumb_map, cfg, run_date, run_time_utc)
+    """One-page A4 Dark Mode watchlist comparison: 1 smart row per watched model."""
+    primary_cap = cfg["primary_max_price_isk"]
+    tentative_cap = cfg["tentative_max_price_isk"]
+    cut_y, cut_m = rolling_cutoff(cfg["max_age_months"])
+    loan_defaults = cfg.get("loan_defaults") or {
+        "bank_label": "Arion Grænt bílalán",
+        "down_payment_pct": 20,
+        "term_years": 7,
+        "ev_discount_pct": 0.6,
+        "arion_tiers": [
+            {"min_down_pct": 50, "ltv_label": "0–50% LTV", "std_rate": 9.85, "ev_rate": 9.25},
+            {"min_down_pct": 40, "ltv_label": "51–60% LTV", "std_rate": 10.60, "ev_rate": 10.00},
+            {"min_down_pct": 30, "ltv_label": "61–70% LTV", "std_rate": 10.65, "ev_rate": 10.05},
+            {"min_down_pct": 20, "ltv_label": "71–80% LTV", "std_rate": 10.85, "ev_rate": 10.25},
+        ],
+    }
+
+    used_by_model: dict[str, list[Listing]] = {}
+    new_by_model: dict[str, list[Listing]] = {}
+    for it in listings:
+        if it.category == "used_demo":
+            used_by_model.setdefault(it.model_group, []).append(it)
+        elif it.category == "new_offer":
+            new_by_model.setdefault(it.model_group, []).append(it)
+
+    model_rows: list[dict[str, Any]] = []
+    for m in cfg.get("target_models", []):
+        name = m["name"]
+        prio = int(m.get("priority", 10))
+        prio_label = m.get("priority_label") or ""
+        best_trim = m.get("best_trim") or ""
+        trims_note = m.get("trims_note") or ""
+        dealer_is = m.get("dealer_is") or ""
+        range_km = int(m.get("range_km") or 0)
+        crate_fit = m.get("crate_fit") or ""
+
+        # Live new-offer & benchmark pricing
+        cfg_new = int(m.get("new_price_isk") or 0)
+        trim_prices = [int(v) for v in (m.get("trim_new_prices") or {}).values() if v]
+        live_new = new_by_model.get(name, [])
+        live_new_prices = [x.price_isk for x in live_new if x.price_isk > 0]
+
+        all_new_candidates = ([cfg_new] if cfg_new else []) + live_new_prices
+        new_price_low = min(all_new_candidates) if all_new_candidates else 0
+        new_price_high = max(([cfg_new] if cfg_new else []) + trim_prices + live_new_prices) if (all_new_candidates or trim_prices) else 0
+        # Reference new price for the recommended trim
+        rec_new_price = new_price_low
+        if trim_prices and best_trim:
+            bt_l = best_trim.lower()
+            for tk, tv in (m.get("trim_new_prices") or {}).items():
+                if tk.lower() in bt_l:
+                    rec_new_price = int(tv)
+                    break
+
+        # Live used / demo average price
+        live_used = used_by_model.get(name, [])
+        used_count = len(live_used)
+        if used_count:
+            used_prices = [x.price_isk for x in live_used]
+            avg_used = int(round(sum(used_prices) / used_count))
+            min_used = min(used_prices)
+            max_used = max(used_prices)
+            kms = [x.mileage_km for x in live_used if x.mileage_km is not None]
+            avg_km = int(round(sum(kms) / len(kms))) if kms else -1
+            cheapest = min(live_used, key=lambda x: x.price_isk)
+            best_url = cheapest.url
+            # Compute average savings vs each listing's exact trim new price
+            sav_pcts = []
+            for x in live_used:
+                s = compute_savings(x, benchmarks, cfg)
+                if s["new_price"] > 0:
+                    sav_pcts.append(((s["new_price"] - x.price_isk) / s["new_price"]) * 100.0)
+            avg_saved_pct = round(sum(sav_pcts) / len(sav_pcts), 1) if sav_pcts else 0.0
+            ref_for_delta = rec_new_price or new_price_low
+            avg_saved_isk = max(0, ref_for_delta - avg_used) if ref_for_delta else 0
+        else:
+            avg_used = 0
+            min_used = 0
+            max_used = 0
+            avg_km = -1
+            best_url = min(live_new, key=lambda x: x.price_isk).url if live_new else ""
+            avg_saved_pct = 0.0
+            avg_saved_isk = 0
+
+        # Smart Head-Up Display value for the recommended single trim
+        hud_val = m.get("hud", "")
+        hud_trims = m.get("hud_trims") or []
+        if hud_trims and m.get("hud_when_trim") and best_trim:
+            bt_l = best_trim.lower()
+            if any(re.search(rf"\b{re.escape(tk.lower())}\b", bt_l) for tk in hud_trims):
+                hud_val = m["hud_when_trim"]
+
+        cp_val = m.get("carplay", "")
+        cp_new_order = m.get("carplay_new_order", "")
+
+        model_rows.append({
+            "id": re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-"),
+            "name": name,
+            "priority": prio,
+            "priorityLabel": prio_label,
+            "bestTrim": best_trim,
+            "trimsNote": trims_note,
+            "dealer": dealer_is,
+            "rangeKm": range_km,
+            "clearance": m.get("clearance", ""),
+            "boot": m.get("boot", ""),
+            "crateFit": crate_fit,
+            "audio": m.get("audio", ""),
+            "carplay": cp_val,
+            "carplayNote": cp_new_order,
+            "hud": hud_val,
+            "newPrice": new_price_low,
+            "newPriceShort": fmt_isk_short(new_price_low) if new_price_low else "",
+            "newPriceHigh": new_price_high,
+            "newPriceHighShort": fmt_isk_short(new_price_high) if new_price_high and new_price_high > new_price_low else "",
+            "avgUsed": avg_used,
+            "avgUsedShort": fmt_isk_short(avg_used) if avg_used else "",
+            "minUsed": min_used,
+            "minUsedShort": fmt_isk_short(min_used) if min_used else "",
+            "maxUsed": max_used,
+            "usedCount": used_count,
+            "newOfferCount": len(live_new),
+            "avgKm": avg_km,
+            "avgSavedPct": avg_saved_pct,
+            "avgSavedIsk": avg_saved_isk,
+            "bestUrl": best_url,
+        })
+
+    # Default order: Priority (#1 EV5, #2 Ioniq 5, #3 ID.4), then available used & lowest effective price
+    model_rows.sort(key=lambda r: (
+        r["priority"],
+        0 if (r["avgUsed"] and r["avgUsed"] <= primary_cap) or (r["newPrice"] and r["newPrice"] <= primary_cap) else 1,
+        r["avgUsed"] if r["avgUsed"] else (r["newPrice"] or 99_000_000),
+    ))
+
+    payload = {
+        "runDate": run_date,
+        "runTimeUtc": run_time_utc,
+        "primaryCap": primary_cap,
+        "tentativeCap": tentative_cap,
+        "cutoff": f"{cut_y}-{cut_m:02d}+",
+        "loanDefaults": loan_defaults,
+        "models": model_rows,
+    }
     data_json = json.dumps(payload, ensure_ascii=False).replace("</", "<\\/")
 
     return f"""<!DOCTYPE html>
@@ -2120,11 +2263,42 @@ def build_a4_sheet_page(
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Iceland AWD EV Watch — One-Page A4 Sheet</title>
+<title>Iceland AWD EV Watch — One-Page A4 Model Comparison</title>
 <style>
   :root {{
+    --desk: #070d19;
+    --sheet: #0f172a;
+    --sheet-grad: linear-gradient(180deg, #111c33 0%, #0f172a 100%);
+    --ink: #f1f5f9;
+    --muted: #94a3b8;
+    --subtle: #64748b;
+    --line: #1e293b;
+    --row-alt: #131f36;
+    --row-hover: #1b2a47;
+    --emerald: #34d399;
+    --emerald-bg: rgba(16,185,129,0.14);
+    --emerald-bd: rgba(52,211,153,0.42);
+    --amber: #fbbf24;
+    --amber-bg: rgba(245,158,11,0.14);
+    --amber-bd: rgba(251,191,36,0.42);
+    --rose: #fda4af;
+    --rose-bg: rgba(225,29,72,0.20);
+    --rose-bd: rgba(251,113,133,0.48);
+    --blue: #38bdf8;
+    --blue-bg: rgba(56,189,248,0.13);
+    --blue-bd: rgba(56,189,248,0.40);
+    --purple: #d8b4fe;
+    --purple-bg: rgba(168,85,247,0.16);
+    --purple-bd: rgba(192,132,252,0.42);
+    --chip-bg: #1e293b;
+    --chip-bd: #334155;
+    --thead: #0b1220;
+    --thead-ink: #cbd5e1;
+  }}
+  body.light {{
     --desk: #e2e8f0;
     --sheet: #ffffff;
+    --sheet-grad: #ffffff;
     --ink: #0f172a;
     --muted: #475569;
     --subtle: #64748b;
@@ -2143,36 +2317,13 @@ def build_a4_sheet_page(
     --blue: #0369a1;
     --blue-bg: #f0f9ff;
     --blue-bd: #7dd3fc;
+    --purple: #6b21a8;
+    --purple-bg: #f3e8ff;
+    --purple-bd: #c084fc;
     --chip-bg: #f1f5f9;
     --chip-bd: #cbd5e1;
     --thead: #0f172a;
     --thead-ink: #f8fafc;
-  }}
-  body.dark {{
-    --desk: #070d19;
-    --sheet: #0f172a;
-    --ink: #f1f5f9;
-    --muted: #94a3b8;
-    --subtle: #64748b;
-    --line: #1e293b;
-    --row-alt: #131f36;
-    --row-hover: #1e293b;
-    --emerald: #34d399;
-    --emerald-bg: rgba(16,185,129,0.13);
-    --emerald-bd: rgba(52,211,153,0.45);
-    --amber: #fbbf24;
-    --amber-bg: rgba(245,158,11,0.14);
-    --amber-bd: rgba(251,191,36,0.4);
-    --rose: #fda4af;
-    --rose-bg: rgba(225,29,72,0.22);
-    --rose-bd: rgba(251,113,133,0.55);
-    --blue: #38bdf8;
-    --blue-bg: rgba(56,189,248,0.12);
-    --blue-bd: rgba(56,189,248,0.4);
-    --chip-bg: #1e293b;
-    --chip-bd: #334155;
-    --thead: #1e293b;
-    --thead-ink: #e2e8f0;
   }}
   * {{ box-sizing: border-box; margin: 0; padding: 0; }}
   body {{
@@ -2185,7 +2336,7 @@ def build_a4_sheet_page(
 
   /* Screen-only control toolbar */
   .toolbar {{
-    max-width: 1320px;
+    max-width: 1340px;
     margin: 0 auto 10px;
     display: flex;
     flex-wrap: wrap;
@@ -2196,7 +2347,8 @@ def build_a4_sheet_page(
     color: #f8fafc;
     padding: 8px 12px;
     border-radius: 10px;
-    box-shadow: 0 4px 14px rgba(15,23,42,0.15);
+    border: 1px solid #1e293b;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.35);
   }}
   .tb-group {{ display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }}
   .nav-btn, .tab-btn, .mini-btn, .print-btn {{
@@ -2228,12 +2380,12 @@ def build_a4_sheet_page(
   /* A4 Landscape Sheet Container */
   .a4-sheet {{
     width: 100%;
-    max-width: 1320px;
+    max-width: 1340px;
     margin: 0 auto;
-    background: var(--sheet);
-    border-radius: 8px;
-    box-shadow: 0 8px 28px rgba(15,23,42,0.16);
-    padding: 12px 14px 10px;
+    background: var(--sheet-grad);
+    border-radius: 10px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+    padding: 13px 15px 11px;
     border: 1px solid var(--line);
   }}
   .sheet-hdr {{
@@ -2242,14 +2394,14 @@ def build_a4_sheet_page(
     align-items: flex-end;
     gap: 10px;
     padding-bottom: 8px;
-    border-bottom: 2px solid var(--ink);
+    border-bottom: 1.5px solid var(--line);
     margin-bottom: 8px;
     flex-wrap: wrap;
   }}
   .sheet-kicker {{
     font-size: 9.5px;
     font-weight: 800;
-    letter-spacing: 1px;
+    letter-spacing: 1.1px;
     text-transform: uppercase;
     color: var(--blue);
   }}
@@ -2257,13 +2409,19 @@ def build_a4_sheet_page(
     font-size: 18px;
     font-weight: 800;
     letter-spacing: -0.3px;
-    line-height: 1.1;
+    line-height: 1.15;
+    margin-top: 2px;
+  }}
+  .sheet-sub {{
+    font-size: 10.5px;
+    color: var(--muted);
+    margin-top: 2px;
   }}
   .sheet-meta {{
     text-align: right;
     font-size: 10.5px;
     color: var(--muted);
-    line-height: 1.35;
+    line-height: 1.38;
   }}
   .sheet-meta strong {{ color: var(--ink); }}
 
@@ -2271,7 +2429,7 @@ def build_a4_sheet_page(
   .kpi-strip {{
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 7px;
     margin-bottom: 8px;
     font-size: 10.5px;
   }}
@@ -2283,17 +2441,18 @@ def build_a4_sheet_page(
     display: flex;
     align-items: center;
     gap: 5px;
+    color: var(--muted);
   }}
   .kpi-pill b {{ font-size: 11.5px; color: var(--ink); }}
   .kpi-pill.green {{ background: var(--emerald-bg); border-color: var(--emerald-bd); color: var(--emerald); }}
   .kpi-pill.green b {{ color: var(--emerald); }}
 
-  /* Dense One-Page Table */
+  /* Dense One-Page Model Table */
   .tbl-wrap {{ width: 100%; overflow-x: auto; }}
   table {{
     width: 100%;
     border-collapse: collapse;
-    font-size: 10.5px;
+    font-size: 10.6px;
     table-layout: auto;
   }}
   thead th {{
@@ -2302,15 +2461,15 @@ def build_a4_sheet_page(
     font-size: 9px;
     font-weight: 800;
     text-transform: uppercase;
-    letter-spacing: 0.4px;
-    padding: 5.5px 5px;
+    letter-spacing: 0.45px;
+    padding: 6px 5px;
     text-align: left;
     white-space: nowrap;
     cursor: pointer;
     user-select: none;
-    border-bottom: 1px solid var(--line);
+    border-bottom: 1.5px solid var(--line);
   }}
-  thead th:hover {{ background: #1e3a5f; }}
+  thead th:hover {{ color: #38bdf8; }}
   thead th.sorted::after {{ content: " ▼"; font-size: 8px; color: #38bdf8; }}
   thead th.sorted.asc::after {{ content: " ▲"; font-size: 8px; color: #38bdf8; }}
   thead th.num, tbody td.num {{ text-align: right; }}
@@ -2318,29 +2477,23 @@ def build_a4_sheet_page(
 
   tbody tr {{
     border-bottom: 1px solid var(--line);
+    transition: background 0.12s ease;
   }}
   tbody tr:nth-child(even) {{ background: var(--row-alt); }}
   tbody tr:hover {{ background: var(--row-hover); }}
+  tbody tr.fav-row {{ background: rgba(56,189,248,0.07); }}
   tbody tr.primary-row {{ background: var(--emerald-bg); }}
-  tbody tr.primary-row:hover {{ filter: brightness(0.97); }}
   tbody td {{
-    padding: 4.5px 5px;
+    padding: 5.5px 5px;
     vertical-align: middle;
   }}
-
-  /* Ultra-compact density when >24 rows shown so everything fits on 1 A4 page */
-  .a4-sheet.dense table {{ font-size: 9.8px; }}
-  .a4-sheet.dense tbody td {{ padding: 3px 5px; }}
-  .a4-sheet.dense thead th {{ padding: 4px 5px; font-size: 8.8px; }}
-  .a4-sheet.dense .sub-line {{ font-size: 8.5px; }}
-  .a4-sheet.dense .badge {{ font-size: 8.5px; padding: 1px 4px; }}
 
   .star-btn {{
     background: none;
     border: none;
     cursor: pointer;
     font-size: 13px;
-    color: #94a3b8;
+    color: #475569;
     line-height: 1;
     padding: 1px 2px;
   }}
@@ -2354,46 +2507,54 @@ def build_a4_sheet_page(
     margin-left: 2px;
     vertical-align: middle;
   }}
-  .prio-1 {{ background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; }}
-  .prio-2 {{ background: #e0f2fe; color: #075985; border: 1px solid #38bdf8; }}
-  .prio-3 {{ background: #f3e8ff; color: #6b21a8; border: 1px solid #c084fc; }}
+  .prio-1 {{ background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-bd); }}
+  .prio-2 {{ background: var(--blue-bg); color: var(--blue); border: 1px solid var(--blue-bd); }}
+  .prio-3 {{ background: var(--purple-bg); color: var(--purple); border: 1px solid var(--purple-bd); }}
 
-  .car-link {{
+  .model-name {{
     color: var(--ink);
-    font-weight: 700;
+    font-weight: 800;
+    font-size: 11.2px;
+    white-space: nowrap;
+  }}
+  .model-link {{
+    color: inherit;
     text-decoration: none;
   }}
-  .car-link:hover {{ color: var(--blue); text-decoration: underline; }}
-  .sub-line {{
+  .model-link:hover {{ color: var(--blue); text-decoration: underline; }}
+  .trim-line {{
     font-size: 9.2px;
-    color: var(--subtle);
-    margin-top: 1px;
+    color: var(--muted);
+    margin-top: 1.5px;
     white-space: nowrap;
-    max-width: 215px;
+    max-width: 245px;
     overflow: hidden;
     text-overflow: ellipsis;
   }}
-  .new-tag {{
-    display: inline-block;
-    font-size: 8px;
-    font-weight: 800;
-    background: var(--blue-bg);
+  .trim-chip {{
     color: var(--blue);
-    border: 1px solid var(--blue-bd);
-    border-radius: 3px;
-    padding: 0 3px;
-    margin-left: 3px;
-    vertical-align: middle;
+    font-weight: 700;
   }}
 
-  .price-val {{ font-weight: 800; font-size: 11.5px; white-space: nowrap; }}
+  .price-val {{ font-weight: 800; font-size: 11.2px; white-space: nowrap; }}
   .price-val.target {{ color: var(--emerald); }}
-  .loan-mo {{ font-weight: 700; white-space: nowrap; color: var(--ink); }}
-  .loan-dp {{ font-size: 9px; color: var(--subtle); white-space: nowrap; }}
+  .price-val.over {{ color: var(--muted); }}
+  .sub-num {{ font-size: 9px; color: var(--muted); white-space: nowrap; margin-top: 1px; }}
+  .live-link {{
+    color: var(--blue);
+    text-decoration: none;
+    font-weight: 700;
+  }}
+  .live-link:hover {{ text-decoration: underline; }}
+
+  .range-val {{ font-weight: 800; white-space: nowrap; }}
+  .range-hi {{ color: var(--emerald); }}
+  .range-mid {{ color: var(--blue); }}
+  .range-lo {{ color: var(--amber); }}
 
   .badge {{
     display: inline-block;
-    font-size: 9.3px;
+    font-size: 9.2px;
     font-weight: 700;
     padding: 1.5px 5px;
     border-radius: 4px;
@@ -2404,7 +2565,7 @@ def build_a4_sheet_page(
   }}
   .b-green {{ background: var(--emerald-bg); border-color: var(--emerald-bd); color: var(--emerald); }}
   .b-amber {{ background: var(--amber-bg); border-color: var(--amber-bd); color: var(--amber); }}
-  .b-red {{ background: #dc2626; border-color: #991b1b; color: #ffffff; font-weight: 800; }}
+  .b-red {{ background: #dc2626; border-color: #f87171; color: #ffffff; font-weight: 800; }}
   .b-rose {{ background: var(--rose-bg); border-color: var(--rose-bd); color: var(--rose); }}
   .b-blue {{ background: var(--blue-bg); border-color: var(--blue-bd); color: var(--blue); }}
   .b-muted {{ color: var(--subtle); background: transparent; border-color: var(--line); font-weight: 600; }}
@@ -2428,31 +2589,7 @@ def build_a4_sheet_page(
     margin: 6mm;
   }}
   @media print {{
-    body, body.dark {{
-      --desk: #ffffff;
-      --sheet: #ffffff;
-      --ink: #0f172a;
-      --muted: #475569;
-      --subtle: #64748b;
-      --line: #cbd5e1;
-      --row-alt: #f8fafc;
-      --emerald: #047857;
-      --emerald-bg: #ecfdf5;
-      --emerald-bd: #6ee7b7;
-      --amber: #b45309;
-      --amber-bg: #fffbeb;
-      --amber-bd: #fcd34d;
-      --rose: #b91c1c;
-      --rose-bg: #fef2f2;
-      --rose-bd: #fca5a5;
-      --blue: #0369a1;
-      --blue-bg: #f0f9ff;
-      --blue-bd: #7dd3fc;
-      --chip-bg: #f1f5f9;
-      --chip-bd: #cbd5e1;
-      --thead: #0f172a;
-      --thead-ink: #ffffff;
-      background: #ffffff !important;
+    body {{
       padding: 0 !important;
       -webkit-print-color-adjust: exact !important;
       print-color-adjust: exact !important;
@@ -2462,23 +2599,21 @@ def build_a4_sheet_page(
       max-width: none !important;
       width: 100% !important;
       box-shadow: none !important;
-      border: none !important;
       border-radius: 0 !important;
-      padding: 0 !important;
+      padding: 6px 8px !important;
     }}
     .sheet-title {{ font-size: 15px; }}
     .sheet-hdr {{ padding-bottom: 5px; margin-bottom: 5px; }}
-    .kpi-strip {{ margin-bottom: 5px; gap: 5px; font-size: 9.5px; }}
+    .kpi-strip {{ margin-bottom: 5px; gap: 5px; font-size: 9.2px; }}
     .kpi-pill {{ padding: 2.5px 6px; }}
-    table {{ font-size: 9.2px !important; }}
-    thead th {{ padding: 4px 4px !important; font-size: 8.2px !important; }}
-    tbody td {{ padding: 3.2px 4px !important; }}
-    .a4-sheet.dense table {{ font-size: 8.1px !important; }}
-    .a4-sheet.dense tbody td {{ padding: 2px 3.5px !important; }}
-    .a4-sheet.dense thead th {{ padding: 3px 3.5px !important; font-size: 7.5px !important; }}
-    .badge {{ font-size: 8px !important; padding: 1px 4px !important; }}
-    .sub-line {{ font-size: 8px !important; }}
-    .car-link {{ text-decoration: none; }}
+    table {{ font-size: 9px !important; }}
+    thead th {{ padding: 4px 4px !important; font-size: 8px !important; }}
+    tbody td {{ padding: 3.6px 4px !important; }}
+    .model-name {{ font-size: 9.5px !important; }}
+    .trim-line {{ font-size: 7.8px !important; max-width: 195px !important; }}
+    .price-val {{ font-size: 9.4px !important; }}
+    .sub-num {{ font-size: 7.8px !important; }}
+    .badge {{ font-size: 7.8px !important; padding: 1px 4px !important; }}
     tr {{ page-break-inside: avoid; }}
   }}
 </style>
@@ -2487,15 +2622,16 @@ def build_a4_sheet_page(
 
 <div class="toolbar no-print">
   <div class="tb-group">
-    <a class="nav-btn" href="./">&larr; Live Cards</a>
-    <a class="nav-btn" href="compare.html">Compare Models</a>
+    <a class="nav-btn" href="./">&larr; Live Listings</a>
+    <a class="nav-btn" href="compare.html">Model Matrix</a>
     <span class="tb-sep"></span>
-    <button type="button" class="tab-btn active" data-filter="used_demo" id="tabUsed">Used &amp; Demo</button>
-    <button type="button" class="tab-btn" data-filter="all" id="tabAll">All Cars</button>
-    <button type="button" class="tab-btn" data-filter="new_offer" id="tabNew">New Offers</button>
-    <button type="button" class="tab-btn" data-filter="primary">&le; 6.0M</button>
+    <button type="button" class="tab-btn active" data-filter="all" id="tabAll">All Models (17)</button>
+    <button type="button" class="tab-btn" data-filter="used" id="tabUsed">Used Available</button>
+    <button type="button" class="tab-btn" data-filter="budget">&le; 6.5M</button>
+    <button type="button" class="tab-btn" data-filter="fav">Top Picks</button>
     <button type="button" class="tab-btn" data-filter="starred">&#9733; Starred</button>
-    <button type="button" class="tab-btn" data-filter="carplay">CarPlay Only</button>
+    <button type="button" class="tab-btn" data-filter="carplay">Has CarPlay</button>
+    <button type="button" class="tab-btn" data-filter="hud">Head-Up Display</button>
   </div>
   <div class="tb-group">
     <span class="tb-label">Arion</span>
@@ -2508,7 +2644,8 @@ def build_a4_sheet_page(
     <button type="button" class="mini-btn" data-term="5">5y</button>
     <button type="button" class="mini-btn" data-term="7">7y</button>
     <span class="tb-sep"></span>
-    <button type="button" class="nav-btn" id="themeBtn">Dark Mode</button>
+    <button type="button" class="nav-btn" id="basisBtn" title="Toggle whether monthly payment uses Avg Used price or New price">Loan: Avg Used</button>
+    <button type="button" class="nav-btn" id="themeBtn">Light Mode</button>
     <button type="button" class="print-btn" id="printBtn">Print / Save A4 PDF</button>
   </div>
 </div>
@@ -2516,8 +2653,9 @@ def build_a4_sheet_page(
 <div class="a4-sheet" id="a4Sheet">
   <div class="sheet-hdr">
     <div>
-      <div class="sheet-kicker">Iceland AWD Electric SUV Watch &bull; One-Page A4 Comparison</div>
-      <div class="sheet-title" id="sheetTitle">Used &amp; Demo AWD Listings</div>
+      <div class="sheet-kicker">Iceland AWD Electric SUV Watch &bull; One-Page A4 Model Sheet</div>
+      <div class="sheet-title" id="sheetTitle">AWD Electric SUV Watchlist (17 Models)</div>
+      <div class="sheet-sub">1 smart row per model (best-fit AWD trim picked automatically) &bull; New price vs live average Iceland sale price</div>
     </div>
     <div class="sheet-meta" id="sheetMeta"></div>
   </div>
@@ -2529,11 +2667,11 @@ def build_a4_sheet_page(
       <thead>
         <tr>
           <th class="ctr" data-sort="priority" title="Sort by priority & star">&#9733;</th>
-          <th data-sort="title">Car &amp; Trim (click to open listing)</th>
-          <th class="num" data-sort="price">Price</th>
-          <th class="num" data-sort="saved">vs New</th>
-          <th class="num" data-sort="price" id="loanColHdr">Arion /mo</th>
-          <th class="num" data-sort="year">Year &middot; km</th>
+          <th data-sort="name">Model &amp; Smart Trim (1 per car)</th>
+          <th class="num" data-sort="newPrice">New Price</th>
+          <th class="num" data-sort="avgUsed">Avg Sale Price</th>
+          <th class="num" data-sort="loan" id="loanColHdr">Arion 20%/7y</th>
+          <th class="num" data-sort="range">Range</th>
           <th class="ctr" data-sort="clearance">Snow</th>
           <th data-sort="boot">Boot / 2 Crates</th>
           <th data-sort="audio">Speakers</th>
@@ -2546,20 +2684,18 @@ def build_a4_sheet_page(
   </div>
 
   <div class="sheet-ftr">
-    <span>2-crate target: 2&times; Nomad Aviation Carrier M (102 &times; 67.5 &times; 47 cm) &bull; Click any column header to sort &bull; Click any car name to open live listing</span>
+    <span>2-crate target: 2&times; Nomad Aviation Carrier M (102 &times; 67.5 &times; 47 cm) &bull; Click any column header to sort &bull; Click live count to open best listing</span>
     <span id="sheetFooterRight"></span>
   </div>
 </div>
 
 <script>
 const DATA = {data_json};
-const LS_STAR = 'ev_watch_starred_v1';
-const LS_HIDE = 'ev_watch_hidden_v1';
+const LS_MSTAR = 'ev_watch_model_starred_v1';
 const LS_LOAN = 'ev_watch_loan_v3';
-const LS_THEME = 'ev_watch_sheet_dark_v1';
+const LS_LIGHT = 'ev_watch_sheet_light_v2';
 
-let starred = new Set(JSON.parse(localStorage.getItem(LS_STAR) || '[]'));
-let hidden = new Set(JSON.parse(localStorage.getItem(LS_HIDE) || '[]'));
+let starred = new Set(JSON.parse(localStorage.getItem(LS_MSTAR) || '[]'));
 
 const DEFAULT_TIERS = [
   {{ min_down_pct: 50, ltv_label: '0-50% LTV', std_rate: 9.85, ev_rate: 9.25 }},
@@ -2582,15 +2718,22 @@ let loan = {{
   term: [3, 5, 7].includes(Number(savedLoan.term)) ? Number(savedLoan.term) : (DATA.loanDefaults.term_years || 7)
 }};
 
-let activeFilter = 'used_demo';
+let loanBasis = 'used'; // 'used' (avg used if available, else new) | 'new' (always new price)
+let activeFilter = 'all';
 let sortKey = 'priority';
-let sortDir = 1; // 1 = asc / default best-first, -1 = desc
+let sortDir = 1;
 
 function esc(s) {{
   return String(s ?? '').replace(/[&<>"']/g, m => ({{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}}[m]));
 }}
 
+function effectiveLoanPrice(m) {{
+  if (loanBasis === 'new') return m.newPrice || m.avgUsed || 0;
+  return m.avgUsed || m.newPrice || 0;
+}}
+
 function calcMonthly(priceIsk) {{
+  if (!priceIsk) return 0;
   const tier = getArionTier(loan.downPct);
   const principal = priceIsk * (1 - loan.downPct / 100);
   const r = (tier.ev_rate / 100) / 12;
@@ -2601,11 +2744,12 @@ function calcMonthly(priceIsk) {{
 }}
 
 function fmtMoK(isk) {{
-  const k = Math.round(isk / 1000);
-  return `~${{k}}k/mo`;
+  if (!isk) return '—';
+  return `~${{Math.round(isk / 1000)}}k/mo`;
 }}
 
 function fmtDownM(priceIsk) {{
+  if (!priceIsk) return '';
   return `${{((priceIsk * loan.downPct / 100) / 1_000_000).toFixed(2)}}M`;
 }}
 
@@ -2621,11 +2765,20 @@ function clearanceBadge(s) {{
   return `<span class="badge ${{cls}}">${{esc(s)}}</span>`;
 }}
 
-function carplayBadge(s) {{
-  if (!s) return '<span class="badge b-muted">&mdash;</span>';
+function fitBadge(f) {{
+  if (!f) return '';
+  const low = f.toLowerCase();
+  const cls = (low.includes('easy') || low === 'strong' || low === 'good') ? 'b-green' : (low.includes('risky') ? 'b-rose' : 'b-amber');
+  return `<span class="badge ${{cls}}" style="margin-left:3px">${{esc(f)}}</span>`;
+}}
+
+function carplayCell(m) {{
+  const s = m.carplay || '';
   const low = s.toLowerCase();
-  if (low.includes('no carplay')) return `<span class="badge b-red">NO CARPLAY</span>`;
-  if (low.includes('2027')) return `<span class="badge b-amber">Jan 2027+</span>`;
+  if (low.includes('no carplay')) {{
+    const note = m.carplayNote ? `<div class="sub-num" style="color:var(--amber)">Jan 2027+ orders</div>` : '';
+    return `<span class="badge b-red">NO CARPLAY</span>${{note}}`;
+  }}
   return `<span class="badge b-blue">${{esc(s.replace('Wireless CarPlay', 'Wireless'))}}</span>`;
 }}
 
@@ -2642,56 +2795,61 @@ function syncControls() {{
   document.querySelectorAll('[data-dp]').forEach(b => b.classList.toggle('active', Number(b.dataset.dp) === loan.downPct));
   document.querySelectorAll('[data-term]').forEach(b => b.classList.toggle('active', Number(b.dataset.term) === loan.term));
   document.querySelectorAll('[data-filter]').forEach(b => b.classList.toggle('active', b.dataset.filter === activeFilter));
-  const usedCnt = DATA.items.filter(x => !hidden.has(x.uid) && x.category === 'used_demo').length;
-  const newCnt = DATA.items.filter(x => !hidden.has(x.uid) && x.category === 'new_offer').length;
-  const allCnt = usedCnt + newCnt;
-  document.getElementById('tabUsed').textContent = `Used & Demo (${{usedCnt}})`;
-  document.getElementById('tabAll').textContent = `All Cars (${{allCnt}})`;
-  document.getElementById('tabNew').textContent = `New Offers (${{newCnt}})`;
+  document.getElementById('basisBtn').textContent = loanBasis === 'used' ? 'Loan: Avg Used' : 'Loan: New Price';
+  const total = DATA.models.length;
+  const usedAvail = DATA.models.filter(m => m.usedCount > 0).length;
+  document.getElementById('tabAll').textContent = `All Models (${{total}})`;
+  document.getElementById('tabUsed').textContent = `Used Live (${{usedAvail}})`;
 }}
 
 function getFiltered() {{
-  return DATA.items.filter(x => {{
-    if (hidden.has(x.uid)) return false;
-    if (activeFilter === 'used_demo') return x.category === 'used_demo';
-    if (activeFilter === 'new_offer') return x.category === 'new_offer';
-    if (activeFilter === 'primary') return x.tier === 'primary';
-    if (activeFilter === 'starred') return starred.has(x.uid);
-    if (activeFilter === 'carplay') return !(x.carplay || '').toLowerCase().includes('no carplay');
+  return DATA.models.filter(m => {{
+    if (activeFilter === 'used') return m.usedCount > 0;
+    if (activeFilter === 'budget') {{
+      const p = m.avgUsed ? Math.min(m.avgUsed, m.newPrice || 9e9) : (m.newPrice || 9e9);
+      return p <= 6_500_000;
+    }}
+    if (activeFilter === 'fav') return m.priority <= 3;
+    if (activeFilter === 'starred') return starred.has(m.id);
+    if (activeFilter === 'carplay') return !(m.carplay || '').toLowerCase().includes('no carplay');
+    if (activeFilter === 'hud') return m.hud && !m.hud.toLowerCase().includes('no head-up');
     return true;
   }});
 }}
 
-function sortItems(arr) {{
+function sortModels(arr) {{
   const copy = [...arr];
   copy.sort((a, b) => {{
     let cmp = 0;
     if (sortKey === 'priority') {{
-      const sa = starred.has(a.uid) ? 0 : 1, sb = starred.has(b.uid) ? 0 : 1;
-      const ta = a.tier === 'primary' ? 0 : 1, tb = b.tier === 'primary' ? 0 : 1;
-      cmp = (sa - sb) || (ta - tb) || (a.priority - b.priority) || (a.price - b.price);
-    }} else if (sortKey === 'title') {{
-      cmp = a.title.localeCompare(b.title);
-    }} else if (sortKey === 'price') {{
-      cmp = a.price - b.price;
-    }} else if (sortKey === 'saved') {{
-      cmp = (b.savedPct || 0) - (a.savedPct || 0);
-    }} else if (sortKey === 'year') {{
-      cmp = (b.year - a.year) || ((a.km < 0 ? 9e9 : a.km) - (b.km < 0 ? 9e9 : b.km));
+      const sa = starred.has(a.id) ? 0 : 1, sb = starred.has(b.id) ? 0 : 1;
+      const pa = a.avgUsed || a.newPrice || 9e9, pb = b.avgUsed || b.newPrice || 9e9;
+      cmp = (sa - sb) || (a.priority - b.priority) || (pa - pb);
+    }} else if (sortKey === 'name') {{
+      cmp = a.name.localeCompare(b.name);
+    }} else if (sortKey === 'newPrice') {{
+      cmp = (a.newPrice || 9e9) - (b.newPrice || 9e9);
+    }} else if (sortKey === 'avgUsed') {{
+      const ua = a.avgUsed || 9e9, ub = b.avgUsed || 9e9;
+      cmp = ua - ub;
+    }} else if (sortKey === 'loan') {{
+      cmp = (effectiveLoanPrice(a) || 9e9) - (effectiveLoanPrice(b) || 9e9);
+    }} else if (sortKey === 'range') {{
+      cmp = (b.rangeKm || 0) - (a.rangeKm || 0);
     }} else if (sortKey === 'clearance') {{
       cmp = parseMm(b.clearance) - parseMm(a.clearance);
     }} else if (sortKey === 'boot') {{
-      cmp = (a.boot || '').localeCompare(b.boot || '');
+      cmp = (a.crateFit || '').localeCompare(b.crateFit || '') || (a.boot || '').localeCompare(b.boot || '');
     }} else if (sortKey === 'audio') {{
       cmp = (a.audio || '').localeCompare(b.audio || '');
     }} else if (sortKey === 'carplay') {{
-      const ca = (a.carplay || '').toLowerCase().includes('no carplay') ? 2 : ((a.carplay || '').includes('2027') ? 1 : 0);
-      const cb = (b.carplay || '').toLowerCase().includes('no carplay') ? 2 : ((b.carplay || '').includes('2027') ? 1 : 0);
-      cmp = ca - cb || a.price - b.price;
+      const ca = (a.carplay || '').toLowerCase().includes('no carplay') ? 1 : 0;
+      const cb = (b.carplay || '').toLowerCase().includes('no carplay') ? 1 : 0;
+      cmp = ca - cb || a.priority - b.priority;
     }} else if (sortKey === 'hud') {{
       const ha = (a.hud || '').toLowerCase().includes('no head-up') ? 2 : ((a.hud || '').toLowerCase().includes('optional') ? 1 : 0);
       const hb = (b.hud || '').toLowerCase().includes('no head-up') ? 2 : ((b.hud || '').toLowerCase().includes('optional') ? 1 : 0);
-      cmp = ha - hb || a.price - b.price;
+      cmp = ha - hb || a.priority - b.priority;
     }}
     return cmp * sortDir;
   }});
@@ -2699,41 +2857,40 @@ function sortItems(arr) {{
 }}
 
 const FILTER_TITLES = {{
-  used_demo: 'Used & Demo AWD EVs',
-  all: 'All Live AWD EVs (Used & New Offers)',
-  new_offer: 'Brand-New AWD EV Dealer Offers',
-  primary: 'Primary Target AWD EVs (≤ 6.0M ISK)',
-  starred: 'Starred AWD EV Shortlist',
-  carplay: 'AWD EVs With Built-In Apple CarPlay'
+  all: 'AWD Electric SUV Watchlist — All Models',
+  used: 'Models With Used / Demo Listings Live Now',
+  budget: 'Budget Models (≤ 6.5M ISK New or Avg Used)',
+  fav: 'Your Top Picks (#1 Kia EV5 · #2 Ioniq 5 · #3 VW ID.4)',
+  starred: 'Your Starred Model Shortlist',
+  carplay: 'Models With Built-In Apple CarPlay',
+  hud: 'Models With Head-Up Display (Included or Optional)'
 }};
 
 function render() {{
   syncControls();
   const tier = getArionTier(loan.downPct);
-  const rows = sortItems(getFiltered());
-  const sheet = document.getElementById('a4Sheet');
-  sheet.classList.toggle('dense', rows.length > 24);
+  const rows = sortModels(getFiltered());
 
-  document.getElementById('sheetTitle').textContent = `${{FILTER_TITLES[activeFilter] || 'AWD EVs'}} (${{rows.length}})`;
+  document.getElementById('sheetTitle').textContent = `${{FILTER_TITLES[activeFilter] || 'AWD Electric SUV Watchlist'}} (${{rows.length}})`;
   document.getElementById('sheetMeta').innerHTML = `
-    <div><strong>Updated:</strong> ${{esc(DATA.runDate)}} (${{esc(DATA.runTimeUtc.slice(11,16))}} UTC)</div>
+    <div><strong>Market Data:</strong> ${{esc(DATA.runDate)}} (${{esc(DATA.runTimeUtc.slice(11,16))}} UTC)</div>
     <div><strong>Arion Gr&aelig;nt b&iacute;lal&aacute;n:</strong> ${{loan.downPct}}% down &bull; ${{loan.term}} yr @ ${{tier.ev_rate.toFixed(2)}}% (${{esc(tier.ltv_label)}})</div>
   `;
-  document.getElementById('loanColHdr').textContent = `Arion ${{(loan.downPct)}}%/${{loan.term}}y`;
-  document.getElementById('sheetFooterRight').textContent = `Pure Electric AWD · Max 24 mo (${{DATA.cutoff}}) · ≤ 50k km · therealkoalason.github.io/iceland-ev-watch`;
+  document.getElementById('loanColHdr').textContent = `Arion ${{loan.downPct}}%/${{loan.term}}y`;
+  document.getElementById('sheetFooterRight').textContent = `1 smart row per watched model · Pure Electric AWD · Max 24 mo (${{DATA.cutoff}}) · therealkoalason.github.io/iceland-ev-watch`;
 
-  const targetCnt = rows.filter(x => x.tier === 'primary').length;
-  const minPrice = rows.length ? Math.min(...rows.map(x => x.price)) : 0;
-  const bestSav = rows.reduce((best, x) => (x.savedPct > (best?.savedPct || 0) ? x : best), null);
-  const cpReady = rows.filter(x => !(x.carplay || '').toLowerCase().includes('no carplay')).length;
-  const hudReady = rows.filter(x => x.hud && !x.hud.toLowerCase().includes('no head-up') && !x.hud.toLowerCase().includes('optional')).length;
+  const withUsed = rows.filter(m => m.usedCount > 0);
+  const totalLiveAds = rows.reduce((s, m) => s + m.usedCount, 0);
+  const under6 = rows.filter(m => (m.avgUsed && m.avgUsed <= DATA.primaryCap) || (m.newPrice && m.newPrice <= DATA.primaryCap)).length;
+  const bestSav = withUsed.reduce((best, m) => (m.avgSavedPct > (best?.avgSavedPct || 0) ? m : best), null);
+  const hudIncl = rows.filter(m => m.hud && !m.hud.toLowerCase().includes('no head-up') && !m.hud.toLowerCase().includes('optional')).length;
 
   document.getElementById('kpiStrip').innerHTML = `
-    <div class="kpi-pill green"><span>&le; 6.0M Target:</span> <b>${{targetCnt}}</b></div>
-    <div class="kpi-pill"><span>Lowest Price:</span> <b>${{minPrice ? (minPrice / 1_000_000).toFixed(2) + 'M ISK' : '—'}}</b></div>
-    <div class="kpi-pill"><span>Best Savings:</span> <b>${{bestSav && bestSav.savedPct > 0 ? '-' + Math.round(bestSav.savedPct) + '% (' + esc(bestSav.model.replace(' AWD','')) + ')' : '—'}}</b></div>
-    <div class="kpi-pill"><span>Built-in CarPlay:</span> <b>${{cpReady}}/${{rows.length}}</b></div>
-    <div class="kpi-pill"><span>Head-Up Display incl.:</span> <b>${{hudReady}}/${{rows.length}}</b></div>
+    <div class="kpi-pill"><span>Watched Models:</span> <b>${{rows.length}}</b></div>
+    <div class="kpi-pill green"><span>Models &le; 6.0M:</span> <b>${{under6}}</b></div>
+    <div class="kpi-pill"><span>Live Used Inventory:</span> <b>${{totalLiveAds}} cars across ${{withUsed.length}} models</b></div>
+    <div class="kpi-pill"><span>Biggest Avg Drop:</span> <b>${{bestSav && bestSav.avgSavedPct > 0 ? '-' + Math.round(bestSav.avgSavedPct) + '% (' + esc(bestSav.name.replace(' AWD','')) + ')' : '—'}}</b></div>
+    <div class="kpi-pill"><span>Head-Up Display incl. (rec. trim):</span> <b>${{hudIncl}}/${{rows.length}}</b></div>
   `;
 
   document.querySelectorAll('thead th[data-sort]').forEach(th => {{
@@ -2743,48 +2900,72 @@ function render() {{
 
   const tbody = document.getElementById('sheetBody');
   if (!rows.length) {{
-    tbody.innerHTML = '<tr><td colspan="11" class="empty-row">No listings match this filter.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="11" class="empty-row">No models match this filter.</td></tr>';
     return;
   }}
 
-  tbody.innerHTML = rows.map(it => {{
-    const isStar = starred.has(it.uid);
-    const isPrim = it.tier === 'primary';
-    const prioHtml = it.priority <= 3 ? `<span class="prio-tag prio-${{it.priority}}">#${{it.priority}}</span>` : '';
-    const newBadge = it.category === 'new_offer' ? '<span class="new-tag">NEW</span>' : '';
-    const domTxt = it.category === 'used_demo' && it.daysOnMarket ? ` · ${{it.daysOnMarket}}d` : '';
-    const savHtml = it.savedPct > 0
-      ? `<span class="badge b-green">-${{Math.round(it.savedPct)}}%</span><div class="loan-dp">-${{(it.savedIsk / 1_000_000).toFixed(2)}}M</div>`
+  tbody.innerHTML = rows.map(m => {{
+    const isStar = starred.has(m.id);
+    const isUnder6 = (m.avgUsed && m.avgUsed <= DATA.primaryCap) || (m.newPrice && m.newPrice <= DATA.primaryCap);
+    const rowCls = isUnder6 ? 'primary-row' : (m.priority <= 3 ? 'fav-row' : '');
+    const prioHtml = m.priority <= 3 ? `<span class="prio-tag prio-${{m.priority}}">#${{m.priority}}</span>` : '';
+
+    const trimDetail = [
+      m.bestTrim ? `<span class="trim-chip">${{esc(m.bestTrim)}}</span>` : '',
+      m.trimsNote ? esc(m.trimsNote) : '',
+      m.dealer ? esc(m.dealer) : ''
+    ].filter(Boolean).join(' · ');
+
+    const newCls = m.newPrice && m.newPrice <= DATA.primaryCap ? 'target' : (m.newPrice > DATA.tentativeCap ? 'over' : '');
+    const newCell = m.newPrice
+      ? `<div class="price-val ${{newCls}}">${{esc(m.newPriceShort)}}</div>` +
+        (m.newPriceHighShort ? `<div class="sub-num">up to ${{esc(m.newPriceHighShort)}}</div>` : (m.newOfferCount ? `<div class="sub-num" style="color:var(--emerald)">${{m.newOfferCount}} new offer${{m.newOfferCount > 1 ? 's' : ''}}</div>` : ''))
       : '<span class="badge b-muted">&mdash;</span>';
-    const mo = calcMonthly(it.price);
-    const kmTxt = it.km === 0 ? '0 km' : (it.km > 0 ? `${{Math.round(it.km / 1000)}}k km` : '—');
+
+    let usedCell = '';
+    if (m.usedCount > 0) {{
+      const uCls = m.avgUsed <= DATA.primaryCap ? 'target' : '';
+      const savTag = m.avgSavedPct > 0 ? ` <span class="badge b-green">-${{Math.round(m.avgSavedPct)}}%</span>` : '';
+      const lowTxt = m.usedCount > 1 ? ` · low ${{esc(m.minUsedShort)}}` : '';
+      const linkPart = m.bestUrl
+        ? `<a class="live-link" href="${{esc(m.bestUrl)}}" target="_blank" rel="noopener noreferrer">${{m.usedCount}} live${{lowTxt}} &rarr;</a>`
+        : `${{m.usedCount}} live${{lowTxt}}`;
+      usedCell = `<div class="price-val ${{uCls}}">${{esc(m.avgUsedShort)}}${{savTag}}</div><div class="sub-num">${{linkPart}}</div>`;
+    }} else {{
+      const newLink = m.bestUrl
+        ? `<a class="live-link" href="${{esc(m.bestUrl)}}" target="_blank" rel="noopener noreferrer">New offer &rarr;</a>`
+        : 'Watchlist';
+      usedCell = `<span class="badge b-muted">No used live</span><div class="sub-num">${{newLink}}</div>`;
+    }}
+
+    const lp = effectiveLoanPrice(m);
+    const mo = calcMonthly(lp);
+    const basisTag = (loanBasis === 'used' && m.avgUsed) ? 'used avg' : 'new';
+    const loanCell = lp
+      ? `<div class="price-val">${{fmtMoK(mo)}}</div><div class="sub-num">${{fmtDownM(lp)}} down (${{basisTag}})</div>`
+      : '<span class="badge b-muted">&mdash;</span>';
+
+    const rCls = m.rangeKm >= 540 ? 'range-hi' : (m.rangeKm >= 480 ? 'range-mid' : 'range-lo');
+    const rangeCell = m.rangeKm ? `<span class="range-val ${{rCls}}">${{m.rangeKm}} km</span>` : '—';
+
     return `
-      <tr class="${{isPrim ? 'primary-row' : ''}}">
+      <tr class="${{rowCls}}">
         <td class="ctr" style="white-space:nowrap">
-          <button type="button" class="star-btn ${{isStar ? 'on' : ''}}" data-star="${{esc(it.uid)}}" title="Star car">&#9733;</button>${{prioHtml}}
+          <button type="button" class="star-btn ${{isStar ? 'on' : ''}}" data-star="${{esc(m.id)}}" title="Star model">&#9733;</button>${{prioHtml}}
         </td>
         <td>
-          <a class="car-link" href="${{esc(it.url)}}" target="_blank" rel="noopener noreferrer">${{esc(it.title)}}</a>${{newBadge}}
-          <div class="sub-line">${{esc(it.dealer)}}${{domTxt}}</div>
+          <div class="model-name">${{esc(m.name)}}</div>
+          <div class="trim-line" title="${{esc((m.bestTrim || '') + (m.trimsNote ? ' — ' + m.trimsNote : ''))}}">${{trimDetail}}</div>
         </td>
-        <td class="num">
-          <div class="price-val ${{isPrim ? 'target' : ''}}">${{esc(it.priceShort)}}</div>
-          ${{it.newPriceShort ? `<div class="loan-dp">new ${{esc(it.newPriceShort)}}</div>` : ''}}
-        </td>
-        <td class="num">${{savHtml}}</td>
-        <td class="num">
-          <div class="loan-mo">${{fmtMoK(mo)}}</div>
-          <div class="loan-dp">${{fmtDownM(it.price)}} down</div>
-        </td>
-        <td class="num" style="white-space:nowrap">
-          <strong>${{it.year}}</strong>
-          <div class="loan-dp">${{kmTxt}}</div>
-        </td>
-        <td class="ctr">${{clearanceBadge(it.clearance)}}</td>
-        <td>${{esc(it.boot || '—')}}</td>
-        <td>${{esc(it.audio || '—')}}</td>
-        <td>${{carplayBadge(it.carplay)}}</td>
-        <td>${{hudBadge(it.hud)}}</td>
+        <td class="num">${{newCell}}</td>
+        <td class="num">${{usedCell}}</td>
+        <td class="num">${{loanCell}}</td>
+        <td class="num">${{rangeCell}}</td>
+        <td class="ctr">${{clearanceBadge(m.clearance)}}</td>
+        <td style="white-space:nowrap">${{esc(m.boot || '—')}}${{fitBadge(m.crateFit)}}</td>
+        <td>${{esc(m.audio || '—')}}</td>
+        <td>${{carplayCell(m)}}</td>
+        <td>${{hudBadge(m.hud)}}</td>
       </tr>
     `;
   }}).join('');
@@ -2811,6 +2992,11 @@ document.querySelectorAll('[data-term]').forEach(btn => {{
   }});
 }});
 
+document.getElementById('basisBtn').addEventListener('click', () => {{
+  loanBasis = loanBasis === 'used' ? 'new' : 'used';
+  render();
+}});
+
 document.querySelectorAll('thead th[data-sort]').forEach(th => {{
   th.addEventListener('click', () => {{
     const k = th.dataset.sort;
@@ -2823,21 +3009,21 @@ document.querySelectorAll('thead th[data-sort]').forEach(th => {{
 document.getElementById('sheetBody').addEventListener('click', e => {{
   const btn = e.target.closest('[data-star]');
   if (!btn) return;
-  const uid = btn.dataset.star;
-  if (starred.has(uid)) starred.delete(uid); else starred.add(uid);
-  localStorage.setItem(LS_STAR, JSON.stringify([...starred]));
+  const id = btn.dataset.star;
+  if (starred.has(id)) starred.delete(id); else starred.add(id);
+  localStorage.setItem(LS_MSTAR, JSON.stringify([...starred]));
   render();
 }});
 
 const themeBtn = document.getElementById('themeBtn');
-if (localStorage.getItem(LS_THEME) === '1') {{
-  document.body.classList.add('dark');
-  themeBtn.textContent = 'Paper Mode';
+if (localStorage.getItem(LS_LIGHT) === '1') {{
+  document.body.classList.add('light');
+  themeBtn.textContent = 'Dark Mode';
 }}
 themeBtn.addEventListener('click', () => {{
-  const isDark = document.body.classList.toggle('dark');
-  localStorage.setItem(LS_THEME, isDark ? '1' : '0');
-  themeBtn.textContent = isDark ? 'Paper Mode' : 'Dark Mode';
+  const isLight = document.body.classList.toggle('light');
+  localStorage.setItem(LS_LIGHT, isLight ? '1' : '0');
+  themeBtn.textContent = isLight ? 'Dark Mode' : 'Light Mode';
 }});
 
 document.getElementById('printBtn').addEventListener('click', () => window.print());
