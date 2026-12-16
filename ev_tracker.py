@@ -2185,7 +2185,7 @@ def build_a4_sheet_page(
 
   /* Screen-only control toolbar */
   .toolbar {{
-    max-width: 1180px;
+    max-width: 1320px;
     margin: 0 auto 10px;
     display: flex;
     flex-wrap: wrap;
@@ -2228,12 +2228,12 @@ def build_a4_sheet_page(
   /* A4 Landscape Sheet Container */
   .a4-sheet {{
     width: 100%;
-    max-width: 1180px;
+    max-width: 1320px;
     margin: 0 auto;
     background: var(--sheet);
     border-radius: 8px;
     box-shadow: 0 8px 28px rgba(15,23,42,0.16);
-    padding: 14px 16px 12px;
+    padding: 12px 14px 10px;
     border: 1px solid var(--line);
   }}
   .sheet-hdr {{
@@ -2293,17 +2293,17 @@ def build_a4_sheet_page(
   table {{
     width: 100%;
     border-collapse: collapse;
-    font-size: 11px;
+    font-size: 10.5px;
     table-layout: auto;
   }}
   thead th {{
     background: var(--thead);
     color: var(--thead-ink);
-    font-size: 9.5px;
+    font-size: 9px;
     font-weight: 800;
     text-transform: uppercase;
-    letter-spacing: 0.45px;
-    padding: 6px 6px;
+    letter-spacing: 0.4px;
+    padding: 5.5px 5px;
     text-align: left;
     white-space: nowrap;
     cursor: pointer;
@@ -2324,7 +2324,7 @@ def build_a4_sheet_page(
   tbody tr.primary-row {{ background: var(--emerald-bg); }}
   tbody tr.primary-row:hover {{ filter: brightness(0.97); }}
   tbody td {{
-    padding: 5px 6px;
+    padding: 4.5px 5px;
     vertical-align: middle;
   }}
 
@@ -2365,10 +2365,13 @@ def build_a4_sheet_page(
   }}
   .car-link:hover {{ color: var(--blue); text-decoration: underline; }}
   .sub-line {{
-    font-size: 9.5px;
+    font-size: 9.2px;
     color: var(--subtle);
     margin-top: 1px;
     white-space: nowrap;
+    max-width: 215px;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }}
   .new-tag {{
     display: inline-block;
