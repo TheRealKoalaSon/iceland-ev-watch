@@ -135,15 +135,15 @@
       "fallback_image": "https://veldurafbil.is/images/audi-q4-e-tron-quattro.jpg"
     },
     {
-      "name": "BMW iX1 xDrive30",
+      "name": "BMW iX3 Neue Klasse xDrive",
       "make_patterns": ["\\bbmw\\b"],
-      "model_patterns": ["\\bix1\\b"],
-      "require_awd_markers": ["\\bxdrive\\b", "\\bxdrive30\\b", "\\bawd\\b", "\\bfjórhjóladrif\\b"],
-      "new_price_isk": 8490000,
-      "clearance": "170mm",
-      "boot": "490L boxy",
-      "audio": "Harman Kardon 12-spk opt.",
-      "fallback_image": "https://veldurafbil.is/images/bmw-ix1-xdrive30.jpg"
+      "model_patterns": ["\\bix3\\b"],
+      "require_awd_markers": ["\\bxdrive\\b", "\\b50\\b", "\\bneue\\b", "\\bawd\\b", "\\bfjórhjóladrif\\b"],
+      "new_price_isk": 12540000,
+      "clearance": "179mm",
+      "boot": "520L + 58L frunk",
+      "audio": "Harman Kardon opt.",
+      "fallback_image": "https://veldurafbil.is/images/bmw-ix3.jpg"
     },
     {
       "name": "Nissan Ariya e-4ORCE AWD",
