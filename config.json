@@ -103,17 +103,47 @@
       "fallback_image": "https://veldurafbil.is/images/skoda-elroq-85x.jpg"
     },
     {
-      "name": "Smart #5 AWD",
-      "make_patterns": ["\\bsmart\\b"],
-      "model_patterns": ["#5\\b", "\\bsmart\\s*5\\b", "\\b5\\s*(?:pulse|summit|brabus|awd)\\b"],
-      "new_price_isk": 8290000,
-      "trim_new_prices": {
-        "summit": 8690000
-      },
-      "clearance": "190-231mm",
-      "boot": "630L boxy",
-      "audio": "Sennheiser 20-spk",
-      "fallback_image": "https://veldurafbil.is/images/smart-five-pulse.jpg"
+      "name": "Mercedes EQB 4MATIC",
+      "make_patterns": ["\\bmercedes\\b", "\\bmercedes-benz\\b"],
+      "model_patterns": ["\\beqb\\b"],
+      "require_awd_markers": ["\\b4matic\\b", "\\b300\\b", "\\b350\\b", "\\bawd\\b", "\\bfjórhjóladrif\\b"],
+      "new_price_isk": 8590000,
+      "clearance": "165-180mm",
+      "boot": "105cm boxy",
+      "audio": "Burmester 12-spk opt.",
+      "fallback_image": "https://veldurafbil.is/images/mercedes-eqb.jpg"
+    },
+    {
+      "name": "Polestar 4 AWD",
+      "make_patterns": ["\\bpolestar\\b"],
+      "model_patterns": ["\\bpolestar\\s*4\\b", "^\\s*4\\b", "\\b4\\s*(?:long|lr|dual|awd)\\b"],
+      "new_price_isk": 9590000,
+      "clearance": "166-186mm",
+      "boot": "116cm widest",
+      "audio": "Harman Kardon 16-spk opt.",
+      "fallback_image": "https://veldurafbil.is/images/polestar-4-long-range-dual-motor.jpg"
+    },
+    {
+      "name": "Audi Q4 e-tron quattro",
+      "make_patterns": ["\\baudi\\b"],
+      "model_patterns": ["\\bq4\\b"],
+      "require_awd_markers": ["\\bquattro\\b", "\\b45\\s*q\\b", "\\b50\\b", "\\b55\\b", "\\bawd\\b", "\\bfjórhjóladrif\\b"],
+      "new_price_isk": 9490000,
+      "clearance": "180mm",
+      "boot": "100cm arch",
+      "audio": "SONOS opt.",
+      "fallback_image": "https://veldurafbil.is/images/audi-q4-e-tron-quattro.jpg"
+    },
+    {
+      "name": "BMW iX1 xDrive30",
+      "make_patterns": ["\\bbmw\\b"],
+      "model_patterns": ["\\bix1\\b"],
+      "require_awd_markers": ["\\bxdrive\\b", "\\bxdrive30\\b", "\\bawd\\b", "\\bfjórhjóladrif\\b"],
+      "new_price_isk": 8490000,
+      "clearance": "170mm",
+      "boot": "490L boxy",
+      "audio": "Harman Kardon 12-spk opt.",
+      "fallback_image": "https://veldurafbil.is/images/bmw-ix1-xdrive30.jpg"
     },
     {
       "name": "Nissan Ariya e-4ORCE AWD",
