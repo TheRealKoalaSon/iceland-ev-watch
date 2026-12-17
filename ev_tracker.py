@@ -1760,7 +1760,7 @@ def build_interactive_webapp(
   </div>
 
   <div class="footer">
-    <span>Tap any card to open listing &bull; Updated daily 08:00 Iceland time</span>
+    <span>Tap any card to open listing &bull; Updated daily ~18:17 Iceland time</span>
     <span>2-crate target: 102 &times; 67.5 &times; 47 cm</span>
   </div>
 </div>

@@ -2,9 +2,9 @@ name: Daily Iceland AWD EV Watch
 
 on:
   schedule:
-    # Off-peak minute (07:37 UTC = 07:37 Iceland time) to avoid GitHub's
-    # congested :00 top-of-the-hour cron queue (~07:45-08:00 AM delivery)
-    - cron: "37 7 * * *"
+    # End-of-day off-peak minute (18:17 UTC = 18:17 Iceland time, no DST)
+    # Runs right after Icelandic dealerships close & post the day's updates
+    - cron: "17 18 * * *"
   workflow_dispatch:
 
 permissions:
