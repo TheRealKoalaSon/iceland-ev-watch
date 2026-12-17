@@ -1,4 +1,4 @@
-# Iceland AWD EV Daily Report — 2026-12-16
+# Iceland AWD EV Daily Report — 2026-12-17
 
 **Filters:** Pure Electric · AWD · Max 24 months old (cutoff 2024-12+) · ≤ 50.000 km · Primary ≤ 6.000.000 ISK · Tentative ≤ 8.500.000 ISK
 
@@ -8,30 +8,30 @@
 ## Used / Demo — Primary Target (<= 6.0M ISK) (2)
 | Model | Listing | Price | vs New | Market Age | Mileage | Dealer |
 | :--- | :--- | ---: | :--- | ---: | ---: | :--- |
-| Leapmotor C10 AWD | [2026 Leapmotor C10 Design Awd](https://bilasolur.is/CarDetails.aspx?bid=65&cid=486798&sid=1036552) | 5.990.000 ISK | Save 100k (-2%) vs 6.09M ISK new | 1d | 0 km (New) | Þverholt 6 |
-| Hongqi EHS5 AWD | [2026 Hongqi Ehs5 Premium 85Kwh](https://bilasolur.is/CarDetails.aspx?bid=123&cid=804957&sid=1054036) | 5.990.000 ISK | Save 100k (-2%) vs 6.09M ISK new | 1d | 0 km (New) | Bílasölur (#123) |
+| Leapmotor C10 AWD | [2026 Leapmotor C10 Design Awd](https://bilasolur.is/CarDetails.aspx?bid=65&cid=486798&sid=1036552) | 5.990.000 ISK | Save 100k (-2%) vs 6.09M ISK new | 2d | 0 km (New) | Þverholt 6 |
+| Hongqi EHS5 AWD | [2026 Hongqi Ehs5 Premium 85Kwh](https://bilasolur.is/CarDetails.aspx?bid=123&cid=804957&sid=1054036) | 5.990.000 ISK | Save 100k (-2%) vs 6.09M ISK new | 2d | 0 km (New) | Bílasölur (#123) |
 
 ## Used / Demo — Tentative (6.0M - 8.5M ISK) (18)
 | Model | Listing | Price | vs New | Market Age | Mileage | Dealer |
 | :--- | :--- | ---: | :--- | ---: | ---: | :--- |
-| Hyundai Ioniq 5 AWD | [2025 Hyundai Ioniq5 Calligraphy Awd](https://bilasolur.is/CarDetails.aspx?bid=22&cid=291061&sid=1094456) | 6.490.000 ISK | Save 2.00M (-24%) vs 8.49M ISK new | 1d | 25.000 km | Bílasölur (#22) |
-| Hyundai Ioniq 5 AWD | [2025 Hyundai Ioniq 5 Style Awd](https://bilasolur.is/CarDetails.aspx?bid=27&cid=654694&sid=1052426) | 6.990.000 ISK | Save 600k (-8%) vs 7.59M ISK new | 1d | 31.000 km | Bílasala Akureyrar |
-| Hyundai Ioniq 5 AWD | [2026 Hyundai Ioniq5 Calligraphy 84Kwh](https://bilasolur.is/CarDetails.aspx?bid=19&cid=692433&sid=1090516) | 7.790.000 ISK | Save 700k (-8%) vs 8.49M ISK new | 1d | 3.000 km | Bílaland (BL) (Hyundai Krókhálsi K7) |
-| VW ID.4 AWD | [2025 Vw Id.4 Gtx 250Kw Awd M.Krók](https://bilasolur.is/CarDetails.aspx?bid=105&cid=239762&sid=1088432) | 6.990.000 ISK | Save 400k (-5%) vs 7.39M ISK new | New | 17.000 km | Íslandsbílar (Hólshrauni 5 (við Fjarðarkaup) Hafnarfirði) |
-| VW ID.4 AWD | [2026 Vw Id.4 Gtx](https://bilasolur.is/CarDetails.aspx?bid=80&cid=183793&sid=1094860) | 7.190.000 ISK | Save 200k (-3%) vs 7.39M ISK new | New | 1.500 km | Hekla notaðir bílar - Þorraholt 2 - 4, 210 Garðabæ |
-| VW ID.4 AWD | [2026 Vw Id.4 Gtx](https://bilasolur.is/CarDetails.aspx?bid=80&cid=258347&sid=1100772) | 7.190.000 ISK | Save 200k (-3%) vs 7.39M ISK new | New | 3.000 km | Hekla notaðir bílar - Þorraholt 2 - 4, 210 Garðabæ |
-| Skoda Elroq 85x AWD | [2025 Skoda ELROQ 85X STYLE](https://notadir.is/soluskra/858182?gerd=1762&bid=81) | 6.190.000 ISK | Save 600k (-9%) vs 6.79M ISK new | 2d | 29.000 km | K7 Krókháls 7 Umboðssala |
-| Mercedes EQB 4MATIC | [2024 Mercedes-Benz Eqb 300 4Matic](https://bilasolur.is/CarDetails.aspx?bid=22&cid=729071&sid=1095566) | 6.490.000 ISK | Save 2.10M (-24%) vs 8.59M ISK new | New | 10.000 km | Bílasölur (#22) |
-| XPeng G6 AWD | [2025 Xpeng G6 Performance](https://bilasolur.is/CarDetails.aspx?bid=63&cid=884177&sid=1099248) | 6.490.000 ISK | Save 800k (-11%) vs 7.29M ISK new | 1d | 34.000 km | Bílasölur (#63) |
-| Mercedes EQB 4MATIC | [2025 Mercedes-Benz EQB 300 4MATIC PROGRESSIVE](https://notadir.is/soluskra/641530?gerd=1635&bid=148) | 6.690.000 ISK | Save 1.90M (-22%) vs 8.59M ISK new | 155d | 3.000 km | Askja Reykjanesbær #Umboðssala |
-| XPeng G6 AWD | [2026 Xpeng G6 Performance Black-Edition](https://bilasolur.is/CarDetails.aspx?bid=175&cid=831454&sid=1101697) | 7.190.000 ISK | Save 100k (-1%) vs 7.29M ISK new | 1d | 4.000 km | Bílasölur (#175) |
-| BYD Sealion 7 AWD | [2025 Byd Sealion 7 Awd 91Kwh](https://bilasolur.is/CarDetails.aspx?bid=146&cid=138819&sid=1055406) | 7.250.000 ISK | Save 1.24M (-15%) vs 8.49M ISK new | 1d | 8.000 km | Neðra Malarplan |
-| Peugeot E-5008 Dual Motor AWD | [2025 Peugeot E-5008 Gt Awd](https://bilasolur.is/CarDetails.aspx?bid=92&cid=182127&sid=1101309) | 7.290.000 ISK | Save 1.42M (-16%) vs 8.71M ISK new | 1d | 23.076 km | Á staðnum |
-| BYD Sealion 7 AWD | [2026 Byd Sealion 7 Awd](https://bilasolur.is/CarDetails.aspx?bid=8&cid=845946&sid=1096185) | 7.590.000 ISK | Save 900k (-11%) vs 8.49M ISK new | 1d | 11.000 km | Bílasölur (#8) |
-| Audi Q4 e-tron quattro | [2025 Audi Q4 45 E-Tron](https://bilasolur.is/CarDetails.aspx?bid=63&cid=929009&sid=1093951) | 7.990.000 ISK | Save 1.50M (-16%) vs 9.49M ISK new | New | 11.000 km | Á staðnum |
-| Audi Q4 e-tron quattro | [2025 Audi Q4 45 E-Tron Advanced](https://bilasolur.is/CarDetails.aspx?bid=80&cid=426449&sid=1074661) | 7.990.000 ISK | Save 1.50M (-16%) vs 9.49M ISK new | New | 11.000 km | Bílasölur (#80) |
-| Nissan Ariya e-4ORCE AWD | [2026 Nissan Ariya Evo 87Kwh Awd](https://bilasolur.is/CarDetails.aspx?bid=19&cid=383341&sid=1082744) | 8.190.000 ISK | Save 300k (-4%) vs 8.49M ISK new | 1d | 2.000 km | Bílaland (BL) (Bílaland Krókhálsi K7) |
-| Nissan Ariya e-4ORCE AWD | [2026 Nissan Ariya Evolve 87 Kwh](https://bilasolur.is/CarDetails.aspx?bid=27&cid=823299&sid=921661) | 8.490.000 ISK | Same as new (8.49M ISK) | 1d | 37.000 km | Bílasölur (#27) |
+| Hyundai Ioniq 5 AWD | [2025 Hyundai Ioniq5 Calligraphy Awd](https://bilasolur.is/CarDetails.aspx?bid=22&cid=291061&sid=1094456) | 6.490.000 ISK | Save 2.00M (-24%) vs 8.49M ISK new | 2d | 25.000 km | Bílasölur (#22) |
+| Hyundai Ioniq 5 AWD | [2025 Hyundai Ioniq 5 Style Awd](https://bilasolur.is/CarDetails.aspx?bid=27&cid=654694&sid=1052426) | 6.990.000 ISK | Save 600k (-8%) vs 7.59M ISK new | 2d | 31.000 km | Bílasala Akureyrar |
+| Hyundai Ioniq 5 AWD | [2026 Hyundai Ioniq5 Calligraphy 84Kwh](https://bilasolur.is/CarDetails.aspx?bid=19&cid=692433&sid=1090516) | 7.790.000 ISK | Save 700k (-8%) vs 8.49M ISK new | 2d | 3.000 km | Bílaland (BL) (Hyundai Krókhálsi K7) |
+| VW ID.4 AWD | [2025 Vw Id.4 Gtx 250Kw Awd M.Krók](https://bilasolur.is/CarDetails.aspx?bid=105&cid=239762&sid=1088432) | 6.990.000 ISK | Save 400k (-5%) vs 7.39M ISK new | 1d | 17.000 km | Íslandsbílar (Hólshrauni 5 (við Fjarðarkaup) Hafnarfirði) |
+| VW ID.4 AWD | [2026 Vw Id.4 Gtx](https://bilasolur.is/CarDetails.aspx?bid=80&cid=183793&sid=1094860) | 7.190.000 ISK | Save 200k (-3%) vs 7.39M ISK new | 1d | 1.500 km | Hekla notaðir bílar - Þorraholt 2 - 4, 210 Garðabæ |
+| VW ID.4 AWD | [2026 Vw Id.4 Gtx](https://bilasolur.is/CarDetails.aspx?bid=80&cid=258347&sid=1100772) | 7.190.000 ISK | Save 200k (-3%) vs 7.39M ISK new | 1d | 3.000 km | Hekla notaðir bílar - Þorraholt 2 - 4, 210 Garðabæ |
+| Skoda Elroq 85x AWD | [2025 Skoda ELROQ 85X STYLE](https://notadir.is/soluskra/858182?gerd=1762&bid=81) | 6.190.000 ISK | Save 600k (-9%) vs 6.79M ISK new | 3d | 29.000 km | K7 Krókháls 7 Umboðssala |
+| Mercedes EQB 4MATIC | [2024 Mercedes-Benz Eqb 300 4Matic](https://bilasolur.is/CarDetails.aspx?bid=22&cid=729071&sid=1095566) | 6.490.000 ISK | Save 2.10M (-24%) vs 8.59M ISK new | 1d | 10.000 km | Bílasölur (#22) |
+| XPeng G6 AWD | [2025 Xpeng G6 Performance](https://bilasolur.is/CarDetails.aspx?bid=63&cid=884177&sid=1099248) | 6.490.000 ISK | Save 800k (-11%) vs 7.29M ISK new | 2d | 34.000 km | Bílasölur (#63) |
+| Mercedes EQB 4MATIC | [2025 Mercedes-Benz EQB 300 4MATIC PROGRESSIVE](https://notadir.is/soluskra/641530?gerd=1635&bid=148) | 6.690.000 ISK | Save 1.90M (-22%) vs 8.59M ISK new | 156d | 3.000 km | Askja Reykjanesbær #Umboðssala |
+| XPeng G6 AWD | [2026 Xpeng G6 Performance Black-Edition](https://bilasolur.is/CarDetails.aspx?bid=175&cid=831454&sid=1101697) | 7.190.000 ISK | Save 100k (-1%) vs 7.29M ISK new | 2d | 4.000 km | Bílasölur (#175) |
+| BYD Sealion 7 AWD | [2025 Byd Sealion 7 Awd 91Kwh](https://bilasolur.is/CarDetails.aspx?bid=146&cid=138819&sid=1055406) | 7.250.000 ISK | Save 1.24M (-15%) vs 8.49M ISK new | 2d | 8.000 km | Neðra Malarplan |
+| Peugeot E-5008 Dual Motor AWD | [2025 Peugeot E-5008 Gt Awd](https://bilasolur.is/CarDetails.aspx?bid=92&cid=182127&sid=1101309) | 7.290.000 ISK | Save 1.42M (-16%) vs 8.71M ISK new | 2d | 23.076 km | Á staðnum |
+| BYD Sealion 7 AWD | [2026 Byd Sealion 7 Awd](https://bilasolur.is/CarDetails.aspx?bid=8&cid=845946&sid=1096185) | 7.590.000 ISK | Save 900k (-11%) vs 8.49M ISK new | 2d | 11.000 km | Bílasölur (#8) |
+| Audi Q4 e-tron quattro | [2025 Audi Q4 45 E-Tron](https://bilasolur.is/CarDetails.aspx?bid=63&cid=929009&sid=1093951) | 7.990.000 ISK | Save 1.50M (-16%) vs 9.49M ISK new | 1d | 11.000 km | Á staðnum |
+| Audi Q4 e-tron quattro | [2025 Audi Q4 45 E-Tron Advanced](https://bilasolur.is/CarDetails.aspx?bid=80&cid=426449&sid=1074661) | 7.990.000 ISK | Save 1.50M (-16%) vs 9.49M ISK new | 1d | 11.000 km | Bílasölur (#80) |
+| Nissan Ariya e-4ORCE AWD | [2026 Nissan Ariya Evo 87Kwh Awd](https://bilasolur.is/CarDetails.aspx?bid=19&cid=383341&sid=1082744) | 8.190.000 ISK | Save 300k (-4%) vs 8.49M ISK new | 2d | 2.000 km | Bílaland (BL) (Bílaland Krókhálsi K7) |
+| Nissan Ariya e-4ORCE AWD | [2026 Nissan Ariya Evolve 87 Kwh](https://bilasolur.is/CarDetails.aspx?bid=27&cid=823299&sid=921661) | 8.490.000 ISK | Same as new (8.49M ISK) | 2d | 37.000 km | Bílasölur (#27) |
 
 ## New Dealer Offers — Primary Target (<= 6.0M ISK) (0)
 _None currently matching._

@@ -1,5 +1,5 @@
 {
-  "last_run": "2026-12-16T23:44:10.876865+00:00",
+  "last_run": "2026-12-17T14:27:08.056742+00:00",
   "listings": {
     "notadir:858182": {
       "uid": "notadir:858182",
@@ -567,7 +567,7 @@
     "notadir:858182": {
       "first_seen": "2026-12-14",
       "tracked_since": "2026-12-15",
-      "last_seen": "2026-12-16",
+      "last_seen": "2026-12-17",
       "initial_price": 6190000,
       "min_price": 6190000,
       "max_price": 6190000,
@@ -595,7 +595,7 @@
     "veldurafbil:hongqi-ehs5-base": {
       "first_seen": "2026-12-15",
       "tracked_since": "2026-12-15",
-      "last_seen": "2026-12-16",
+      "last_seen": "2026-12-17",
       "initial_price": 6090000,
       "min_price": 6090000,
       "max_price": 6090000,
@@ -609,7 +609,7 @@
     "veldurafbil:leapmotor-c10-design-awd": {
       "first_seen": "2026-12-15",
       "tracked_since": "2026-12-15",
-      "last_seen": "2026-12-16",
+      "last_seen": "2026-12-17",
       "initial_price": 6090000,
       "min_price": 6090000,
       "max_price": 6090000,
@@ -623,7 +623,7 @@
     "veldurafbil:volkswagen-id-4-pro-4motion": {
       "first_seen": "2026-12-15",
       "tracked_since": "2026-12-15",
-      "last_seen": "2026-12-16",
+      "last_seen": "2026-12-17",
       "initial_price": 6590000,
       "min_price": 6590000,
       "max_price": 6590000,
@@ -637,7 +637,7 @@
     "veldurafbil:skoda-elroq-85x": {
       "first_seen": "2026-12-15",
       "tracked_since": "2026-12-15",
-      "last_seen": "2026-12-16",
+      "last_seen": "2026-12-17",
       "initial_price": 6790000,
       "min_price": 6790000,
       "max_price": 6790000,
@@ -651,7 +651,7 @@
     "veldurafbil:xpeng-g6-awd-performance": {
       "first_seen": "2026-12-15",
       "tracked_since": "2026-12-15",
-      "last_seen": "2026-12-16",
+      "last_seen": "2026-12-17",
       "initial_price": 7290000,
       "min_price": 7290000,
       "max_price": 7290000,
@@ -679,7 +679,7 @@
     "veldurafbil:hyundai-ioniq-5-long-range-awd": {
       "first_seen": "2026-12-15",
       "tracked_since": "2026-12-15",
-      "last_seen": "2026-12-16",
+      "last_seen": "2026-12-17",
       "initial_price": 7590000,
       "min_price": 7590000,
       "max_price": 7590000,
@@ -693,7 +693,7 @@
     "veldurafbil:peugeot-e-5008-dual-motor": {
       "first_seen": "2026-12-15",
       "tracked_since": "2026-12-15",
-      "last_seen": "2026-12-16",
+      "last_seen": "2026-12-17",
       "initial_price": 8090000,
       "min_price": 8090000,
       "max_price": 8090000,
@@ -707,7 +707,7 @@
     "veldurafbil:skoda-enyaq-85x": {
       "first_seen": "2026-12-15",
       "tracked_since": "2026-12-15",
-      "last_seen": "2026-12-16",
+      "last_seen": "2026-12-17",
       "initial_price": 8290000,
       "min_price": 8290000,
       "max_price": 8290000,
@@ -735,7 +735,7 @@
     "veldurafbil:byd-sealion-7-base": {
       "first_seen": "2026-12-15",
       "tracked_since": "2026-12-15",
-      "last_seen": "2026-12-16",
+      "last_seen": "2026-12-17",
       "initial_price": 8490000,
       "min_price": 8490000,
       "max_price": 8490000,
@@ -749,7 +749,7 @@
     "veldurafbil:nissan-ariya-e-4orce": {
       "first_seen": "2026-12-15",
       "tracked_since": "2026-12-15",
-      "last_seen": "2026-12-16",
+      "last_seen": "2026-12-17",
       "initial_price": 8490000,
       "min_price": 8490000,
       "max_price": 8490000,
@@ -763,7 +763,7 @@
     "veldurafbil:kia-ev5-awd": {
       "first_seen": "2026-12-15",
       "tracked_since": "2026-12-15",
-      "last_seen": "2026-12-16",
+      "last_seen": "2026-12-17",
       "initial_price": 8490777,
       "min_price": 8490777,
       "max_price": 8490777,
@@ -791,7 +791,7 @@
     "bilasolur:65:486798": {
       "first_seen": "2026-12-15",
       "tracked_since": "2026-12-15",
-      "last_seen": "2026-12-16",
+      "last_seen": "2026-12-17",
       "initial_price": 5990000,
       "min_price": 5990000,
       "max_price": 5990000,
@@ -805,7 +805,7 @@
     "bilasolur:123:804957": {
       "first_seen": "2026-12-15",
       "tracked_since": "2026-12-15",
-      "last_seen": "2026-12-16",
+      "last_seen": "2026-12-17",
       "initial_price": 5990000,
       "min_price": 5990000,
       "max_price": 5990000,
@@ -833,7 +833,7 @@
     "bilasolur:22:291061": {
       "first_seen": "2026-12-15",
       "tracked_since": "2026-12-15",
-      "last_seen": "2026-12-16",
+      "last_seen": "2026-12-17",
       "initial_price": 6490000,
       "min_price": 6490000,
       "max_price": 6490000,
@@ -847,7 +847,7 @@
     "bilasolur:63:884177": {
       "first_seen": "2026-12-15",
       "tracked_since": "2026-12-15",
-      "last_seen": "2026-12-16",
+      "last_seen": "2026-12-17",
       "initial_price": 6490000,
       "min_price": 6490000,
       "max_price": 6490000,
@@ -889,7 +889,7 @@
     "bilasolur:27:654694": {
       "first_seen": "2026-12-15",
       "tracked_since": "2026-12-15",
-      "last_seen": "2026-12-16",
+      "last_seen": "2026-12-17",
       "initial_price": 6990000,
       "min_price": 6990000,
       "max_price": 6990000,
@@ -917,7 +917,7 @@
     "bilasolur:175:831454": {
       "first_seen": "2026-12-15",
       "tracked_since": "2026-12-15",
-      "last_seen": "2026-12-16",
+      "last_seen": "2026-12-17",
       "initial_price": 7190000,
       "min_price": 7190000,
       "max_price": 7190000,
@@ -931,7 +931,7 @@
     "bilasolur:146:138819": {
       "first_seen": "2026-12-15",
       "tracked_since": "2026-12-15",
-      "last_seen": "2026-12-16",
+      "last_seen": "2026-12-17",
       "initial_price": 7250000,
       "min_price": 7250000,
       "max_price": 7250000,
@@ -945,7 +945,7 @@
     "bilasolur:92:182127": {
       "first_seen": "2026-12-15",
       "tracked_since": "2026-12-15",
-      "last_seen": "2026-12-16",
+      "last_seen": "2026-12-17",
       "initial_price": 7290000,
       "min_price": 7290000,
       "max_price": 7290000,
@@ -959,7 +959,7 @@
     "bilasolur:8:845946": {
       "first_seen": "2026-12-15",
       "tracked_since": "2026-12-15",
-      "last_seen": "2026-12-16",
+      "last_seen": "2026-12-17",
       "initial_price": 7590000,
       "min_price": 7590000,
       "max_price": 7590000,
@@ -973,7 +973,7 @@
     "bilasolur:19:692433": {
       "first_seen": "2026-12-15",
       "tracked_since": "2026-12-15",
-      "last_seen": "2026-12-16",
+      "last_seen": "2026-12-17",
       "initial_price": 7790000,
       "min_price": 7790000,
       "max_price": 7790000,
@@ -987,7 +987,7 @@
     "bilasolur:19:383341": {
       "first_seen": "2026-12-15",
       "tracked_since": "2026-12-15",
-      "last_seen": "2026-12-16",
+      "last_seen": "2026-12-17",
       "initial_price": 8190000,
       "min_price": 8190000,
       "max_price": 8190000,
@@ -1001,7 +1001,7 @@
     "bilasolur:27:823299": {
       "first_seen": "2026-12-15",
       "tracked_since": "2026-12-15",
-      "last_seen": "2026-12-16",
+      "last_seen": "2026-12-17",
       "initial_price": 8490000,
       "min_price": 8490000,
       "max_price": 8490000,
@@ -1015,7 +1015,7 @@
     "veldurafbil:mg-mgs6-dual-motor": {
       "first_seen": "2026-12-15",
       "tracked_since": "2026-12-15",
-      "last_seen": "2026-12-16",
+      "last_seen": "2026-12-17",
       "initial_price": 6390000,
       "min_price": 6390000,
       "max_price": 6390000,
@@ -1029,7 +1029,7 @@
     "notadir:641530": {
       "first_seen": "2026-07-14",
       "tracked_since": "2026-12-16",
-      "last_seen": "2026-12-16",
+      "last_seen": "2026-12-17",
       "initial_price": 6690000,
       "min_price": 6690000,
       "max_price": 6690000,
@@ -1057,7 +1057,7 @@
     "bilasolur:22:729071": {
       "first_seen": "2026-12-16",
       "tracked_since": "2026-12-16",
-      "last_seen": "2026-12-16",
+      "last_seen": "2026-12-17",
       "initial_price": 6490000,
       "min_price": 6490000,
       "max_price": 6490000,
@@ -1113,7 +1113,7 @@
     "bilasolur:63:929009": {
       "first_seen": "2026-12-16",
       "tracked_since": "2026-12-16",
-      "last_seen": "2026-12-16",
+      "last_seen": "2026-12-17",
       "initial_price": 7990000,
       "min_price": 7990000,
       "max_price": 7990000,
@@ -1127,7 +1127,7 @@
     "bilasolur:80:426449": {
       "first_seen": "2026-12-16",
       "tracked_since": "2026-12-16",
-      "last_seen": "2026-12-16",
+      "last_seen": "2026-12-17",
       "initial_price": 7990000,
       "min_price": 7990000,
       "max_price": 7990000,
@@ -1155,7 +1155,7 @@
     "bilasolur:105:239762": {
       "first_seen": "2026-12-16",
       "tracked_since": "2026-12-16",
-      "last_seen": "2026-12-16",
+      "last_seen": "2026-12-17",
       "initial_price": 6990000,
       "min_price": 6990000,
       "max_price": 6990000,
@@ -1169,7 +1169,7 @@
     "bilasolur:80:183793": {
       "first_seen": "2026-12-16",
       "tracked_since": "2026-12-16",
-      "last_seen": "2026-12-16",
+      "last_seen": "2026-12-17",
       "initial_price": 7190000,
       "min_price": 7190000,
       "max_price": 7190000,
@@ -1183,7 +1183,7 @@
     "bilasolur:80:258347": {
       "first_seen": "2026-12-16",
       "tracked_since": "2026-12-16",
-      "last_seen": "2026-12-16",
+      "last_seen": "2026-12-17",
       "initial_price": 7190000,
       "min_price": 7190000,
       "max_price": 7190000,
@@ -1197,7 +1197,7 @@
     "veldurafbil:volkswagen-id-4-gtx": {
       "first_seen": "2026-12-16",
       "tracked_since": "2026-12-16",
-      "last_seen": "2026-12-16",
+      "last_seen": "2026-12-17",
       "initial_price": 7490000,
       "min_price": 7490000,
       "max_price": 7490000,
