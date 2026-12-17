@@ -30,6 +30,8 @@ jobs:
       - name: Run Iceland AWD EV Tracker
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          NTFY_COMPARE_TOPIC: ${{ secrets.NTFY_COMPARE_TOPIC }}
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
           DASHBOARD_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
         run: python3 ev_tracker.py
 

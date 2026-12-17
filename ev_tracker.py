@@ -3584,6 +3584,59 @@ def send_ntfy_photo_alert(
             time.sleep(1.5)
 
 
+def send_ntfy_compare_links(
+    cfg: dict[str, Any],
+    listings: list[Listing],
+    run_date: str,
+) -> None:
+    ntfy_cfg = cfg.get("ntfy", {})
+    topic = (os.environ.get("NTFY_COMPARE_TOPIC") or "").strip()
+    if not topic:
+        return
+    server = ntfy_cfg.get("server", "https://ntfy.sh").rstrip("/")
+    dashboard_url = (os.environ.get("DASHBOARD_URL") or cfg.get("dashboard_url") or "").strip()
+    if not dashboard_url:
+        return
+    base_dash = dashboard_url.rstrip("/") + "/"
+    sheet_url = f"{base_dash}sheet.html"
+    compare_url = f"{base_dash}compare.html"
+    url = f"{server}/{urllib.parse.quote(topic)}"
+
+    used_items = [x for x in listings if x.category == "used_demo"]
+    models_with_used = len({x.model_group for x in used_items})
+    total_models = len(cfg.get("target_models", []))
+
+    body = (
+        f"**{total_models} watched AWD EVs** ({len(used_items)} live used across {models_with_used} models · {run_date})\n\n"
+        f"- [One-Page A4 Model Sheet]({sheet_url}) — 1 row per model, New vs. Avg Sale Price\n"
+        f"- [Model Comparison Matrix]({compare_url}) — Pros, cons & 5-category scores\n"
+        f"- [Live Listings Dashboard]({base_dash}) — All individual cars currently for sale"
+    )
+    actions = [
+        f"view, A4 Model Sheet, {sheet_url}",
+        f"view, Model Matrix, {compare_url}",
+        f"view, Live Listings, {base_dash}",
+    ]
+    headers = {
+        "Title": ascii_header("EV Watch - comparison"),
+        "Priority": "default",
+        "Tags": "bar_chart,car",
+        "Markdown": "yes",
+        "Click": sheet_url,
+        "Actions": "; ".join(ascii_header(a) for a in actions),
+    }
+
+    for attempt in range(3):
+        try:
+            req = urllib.request.Request(url, data=body.encode("utf-8"), method="POST", headers=headers)
+            with urllib.request.urlopen(req, timeout=15) as resp:
+                print(f"[OK] Sent EV Watch - comparison push to {url} (HTTP {resp.status})")
+                return
+        except Exception as e:
+            print(f"[WARN] Compare ntfy attempt {attempt + 1} failed: {e}", file=sys.stderr)
+            time.sleep(2 * (attempt + 1))
+
+
 # ---------------------------------------------------------------------------
 # Main entrypoint
 # ---------------------------------------------------------------------------
@@ -3699,6 +3752,9 @@ def main() -> int:
 
     if should_notify:
         send_ntfy_notification(cfg, png_path if png_ok else None, listings, diff, benchmarks, run_date)
+        is_manual = os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch"
+        if is_manual or has_changes or is_heartbeat or args.test_visual:
+            send_ntfy_compare_links(cfg, listings, run_date)
         if ntfy_cfg.get("send_change_photo_cards", True) and not args.test_visual:
             for item in diff["new_items"][:3]:
                 prio = "high" if item.tier == "primary" else "default"
