@@ -3432,6 +3432,7 @@ def send_ntfy_notification(
     used_t = sort_by_priority([x for x in listings if x.category == "used_demo" and x.tier == "tentative"], cfg)
     new_cnt = len(diff["new_items"])
     drop_cnt = sum(1 for c in diff["price_changes"] if c["delta"] < 0)
+    rise_cnt = sum(1 for c in diff["price_changes"] if c["delta"] > 0)
     rem_cnt = len(diff["removed_items"])
 
     hot_primary = any(x.tier == "primary" for x in diff["new_items"]) or any(
@@ -3439,10 +3440,19 @@ def send_ntfy_notification(
     )
     priority = "high" if hot_primary else "default"
 
-    if new_cnt or drop_cnt or rem_cnt:
-        title = f"EV Watch: +{new_cnt} new, {drop_cnt} drops, -{rem_cnt} sold"
+    if new_cnt or drop_cnt or rise_cnt or rem_cnt:
+        parts = []
+        if new_cnt:
+            parts.append(f"+{new_cnt} new")
+        if drop_cnt:
+            parts.append(f"{drop_cnt} drop{'s' if drop_cnt != 1 else ''}")
+        if rise_cnt:
+            parts.append(f"{rise_cnt} price up")
+        if rem_cnt:
+            parts.append(f"-{rem_cnt} sold")
+        title = f"EV Watch ({run_date}): {', '.join(parts)}"
     else:
-        title = f"Iceland EV Watch ({run_date})"
+        title = f"EV Watch ({run_date}): No changes today"
 
     actions: list[str] = []
     if dashboard_url:
@@ -3472,13 +3482,26 @@ def send_ntfy_notification(
         actions.append(f"view, {label}, {it.url}")
 
     top_item = (used_p + used_t)[0] if (used_p or used_t) else None
-    if top_item:
+    change_bits: list[str] = []
+    for it in sort_by_priority(diff["new_items"], cfg)[:2]:
+        change_bits.append(f"NEW: {it.model_group.replace(' AWD', '')} {fmt_isk_short(it.price_isk)}")
+    for ch in [c for c in diff["price_changes"] if c["delta"] < 0][:2]:
+        it = ch["item"]
+        drop_k = abs(round(ch["delta"] / 1000))
+        change_bits.append(f"DROP: {it.model_group.replace(' AWD', '')} -{drop_k}k ({fmt_isk_short(it.price_isk)})")
+    for rem in diff["removed_items"][:2]:
+        rem_name = str(rem.get("model_group") or rem.get("title") or "Car").replace(" AWD", "")
+        change_bits.append(f"SOLD: {rem_name}")
+
+    if change_bits:
+        summary_msg = " | ".join(change_bits[:3]) + f" | {len(used_p)} <=6M, {len(used_t)} tent."
+    elif top_item:
         sav = compute_savings(top_item, benchmarks, cfg)
         sav_txt = f" (-{round(sav['saved_pct'])}% vs new)" if sav["saved_pct"] > 0 else ""
         top_short = top_item.model_group.replace(" AWD", "")
-        summary_msg = f"Top: {top_short} {fmt_isk_short(top_item.price_isk)}{sav_txt} | {len(used_p)} <=6M | {len(used_t)} tent."
+        summary_msg = f"No changes (0 new, 0 drops, 0 sold) | Top: {top_short} {fmt_isk_short(top_item.price_isk)}{sav_txt} | {len(used_p)} <=6M, {len(used_t)} tent."
     else:
-        summary_msg = f"0 used matches | {sum(1 for x in listings if x.category == 'new_offer')} new offers"
+        summary_msg = f"No changes | 0 used matches | {sum(1 for x in listings if x.category == 'new_offer')} new offers"
 
     headers = {
         "Title": ascii_header(title),
