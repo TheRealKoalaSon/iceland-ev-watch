@@ -2012,7 +2012,7 @@ function renderCards() {{
     const used = sortList(filtered.filter(x => x.category === 'used_demo'));
     const news = sortList(filtered.filter(x => x.category === 'new_offer'));
     let html = '';
-    html += `<div class="sec-hdr"><span>Used &amp; Demo AWD (${{used.length}})</span><span>#1 EV5 &bull; #2 Ioniq 5 &bull; #3 ID.4</span></div>`;
+    html += `<div class="sec-hdr"><span>Used &amp; Demo AWD (${{used.length}})</span><span>#1 EV5 &bull; #2 Enyaq &bull; #3 Ioniq 5 &bull; #4 ID.4</span></div>`;
     html += used.length ? `<div class="list">${{used.map(cardHtml).join('')}}</div>` : `<div class="empty">No used/demo AWD EVs under 8.5M right now.</div>`;
     html += `<div class="sec-hdr"><span>New / EV-Grant Dealer Offers (${{news.length}})</span><span>veldurafbil.is</span></div>`;
     html += `<div class="list">${{news.map(cardHtml).join('')}}</div>`;
@@ -2515,6 +2515,8 @@ def build_a4_sheet_page(
   .prio-1 {{ background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-bd); }}
   .prio-2 {{ background: var(--blue-bg); color: var(--blue); border: 1px solid var(--blue-bd); }}
   .prio-3 {{ background: var(--purple-bg); color: var(--purple); border: 1px solid var(--purple-bd); }}
+  .prio-4 {{ background: var(--emerald-bg); color: var(--emerald); border: 1px solid var(--emerald-bd); }}
+  .prio-other {{ background: var(--chip-bg); color: var(--muted); border: 1px solid var(--chip-bd); }}
 
   .model-name {{
     color: var(--ink);
@@ -2830,7 +2832,7 @@ function getFiltered() {{
       const p = m.avgUsed ? Math.min(m.avgUsed, m.newPrice || 9e9) : (m.newPrice || 9e9);
       return p <= 6_500_000;
     }}
-    if (activeFilter === 'fav') return m.priority <= 3;
+    if (activeFilter === 'fav') return m.priority <= 4;
     if (activeFilter === 'starred') return starred.has(m.id);
     if (activeFilter === 'carplay') return !(m.carplay || '').toLowerCase().includes('no carplay');
     if (activeFilter === 'hud') return m.hud && !m.hud.toLowerCase().includes('no head-up');
@@ -2882,7 +2884,7 @@ const FILTER_TITLES = {{
   all: 'AWD Electric SUV Watchlist — All Models',
   used: 'Models With Used / Demo Listings Live Now',
   budget: 'Budget Models (≤ 6.5M ISK New or Avg Used)',
-  fav: 'Your Top Picks (#1 Kia EV5 · #2 Ioniq 5 · #3 VW ID.4)',
+  fav: 'Your Top Brand Picks (#1 Kia · #2 Škoda · #3 Hyundai · #4 VW)',
   starred: 'Your Starred Model Shortlist',
   carplay: 'Models With Built-In Apple CarPlay',
   hud: 'Models With Head-Up Display (Included or Optional)'
@@ -2929,8 +2931,9 @@ function render() {{
   tbody.innerHTML = rows.map(m => {{
     const isStar = starred.has(m.id);
     const isUnder6 = (m.avgUsed && m.avgUsed <= DATA.primaryCap) || (m.newPrice && m.newPrice <= DATA.primaryCap);
-    const rowCls = isUnder6 ? 'primary-row' : (m.priority <= 3 ? 'fav-row' : '');
-    const prioHtml = m.priority <= 3 ? `<span class="prio-tag prio-${{m.priority}}">#${{m.priority}}</span>` : '';
+    const rowCls = isUnder6 ? 'primary-row' : (m.priority <= 4 ? 'fav-row' : '');
+    const prioCls = m.priority <= 4 ? `prio-${{m.priority}}` : 'prio-other';
+    const prioHtml = `<span class="prio-tag ${{prioCls}}">#${{m.priority}}</span>`;
 
     const trimDetail = [
       m.bestTrim ? `<span class="trim-chip">${{esc(m.bestTrim)}}</span>` : '',
