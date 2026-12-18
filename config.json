@@ -228,26 +228,6 @@
       "fallback_image": "https://veldurafbil.is/images/polestar-4-long-range-dual-motor.jpg"
     },
     {
-      "name": "Audi Q4 e-tron quattro",
-      "overall_score": 85,
-      "my_fit_score": 77,
-      "best_trim": "2024+ 45 / 55 quattro",
-      "trims_note": "2 powertrains: 45 · 55 quattro",
-      "dealer_is": "Hekla",
-      "range_km": 543,
-      "crate_fit": "Tight (Test)",
-      "make_patterns": ["\\baudi\\b"],
-      "model_patterns": ["\\bq4\\b"],
-      "require_awd_markers": ["\\bquattro\\b", "\\b45\\s*q\\b", "\\b50\\b", "\\b55\\b", "\\bawd\\b", "\\bfjórhjóladrif\\b"],
-      "new_price_isk": 9490000,
-      "clearance": "180mm",
-      "boot": "100cm arch",
-      "audio": "SONOS (optional)",
-      "carplay": "Wireless CarPlay",
-      "hud": "AR Head-Up Display (optional)",
-      "fallback_image": "https://veldurafbil.is/images/audi-q4-e-tron-quattro.jpg"
-    },
-    {
       "name": "XPeng G6 AWD",
       "overall_score": 81,
       "my_fit_score": 74,
