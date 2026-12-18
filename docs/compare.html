@@ -144,7 +144,7 @@
     </div>
   </div>
   <div class="sub">
-    Scored across your 5 priorities: <strong>Range</strong> &bull; <strong>QOL / ADAS (360° cameras, lane centering)</strong> &bull; <strong>Speakers</strong> &bull; <strong>Boot / 2-Crate Fit (102&times;67.5&times;47 cm)</strong> &bull; <strong>Snow Clearance</strong>. Tap <strong>+ Compare</strong> on up to 3 cars to inspect side-by-side.
+    Every car now shows <strong>two scores</strong>: <strong>My Fit /100</strong> (weighted to your priorities: <strong>Audio &amp; Acoustics 28%</strong>, <strong>IT / CarPlay / ADAS / 360° / Head-Up Display 28%</strong>, <strong>Boot / 2 Crates 20%</strong> with deductions for sloped hatches, <strong>Snow Clearance 14%</strong> with deductions &lt;160 mm, <strong>Range 10%</strong>, plus deductions for missing CarPlay &amp; unproven brand IT) alongside a balanced <strong>Overall /100</strong> score. Tap <strong>+ Compare</strong> on up to 3 cars to inspect side-by-side.
   </div>
 
   <div id="cmpTray" class="cmp-tray">
@@ -168,7 +168,8 @@
     <div class="right-ctrl">
       <input id="searchBox" class="search" type="text" placeholder="Search brand..." />
       <select id="sortSel" class="sort-sel" aria-label="Sort models">
-        <option value="overall">Sort: Overall</option>
+        <option value="myfit">Sort: My Fit Score</option>
+        <option value="overall">Sort: Overall Score</option>
         <option value="priority">Sort: My Priority</option>
         <option value="range">Sort: Range</option>
         <option value="qol">Sort: QOL / ADAS</option>
@@ -198,8 +199,8 @@ const CARS = [
     bootText: "513–566 L · Very boxy square tailgate", crateFit: "Strong",
     audioText: "Harman Kardon 8-spk + sub (upper trims)",
     carplayHud: "Wireless CarPlay · Head-Up Display (Earth / GT-Line, optional on lower trims)", hasCarplay: true, hasHud: true,
-    qolText: "HDA2 lane centering, 360° camera, Blind-Spot View Monitor in dash, heat pump, V2L",
-    scores: { range: 7.8, qol: 9.2, audio: 8.5, boot: 9.0, snow: 7.5 },
+    qolText: "HDA2 lane centering, 360° camera, Blind-Spot View Monitor in dash, heat pump",
+    scores: { range: 7.8, qol: 9.2, audio: 8.6, boot: 9.0, snow: 7.5 }, myFit: 87,
     pros: ["Loved it on test drive — great all-arounder", "Boxy vertical tailgate fits 2 crates easily", "Blind-Spot Camera in cluster + smooth HDA2 lane control", "Harman Kardon + sub + 7-year Kia warranty"],
     cons: ["400V charges slower (~38 min 10–80%) than Ioniq 5/XPeng", "166 mm clearance is mid-pack for deep snow", "Used AWD scarce under 7.5M (avoid 218 hp 2WD listings)"]
   },
@@ -212,7 +213,7 @@ const CARS = [
     audioText: "Bose 8-spk + amp (Calligraphy/Limited)",
     carplayHud: "Wireless CarPlay · AR Head-Up Display (Calligraphy / optional on lower trims)", hasCarplay: true, hasHud: true,
     qolText: "HDA2 + auto lane change, 360° camera, Blind-Spot View Monitor, rear wiper on 2025+, 18-min 800V charge",
-    scores: { range: 8.8, qol: 9.3, audio: 8.0, boot: 9.0, snow: 7.2 },
+    scores: { range: 8.8, qol: 9.3, audio: 8.2, boot: 9.0, snow: 7.2 }, myFit: 86,
     pros: ["104 cm between wheel arches fits both 51 cm crates cleanly", "2025+ facelift adds 84 kWh, rear wiper & physical buttons", "800V ultra-fast charging + best-in-class HDA2 & cameras", "2025 Calligraphy AWD listed used right now at 6.49M (-24%!)"],
     cons: ["160 mm clearance is slightly low for deep unplowed snow ruts", "Bose 8-spk is good (8/10) but behind Dynaudio/HK 16-spk", "Wide turning circle in tight city spots"]
   },
@@ -225,7 +226,7 @@ const CARS = [
     audioText: "Harman Kardon 9-spk (optional; common on GTX, base 7-spk avg)",
     carplayHud: "Wireless CarPlay · AR Head-Up Display (optional)", hasCarplay: true, hasHud: true,
     qolText: "Travel Assist lane centering, IQ.Light Matrix LED, 360° Area View (optional), battery preconditioning (2024+)",
-    scores: { range: 8.5, qol: 8.5, audio: 7.8, boot: 8.0, snow: 7.6 },
+    scores: { range: 8.5, qol: 8.5, audio: 7.9, boot: 8.0, snow: 7.6 }, myFit: 81,
     pros: ["Great value new (6.59M w/ grant) & strong Hekla service in Iceland", "2024+ upgrade adds preconditioning, smoother OS & 286–340 hp", "Travel Assist + IQ.Light Matrix LED excel in winter darkness", "GTX keeps exact same 163–165 mm clearance & often adds HK audio"],
     cons: ["101 cm arch width is 1 cm shy of 102 cm — verify crate fit in person", "GTX passive suspension is firmer unless equipped with DCC comfort mode", "Capacitive touch buttons on steering wheel"]
   },
@@ -238,7 +239,7 @@ const CARS = [
     audioText: "11-speaker premium system + subwoofer standard on AWD",
     carplayHud: "Wireless CarPlay · Head-Up Display", hasCarplay: true, hasHud: true,
     qolText: "360° HD camera, MG Pilot (ACC + lane centering + blind-spot), Head-Up Display, heated/cooled seats",
-    scores: { range: 7.9, qol: 8.1, audio: 8.3, boot: 9.4, snow: 9.0 },
+    scores: { range: 7.9, qol: 8.0, audio: 8.2, boot: 9.4, snow: 9.0 }, myFit: 81,
     pros: ["190 mm snow clearance + Dual Motor AWD brand new for 6.39M ISK!", "Massive 581–674 L boot + 67 L frunk easily fits 2 crates + gear", "11-speaker audio w/ subwoofer standard on AWD"],
     cons: ["Brand-new 2026 model — limited long-term Nordic reliability history", "MG Pilot lane assist can feel slightly more intrusive than Kia/VW", "Lower resale prestige than Kia/Hyundai/Škoda"]
   },
@@ -251,7 +252,7 @@ const CARS = [
     audioText: "Canton 12-spk + sub optional (base 8-spk avg)",
     carplayHud: "Wireless CarPlay · AR Head-Up Display (optional)", hasCarplay: true, hasHud: true,
     qolText: "Travel Assist lane centering, Matrix LED, 360° camera (optional), Head-Up Display (optional), physical buttons, built-in ice scraper",
-    scores: { range: 8.5, qol: 8.6, audio: 7.8, boot: 8.3, snow: 9.0 },
+    scores: { range: 8.5, qol: 8.6, audio: 7.8, boot: 8.3, snow: 9.0 }, myFit: 83,
     pros: ["186 mm snow clearance + proven Icelandic winter durability", "Comfortable ride + real physical climate controls", "585 L boxy boot with strong vertical clearance"],
     cons: ["97–100 cm right between arches — test placing crates slightly toward tailgate", "Canton audio & 360° camera are paid options (check listing spec)", "New/demo 85x sits near top of budget (8.29M)"]
   },
@@ -264,7 +265,7 @@ const CARS = [
     audioText: "Canton optional (base 8-spk avg)",
     carplayHud: "Wireless CarPlay · AR Head-Up Display (optional)", hasCarplay: true, hasHud: true,
     qolText: "Latest Škoda OS + Travel Assist + Matrix LED + optional 360° camera",
-    scores: { range: 8.9, qol: 8.5, audio: 7.6, boot: 7.2, snow: 8.0 },
+    scores: { range: 8.9, qol: 8.5, audio: 7.6, boot: 7.2, snow: 8.0 }, myFit: 79,
     pros: ["573 km WLTP range + 2025 used unit listed right now at 6.19M ISK", "1.5M ISK cheaper than Enyaq 85x with the same AWD powertrain", "170 mm snow clearance"],
     cons: ["Shorter 470 L boot & ~100 cm arch width — must test both 67.5 cm deep crates", "Base audio is average unless Canton is installed"]
   },
@@ -277,7 +278,7 @@ const CARS = [
     audioText: "Optional Focal 10-spk Hi-Fi (base 6-spk avg)",
     carplayHud: "Wireless CarPlay · No Head-Up Display (elevated 21\" i-Cockpit)", hasCarplay: true, hasHud: false,
     qolText: "21\" panoramic i-Cockpit, VisioPark 360° camera, Drive Assist Plus 2.0, Pixel LED",
-    scores: { range: 7.4, qol: 8.4, audio: 7.8, boot: 9.8, snow: 9.4 },
+    scores: { range: 7.4, qol: 8.1, audio: 7.8, boot: 9.8, snow: 9.4 }, myFit: 83,
     pros: ["200 mm snow clearance — highest of any mid-size SUV on your list", "103 cm arch width + 748 L boxy rear = effortless 2-crate fit", "2025 GT AWD used at Brimborg for 7.29M ISK (-16%)"],
     cons: ["Shorter 467 km WLTP range (~330–360 km in winter)", "Need optional Focal upgrade for great sound", "Small steering wheel i-Cockpit layout isn't for everyone"]
   },
@@ -290,7 +291,7 @@ const CARS = [
     audioText: "Bose 10-speaker premium audio standard on Evolve",
     carplayHud: "Wireless CarPlay · Head-Up Display (Evolve / optional on Advance)", hasCarplay: true, hasHud: true,
     qolText: "ProPILOT Assist w/ Navi-link, 360° Around View Monitor, digital mirror, Head-Up Display",
-    scores: { range: 8.1, qol: 8.6, audio: 8.7, boot: 7.6, snow: 8.8 },
+    scores: { range: 8.1, qol: 8.6, audio: 8.8, boot: 7.4, snow: 8.8 }, myFit: 84,
     pros: ["e-4ORCE AWD torque control is phenomenal on snow & ice", "180 mm clearance + quiet, plush lounge interior", "Bose 10-speaker audio standard on Evolve; 102–103 cm arch width"],
     cons: ["Slower ~130 kW max DC charging", "AWD trims reduce boot depth (415 L) — verify hatch clears crates", "Used Evolve prices still high (8.19M–8.49M)"]
   },
@@ -303,7 +304,7 @@ const CARS = [
     audioText: "Optional Burmester 12-spk surround (base 9-spk decent)",
     carplayHud: "Wireless CarPlay · Head-Up Display (optional)", hasCarplay: true, hasHud: true,
     qolText: "MBUX voice/nav, sharp 360° camera, optional Driving Assistance Pack",
-    scores: { range: 6.9, qol: 8.2, audio: 8.3, boot: 9.3, snow: 8.2 },
+    scores: { range: 6.2, qol: 7.8, audio: 8.2, boot: 9.3, snow: 8.0 }, myFit: 74,
     pros: ["105 cm wide square boot + upright hatch = zero crate slope issues", "2025 EQB 300 4MATIC (only 3k km!) listed at Askja for 6.69M ISK (-22%)", "Premium Mercedes cabin & great optional Burmester audio"],
     cons: ["Smallest battery (66.5 kWh) & shortest winter range (~300–340 km)", "100 kW max fast charging is slow for 2026 road trips", "Burmester, 360° cam & full lane assist are often paid options"]
   },
@@ -316,7 +317,7 @@ const CARS = [
     audioText: "18-speaker XOPERA (960W) standard — phenomenal",
     carplayHud: "Wireless CarPlay · No Head-Up Display", hasCarplay: true, hasHud: false,
     qolText: "XPILOT (360° + transparent chassis, auto-park, lane centering), 280+ kW 800V charging, heated/cooled seats",
-    scores: { range: 8.4, qol: 9.0, audio: 9.4, boot: 8.0, snow: 7.6 },
+    scores: { range: 8.4, qol: 8.3, audio: 9.4, boot: 7.0, snow: 7.6 }, myFit: 79,
     pros: ["18-speaker XOPERA sound system is near best-in-class", "Fully loaded standard (360° cam, auto-park, 800V ultra-fast charging)", "103 cm arch width; used Performance AWD at 6.49M ISK"],
     cons: ["Sloped coupe hatch — test that tailgate closes cleanly over 47 cm crates", "165 mm clearance is modest; screen-heavy controls & no rear wiper"]
   },
@@ -329,7 +330,7 @@ const CARS = [
     audioText: "12-speaker Dynaudio standard — rich & warm",
     carplayHud: "Wireless CarPlay · Head-Up Display (syncs CarPlay navigation)", hasCarplay: true, hasHud: true,
     qolText: "360° HD camera, Head-Up Display, rotating 15.6\" screen, lane centering, Nappa leather, 230 kW charging",
-    scores: { range: 8.3, qol: 8.6, audio: 9.0, boot: 7.8, snow: 7.0 },
+    scores: { range: 8.3, qol: 8.4, audio: 9.0, boot: 7.0, snow: 6.2 }, myFit: 75,
     pros: ["Huge 91.3 kWh Blade LFP battery + fast 230 kW DC charging", "12-speaker Dynaudio + upscale Nappa leather cabin", "2025 used AWD at 7.25M ISK (save 1.24M vs new)"],
     cons: ["157 mm clearance is on the lower side for deep snow", "Coupe hatch slope — test both crates before buying"]
   },
@@ -342,7 +343,7 @@ const CARS = [
     audioText: "14-speaker Dynaudio standard — big step over Leapmotor",
     carplayHud: "Wireless CarPlay · AR Head-Up Display", hasCarplay: true, hasHud: true,
     qolText: "360° camera, AR Head-Up Display, lane centering, 265 kW fast charge, 5-star Euro NCAP, heat pump",
-    scores: { range: 8.3, qol: 8.5, audio: 9.1, boot: 6.5, snow: 6.6 },
+    scores: { range: 8.3, qol: 8.3, audio: 9.1, boot: 5.8, snow: 5.8 }, myFit: 72,
     pros: ["Crazy value at 5.99M new: 610 hp AWD, 85 kWh, 522 km WLTP, 265 kW charge", "14-speaker Dynaudio far better than Leapmotor at same price", "5-year warranty through BL"],
     cons: ["Only 155 mm ground clearance — low for Icelandic snow ruts", "462 L sloped boot may fail 2-crate test (bring crates to BL!)", "Flush handles can freeze in sleet; 484 kg low payload"]
   },
@@ -355,7 +356,7 @@ const CARS = [
     audioText: "12-spk standard · Harman Kardon 16-spk (1,400W) w/ Plus Pack",
     carplayHud: "Wireless CarPlay · Head-Up Display (optional / Plus Pack)", hasCarplay: true, hasHud: true,
     qolText: "Google Built-in, Pilot Assist + lane change, 360° cam, HD digital mirror, 100 kWh range",
-    scores: { range: 9.4, qol: 9.1, audio: 9.5, boot: 8.6, snow: 8.2 },
+    scores: { range: 9.4, qol: 9.1, audio: 9.5, boot: 7.8, snow: 8.2 }, myFit: 86,
     pros: ["Huge 590 km WLTP range (100 kWh) + 116 cm widest boot floor", "Harman Kardon 16-speaker (1,400W) + Google Maps built-in", "166–186 mm clearance handles winter well"],
     cons: ["9.59M ISK new — only rare used/demo units fit under 8.5M", "No rear window (camera mirror); check 47 cm crate height under roofline"]
   },
@@ -368,22 +369,22 @@ const CARS = [
     audioText: "SONOS 10-spk premium audio on upper trims (base 8-spk ok)",
     carplayHud: "Wireless CarPlay · AR Head-Up Display (optional)", hasCarplay: true, hasHud: true,
     qolText: "Adaptive Cruise Assist, Matrix LED, AR Head-Up Display (optional), optional 360° camera, real climate buttons",
-    scores: { range: 8.5, qol: 8.5, audio: 8.6, boot: 8.0, snow: 8.7 },
+    scores: { range: 8.5, qol: 8.5, audio: 8.6, boot: 8.0, snow: 8.7 }, myFit: 84,
     pros: ["180 mm snow clearance + refined Audi cabin + physical climate buttons", "2025 Q4 45 quattro (11k km) available right now at 7.99M ISK (-16%)", "SONOS audio sounds crisp; 543 km range w/ preconditioning"],
     cons: ["100 cm arch width is 2 cm shy of 102 cm — test both crates", "SONOS & 360° camera are optional on base Tech trims"]
   },
   {
-    id: "bmw-ix3", brand: "BMW", model: "iX3 50 xDrive (Neue Klasse)", priority: 10, tag: "FUTURE DREAM", tagCls: "", dealer: "BL",
-    priceNew: 12.54, priceUsed: null, priceNote: "12.54M–13.09M new (tracked for future drops)",
-    bestTrim: "50 xDrive Neue Klasse (800V)",
-    rangeKm: 750, battery: "108.7 kWh (800V Neue Klasse)", clearanceMm: 179,
-    bootText: "520 L rear + 58 L frunk", crateFit: "Good",
-    audioText: "Harman Kardon surround optional",
-    carplayHud: "Wireless CarPlay · Panoramic Head-Up Display", hasCarplay: true, hasHud: true,
-    qolText: "Next-gen BMW Panoramic iDrive X across windshield, Driving Assistant Pro, 360° view, 400 kW charge",
-    scores: { range: 10.0, qol: 9.6, audio: 9.0, boot: 8.5, snow: 8.7 },
-    pros: ["679–805 km WLTP range (108.7 kWh) & brand-new 800V Neue Klasse build", "179 mm snow clearance + next-gen Panoramic iDrive & ADAS"],
-    cons: ["12.54M+ new — ~4M ISK above budget right now; won't hit <=8.5M used soon"]
+    id: "mazda-cx6e", brand: "Mazda", model: "CX-6e Dual Motor AWD", priority: 10, tag: "23-SPK AUDIO", tagCls: "", dealer: "Brimborg",
+    priceNew: 7.29, priceUsed: null, priceNote: "~7.29M new (upcoming AWD model)",
+    bestTrim: "Dual Motor AWD (23-spk + AR Head-Up Display)",
+    rangeKm: 484, battery: "78–80 kWh", clearanceMm: 175,
+    bootText: "468 L rear + 80 L frunk · sloped coupe hatch", crateFit: "Check Slope",
+    audioText: "23-speaker premium sound system (incl. headrest speakers)",
+    carplayHud: "Wireless CarPlay · AR Head-Up Display", hasCarplay: true, hasHud: true,
+    qolText: "360° HD camera, AR Head-Up Display, lane centering, Mazda/Changan new EV platform",
+    scores: { range: 7.8, qol: 8.2, audio: 9.0, boot: 7.0, snow: 8.5 }, myFit: 78,
+    pros: ["23-speaker audio + AR Head-Up Display + 175 mm snow clearance", "80 L front trunk adds extra storage alongside rear boot"],
+    cons: ["Sloped 468 L coupe hatch — docked points until 2 crates are tested", "First-year co-developed platform with unproven long-term IT polish"]
   },
   {
     id: "leapmotor-c10", brand: "Leapmotor", model: "C10 Design AWD", priority: 10, tag: "BUDGET 6M NEW", tagCls: "", dealer: "Þverholt / Stellantis",
@@ -391,12 +392,12 @@ const CARS = [
     bestTrim: "Design AWD (81.9 kWh)",
     rangeKm: 435, battery: "81.9 kWh", clearanceMm: 180,
     bootText: "435 L boxy floor", crateFit: "Check Depth",
-    audioText: "12-spk system (you rated sound 'just ok')",
+    audioText: "12-spk system (you rated 3/5 on test drive)",
     carplayHud: "NO CarPlay on 2025–26 stock · Built-in CarPlay on Jan 2027+ orders · No Head-Up Display", hasCarplay: false, hasHud: false,
     qolText: "360° camera, adaptive cruise + lane centering (chatty chimes), panoramic roof, heated/cooled seats",
-    scores: { range: 7.0, qol: 7.0, audio: 6.5, boot: 7.4, snow: 8.5 },
+    scores: { range: 6.5, qol: 5.8, audio: 6.0, boot: 7.4, snow: 8.5 }, myFit: 63,
     pros: ["180 mm snow clearance + AWD brand-new under 6.0M ISK", "Built-in Apple CarPlay confirmed for Jan 2027+ orders", "Roomy rear cabin & strong comfort features for the price"],
-    cons: ["NO built-in CarPlay on existing 2025–2026 used/stock units, and no Head-Up Display", "Test-drove as 7/10 with just-ok sound quality & shorter 435 km WLTP range"]
+    cons: ["NO built-in CarPlay on existing 2025–2026 used/stock units, and no Head-Up Display", "Rated 3/5 on audio during test drive & shorter 435 km WLTP winter range"]
   }
 ];
 
@@ -412,7 +413,7 @@ function fitCls(f) {
 }
 function esc(s) { return String(s ?? "").replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
 
-let activeFilter = "all", activeSort = "overall", searchQuery = "", compared = [];
+let activeFilter = "all", activeSort = "myfit", searchQuery = "", compared = [];
 
 function renderCompare() {
   const tray = document.getElementById("cmpTray");
@@ -421,7 +422,8 @@ function renderCompare() {
   tray.classList.add("open");
   const picked = compared.map(id => CARS.find(c => c.id === id)).filter(Boolean);
   const rows = [
-    ["Overall", c => `<strong>${overall(c)} / 100</strong>`],
+    ["My Fit Score", c => `<strong style="color:${barColor(c.myFit/10)}">${c.myFit} / 100</strong>`],
+    ["Overall Score", c => `<strong>${overall(c)} / 100</strong>`],
     ["Iceland Price", c => esc(c.priceNote)],
     ["Best Trim", c => esc(c.bestTrim)],
     ["Range", c => `<strong>${c.rangeKm} km</strong> (${esc(c.battery)})`],
@@ -451,7 +453,8 @@ function renderGrid() {
   });
 
   list.sort((a, b) => {
-    if (activeSort === "priority") return (a.priority - b.priority) || (overall(b) - overall(a));
+    if (activeSort === "myfit") return (b.myFit - a.myFit) || (overall(b) - overall(a));
+    if (activeSort === "priority") return (a.priority - b.priority) || (b.myFit - a.myFit);
     if (activeSort === "range") return b.rangeKm - a.rangeKm;
     if (activeSort === "qol") return b.scores.qol - a.scores.qol;
     if (activeSort === "audio") return b.scores.audio - a.scores.audio;
@@ -483,7 +486,9 @@ function renderGrid() {
             <div class="price-note">${esc(c.priceNote)}</div>
           </div>
           <div class="score-box">
-            <div class="ov-num" style="color:${barColor(ov/10)}">${ov}<span class="ov-sub">/100</span></div>
+            <div style="font-size:9px;font-weight:800;letter-spacing:0.6px;text-transform:uppercase;color:var(--muted)">My Fit</div>
+            <div class="ov-num" style="color:${barColor(c.myFit/10)}">${c.myFit}<span class="ov-sub">/100</span></div>
+            <div style="font-size:10px;color:var(--muted);margin-bottom:3px">Overall: <strong style="color:var(--text)">${ov}</strong></div>
             <button type="button" data-cmp="${c.id}" class="cmp-btn ${isCmp ? 'on' : ''}">${isCmp ? 'Comparing ✓' : '+ Compare'}</button>
           </div>
         </div>

@@ -1391,6 +1391,7 @@ def _build_webapp_payload(
         "primaryCap": primary_cap,
         "tentativeCap": tentative_cap,
         "maxKm": cfg["max_mileage_km"],
+        "maxAgeMo": cfg["max_age_months"],
         "cutoff": f"{cut_y}-{cut_m:02d}+",
         "loanDefaults": loan_defaults,
         "counts": {
@@ -1844,7 +1845,7 @@ function syncLoanUI() {{
 function renderHeader() {{
   document.getElementById('runDate').textContent = DATA.runDate;
   document.getElementById('subLine').textContent =
-    `Pure Electric · AWD · Max 24 mo (${{DATA.cutoff}}) · ≤ ${{(DATA.maxKm/1000).toFixed(0)}}k km · Target ≤ 6.0M ISK (Tentative ≤ 8.5M) · Updated ${{DATA.runTimeUtc.slice(11,16)}} UTC`;
+    `Pure Electric · AWD · Max ${{DATA.maxAgeMo || 36}} mo (${{DATA.cutoff}}) · ≤ ${{(DATA.maxKm/1000).toFixed(0)}}k km · Target ≤ 6.0M ISK (Tentative ≤ 8.5M) · Updated ${{DATA.runTimeUtc.slice(11,16)}} UTC`;
 
   const c = DATA.counts;
   const diffTxt = DATA.diff.isFirstRun ? 'BASE' : `+${{c.newToday}} / -${{c.removed}}`;
@@ -2212,6 +2213,8 @@ def build_a4_sheet_page(
             "name": name,
             "priority": prio,
             "priorityLabel": prio_label,
+            "overallScore": int(m.get("overall_score") or 0),
+            "myFitScore": int(m.get("my_fit_score") or 0),
             "bestTrim": best_trim,
             "trimsNote": trims_note,
             "dealer": dealer_is,
@@ -2240,10 +2243,10 @@ def build_a4_sheet_page(
             "bestUrl": best_url,
         })
 
-    # Default order: Priority (#1 EV5, #2 Ioniq 5, #3 ID.4), then available used & lowest effective price
+    # Default order: Priority (#1 EV5, #2 Ioniq 5, #3 ID.4), then My Fit score desc, then price
     model_rows.sort(key=lambda r: (
         r["priority"],
-        0 if (r["avgUsed"] and r["avgUsed"] <= primary_cap) or (r["newPrice"] and r["newPrice"] <= primary_cap) else 1,
+        -(r["myFitScore"] or 0),
         r["avgUsed"] if r["avgUsed"] else (r["newPrice"] or 99_000_000),
     ))
 
@@ -2252,6 +2255,8 @@ def build_a4_sheet_page(
         "runTimeUtc": run_time_utc,
         "primaryCap": primary_cap,
         "tentativeCap": tentative_cap,
+        "maxKm": cfg["max_mileage_km"],
+        "maxAgeMo": cfg["max_age_months"],
         "cutoff": f"{cut_y}-{cut_m:02d}+",
         "loanDefaults": loan_defaults,
         "models": model_rows,
@@ -2672,6 +2677,7 @@ def build_a4_sheet_page(
         <tr>
           <th class="ctr" data-sort="priority" title="Sort by priority & star">&#9733;</th>
           <th data-sort="name">Model &amp; Smart Trim</th>
+          <th class="ctr" data-sort="myFit" title="My Fit weighted score (Audio + IT/CarPlay/ADAS/360/Head-Up Display + Boot + Snow + Range)">My<br/>Fit</th>
           <th class="num" data-sort="newPrice">New<br/>(ISK)</th>
           <th class="num" data-sort="avgUsed">Avg Sale<br/>(ISK)</th>
           <th class="num" data-sort="loan" id="loanColHdr">Arion<br/>20%/7y</th>
@@ -2838,8 +2844,9 @@ function sortModels(arr) {{
     let cmp = 0;
     if (sortKey === 'priority') {{
       const sa = starred.has(a.id) ? 0 : 1, sb = starred.has(b.id) ? 0 : 1;
-      const pa = a.avgUsed || a.newPrice || 9e9, pb = b.avgUsed || b.newPrice || 9e9;
-      cmp = (sa - sb) || (a.priority - b.priority) || (pa - pb);
+      cmp = (sa - sb) || (a.priority - b.priority) || ((b.myFitScore || 0) - (a.myFitScore || 0));
+    }} else if (sortKey === 'myFit') {{
+      cmp = ((b.myFitScore || 0) - (a.myFitScore || 0)) || ((b.overallScore || 0) - (a.overallScore || 0));
     }} else if (sortKey === 'name') {{
       cmp = a.name.localeCompare(b.name);
     }} else if (sortKey === 'newPrice') {{
@@ -2892,7 +2899,7 @@ function render() {{
     <div><strong>Arion Gr&aelig;nt b&iacute;lal&aacute;n:</strong> ${{loan.downPct}}% down &bull; ${{loan.term}} yr @ ${{tier.ev_rate.toFixed(2)}}% (${{esc(tier.ltv_label)}})</div>
   `;
   document.getElementById('loanColHdr').innerHTML = `Arion<br/>${{loan.downPct}}%/${{loan.term}}y`;
-  document.getElementById('sheetFooterRight').textContent = `1 smart row per watched model · Pure Electric AWD · Max 24 mo (${{DATA.cutoff}}) · therealkoalason.github.io/iceland-ev-watch`;
+  document.getElementById('sheetFooterRight').textContent = `1 smart row per watched model · Pure Electric AWD · Max ${{DATA.maxAgeMo || 36}} mo (${{DATA.cutoff}}) · ≤ ${{(DATA.maxKm/1000).toFixed(0)}}k km · therealkoalason.github.io/iceland-ev-watch`;
 
   const withUsed = rows.filter(m => m.usedCount > 0);
   const totalLiveAds = rows.reduce((s, m) => s + m.usedCount, 0);
@@ -2915,7 +2922,7 @@ function render() {{
 
   const tbody = document.getElementById('sheetBody');
   if (!rows.length) {{
-    tbody.innerHTML = '<tr><td colspan="11" class="empty-row">No models match this filter.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="12" class="empty-row">No models match this filter.</td></tr>';
     return;
   }}
 
@@ -2962,6 +2969,11 @@ function render() {{
     const rCls = m.rangeKm >= 540 ? 'range-hi' : (m.rangeKm >= 480 ? 'range-mid' : 'range-lo');
     const rangeCell = m.rangeKm ? `<span class="range-val ${{rCls}}">${{m.rangeKm}} km</span>` : '—';
 
+    const fitCls = m.myFitScore >= 84 ? 'b-green' : (m.myFitScore >= 78 ? 'b-blue' : 'b-rose');
+    const fitCell = m.myFitScore
+      ? `<span class="badge ${{fitCls}}" style="font-size:10px;padding:1.5px 6px">${{m.myFitScore}}</span><div class="sub-num">all ${{m.overallScore || '—'}}</div>`
+      : '<span class="badge b-muted">&mdash;</span>';
+
     return `
       <tr class="${{rowCls}}">
         <td class="ctr" style="white-space:nowrap">
@@ -2971,6 +2983,7 @@ function render() {{
           <div class="model-name">${{esc(m.name)}}</div>
           <div class="trim-line" title="${{esc((m.bestTrim || '') + (m.trimsNote ? ' — ' + m.trimsNote : ''))}}">${{trimDetail}}</div>
         </td>
+        <td class="ctr">${{fitCell}}</td>
         <td class="num">${{newCell}}</td>
         <td class="num">${{usedCell}}</td>
         <td class="num">${{loanCell}}</td>
