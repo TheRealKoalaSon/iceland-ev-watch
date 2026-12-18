@@ -3670,8 +3670,11 @@ def main() -> int:
 
     if args.render_only or args.test_visual:
         meta_by_model = model_meta_map(cfg)
+        target_names = set(meta_by_model.keys())
         listings = []
         for row in prev_state.get("listings", {}).values():
+            if row.get("model_group") not in target_names:
+                continue
             row = dict(row)
             row.setdefault("image_url", "")
             if not row["image_url"]:
@@ -3723,7 +3726,15 @@ def main() -> int:
     DOCS_DIR.mkdir(parents=True, exist_ok=True)
 
     # 0. Cache same-origin thumbnails into docs/thumbs/ so photos always load on phones
-    thumb_map = sync_local_thumbs(listings, cfg)
+    if args.render_only:
+        thumb_dir = DOCS_DIR / "thumbs"
+        thumb_map = {}
+        for it in listings:
+            fname = f"{re.sub(r'[^a-zA-Z0-9_-]', '_', it.uid)}.jpg"
+            if (thumb_dir / fname).exists():
+                thumb_map[it.uid] = f"thumbs/{fname}"
+    else:
+        thumb_map = sync_local_thumbs(listings, cfg)
 
     # 1. Build responsive interactive GitHub Pages web app (docs/index.html) & A4 one-page sheet (docs/sheet.html)
     webapp_html = build_interactive_webapp(listings, diff, history, benchmarks, thumb_map, cfg, run_date, now_iso)
@@ -3732,12 +3743,16 @@ def main() -> int:
     (DOCS_DIR / "sheet.html").write_text(a4_html, encoding="utf-8")
     (DOCS_DIR / ".nojekyll").write_text("", encoding="utf-8")
 
-    # 2. Render compact Retina preview PNG for ntfy push notification
-    preview_html, est_height = build_preview_card_html(listings, diff, history, benchmarks, thumb_map, cfg, run_date)
-    preview_html_path = REPORTS_DIR / "preview_card.html"
-    png_path = REPORTS_DIR / "daily_card.png"
-    preview_html_path.write_text(preview_html, encoding="utf-8")
-    png_ok = render_png_card(preview_html_path, png_path, est_height)
+    if not args.render_only:
+        # 2. Render compact Retina preview PNG for ntfy push notification
+        preview_html, est_height = build_preview_card_html(listings, diff, history, benchmarks, thumb_map, cfg, run_date)
+        preview_html_path = REPORTS_DIR / "preview_card.html"
+        png_path = REPORTS_DIR / "daily_card.png"
+        preview_html_path.write_text(preview_html, encoding="utf-8")
+        png_ok = render_png_card(preview_html_path, png_path, est_height)
+    else:
+        png_path = REPORTS_DIR / "daily_card.png"
+        png_ok = False
 
     # 3. Markdown report & state snapshot
     report_md = build_markdown_report(listings, diff, history, benchmarks, errors, cfg, run_date)
