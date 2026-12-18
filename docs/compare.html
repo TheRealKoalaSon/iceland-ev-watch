@@ -144,7 +144,7 @@
     </div>
   </div>
   <div class="sub">
-    Every car shows <strong>two apples-to-apples scores</strong> based on <strong>actual new Iceland price</strong>: <strong>My Fit /100</strong> (<strong>Audio &amp; Acoustics 28%</strong>, <strong>IT / CarPlay / ADAS / 360° / Head-Up Display 28%</strong>, <strong>Boot / 2 Crates 20%</strong> w/ sloped-hatch deduction, <strong>Snow Clearance 14%</strong> vs Kia EV6 160 mm benchmark, <strong>Range 10%</strong>, plus price tier: <strong>&le; 6.0M +4</strong>, <strong>&gt; 7.0M &minus;4</strong>, <strong>&gt; 8.5M &minus;7</strong>) alongside a balanced <strong>Overall /100</strong> score. Tap <strong>+ Compare</strong> on up to 3 cars to inspect side-by-side.
+    Every car (all <strong>&le; 8.5M ISK new</strong>) shows <strong>two apples-to-apples scores</strong> based on <strong>actual new Iceland price</strong>: <strong>My Fit /100</strong> (<strong>Audio &amp; Acoustics 28%</strong>, <strong>IT / CarPlay / ADAS / 360° / Head-Up Display 28%</strong>, <strong>Boot / 2 Crates 20%</strong> w/ sloped-hatch deduction, <strong>Snow Clearance 14%</strong> vs Kia EV6 160 mm benchmark, <strong>Range 10%</strong>, plus price tier: <strong>&le; 6.0M +4</strong>, <strong>&gt; 7.0M &minus;4</strong>) alongside a balanced <strong>Overall /100</strong> score. Tap <strong>+ Compare</strong> on up to 3 cars to inspect side-by-side.
   </div>
 
   <div id="cmpTray" class="cmp-tray">
@@ -157,7 +157,7 @@
 
   <div class="controls">
     <div id="tabs" class="tabs">
-      <button class="tab active" data-f="all">All (12)</button>
+      <button class="tab active" data-f="all">All (11)</button>
       <button class="tab" data-f="fav">Top Picks (#1–#3)</button>
       <button class="tab" data-f="cphud">CarPlay + Head-Up Display</button>
       <button class="tab" data-f="crate">Best 2-Crate Fit</button>
@@ -307,19 +307,6 @@ const CARS = [
     scores: { range: 8.8, qol: 8.6, audio: 9.2, boot: 7.2, snow: 9.6 }, myFit: 79,
     pros: ["Adjustable air suspension up to 255 mm (25.5 cm!) crushes Icelandic snow ruts", "19-speaker premium audio + 63\" AR Head-Up Display + Apple CarPlay", "Huge 111 kWh battery (540 km WLTP) + 62 L frunk"],
     cons: ["7.99M–8.49M new (-4 price penalty vs ≤7M models); verify Exclusive trim for air suspension", "4.92 m larger footprint + sloped tailgate — test both crates in person", "Newer Chinese brand software polish"]
-  },
-  {
-    id: "polestar-4", brand: "Polestar", model: "Polestar 4 LR Dual Motor", priority: 10, tag: "STRETCH LUXURY", tagCls: "", dealer: "Brimborg",
-    priceNew: 9.59, priceUsed: 8.40, priceNote: "9.59M new (watch used/demo <= 8.5M)",
-    bestTrim: "LR Dual Motor + Plus Pack (Harman Kardon)",
-    rangeKm: 590, battery: "100 kWh (NMC)", clearanceMm: 176,
-    bootText: "526 L · 116 cm between wheel arches (widest of all!)", crateFit: "Easy Width",
-    audioText: "12-spk standard · Harman Kardon 16-spk (1,400W) w/ Plus Pack",
-    carplayHud: "Wireless CarPlay · Head-Up Display (optional / Plus Pack)", hasCarplay: true, hasHud: true,
-    qolText: "Google Built-in, Pilot Assist + lane change, 360° cam, HD digital mirror, 100 kWh range",
-    scores: { range: 9.4, qol: 9.1, audio: 9.5, boot: 7.8, snow: 8.2 }, myFit: 79,
-    pros: ["Huge 590 km WLTP range (100 kWh) + 116 cm widest boot floor", "Harman Kardon 16-speaker (1,400W) + Google Maps built-in", "166–186 mm clearance handles winter well"],
-    cons: ["9.59M ISK new — only rare used/demo units fit under 8.5M", "No rear window (camera mirror); check 47 cm crate height under roofline"]
   },
   {
     id: "mazda-cx6e", brand: "Mazda", model: "CX-6e Dual Motor AWD", priority: 10, tag: "23-SPK AUDIO", tagCls: "", dealer: "Brimborg",

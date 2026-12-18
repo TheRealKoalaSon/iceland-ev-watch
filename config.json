@@ -207,27 +207,6 @@
       "fallback_image": "https://veldurafbil.is/images/peugeot-e-5008-alt.jpg"
     },
     {
-      "name": "Polestar 4 AWD",
-      "overall_score": 88,
-      "my_fit_score": 79,
-      "best_trim": "LR Dual Motor (+ Plus Pack)",
-      "trims_note": "1 AWD base + Plus/Pilot packs",
-      "dealer_is": "Brimborg",
-      "range_km": 590,
-      "crate_fit": "Check Roof",
-      "make_patterns": ["\\bpolestar\\b"],
-      "model_patterns": ["\\bpolestar\\s*4\\b", "^\\s*4\\b", "\\b4\\s*(?:long|lr|dual|awd)\\b"],
-      "new_price_isk": 9590000,
-      "clearance": "176mm",
-      "boot": "116cm widest",
-      "audio": "Harman Kardon 16-spk (optional)",
-      "carplay": "Wireless CarPlay",
-      "hud": "Head-Up Display (optional)",
-      "hud_trims": ["plus"],
-      "hud_when_trim": "Head-Up Display",
-      "fallback_image": "https://veldurafbil.is/images/polestar-4-long-range-dual-motor.jpg"
-    },
-    {
       "name": "XPeng G6 AWD",
       "overall_score": 81,
       "my_fit_score": 74,
