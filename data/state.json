@@ -1,6 +1,23 @@
 {
-  "last_run": "2026-12-17T22:34:51.152911+00:00",
+  "last_run": "2026-12-18T00:30:11.942211+00:00",
   "listings": {
+    "notadir:788155": {
+      "uid": "notadir:788155",
+      "source": "notadir.is",
+      "category": "used_demo",
+      "model_group": "Mercedes EQB 4MATIC",
+      "title": "2024 Mercedes-Benz EQB 300 4MATIC PURE",
+      "year": 2024,
+      "reg_month": 7,
+      "price_isk": 5890000,
+      "mileage_km": 12000,
+      "dealer": "K 7 Krókháls 7",
+      "url": "https://notadir.is/soluskra/788155?gerd=1635&bid=81",
+      "listed_info": "Reg 07/2024 · Updated 2026-12-12",
+      "extra": "229 hp · also on bilasolur.is",
+      "tier": "primary",
+      "image_url": "https://bilasolur.is/CarImage.aspx?s=81&c=788155&p=4879875&w=600"
+    },
     "notadir:858182": {
       "uid": "notadir:858182",
       "source": "notadir.is",
@@ -35,6 +52,142 @@
       "tier": "tentative",
       "image_url": "https://bilasolur.is/CarImage.aspx?s=148&c=641530&p=4138246&w=600"
     },
+    "notadir:830431": {
+      "uid": "notadir:830431",
+      "source": "notadir.is",
+      "category": "used_demo",
+      "model_group": "Mercedes EQB 4MATIC",
+      "title": "2023 Mercedes-Benz EQB 300 4MATIC PROGRESSIVE",
+      "year": 2023,
+      "reg_month": 12,
+      "price_isk": 6790000,
+      "mileage_km": 26000,
+      "dealer": "K7 Krókháls 7 Umboðssala ekki á staðnum",
+      "url": "https://notadir.is/soluskra/830431?gerd=1635&bid=81",
+      "listed_info": "Reg 12/2023 · Updated 2026-12-10",
+      "extra": "229 hp · also on bilasolur.is",
+      "tier": "tentative",
+      "image_url": "https://bilasolur.is/CarImage.aspx?s=81&c=830431&p=4888284&w=600"
+    },
+    "bilasolur:19:980926": {
+      "uid": "bilasolur:19:980926",
+      "source": "bilasolur.is",
+      "category": "used_demo",
+      "model_group": "VW ID.4 AWD",
+      "title": "2023 Vw Id.4 Gtx 220 Kw",
+      "year": 2023,
+      "reg_month": 12,
+      "price_isk": 5490000,
+      "mileage_km": 49000,
+      "dealer": "Bílaland (BL) (Bílaland Krókhálsi K7)",
+      "url": "https://bilasolur.is/CarDetails.aspx?bid=19&cid=980926&sid=1084394",
+      "listed_info": "Reg 12/2023",
+      "extra": "",
+      "tier": "primary",
+      "image_url": "https://p1.bilasolur.is:443/CarImage/19/980926/4752711/400?v=00-00-00-00-02-CD-24-1B"
+    },
+    "bilasolur:19:308722": {
+      "uid": "bilasolur:19:308722",
+      "source": "bilasolur.is",
+      "category": "used_demo",
+      "model_group": "Nissan Ariya e-4ORCE AWD",
+      "title": "2023 Nissan Ariya Evo 87Kwh Awd",
+      "year": 2023,
+      "reg_month": 12,
+      "price_isk": 5790000,
+      "mileage_km": 50000,
+      "dealer": "Bílaland (BL) (Bílaland Krókhálsi K7)",
+      "url": "https://bilasolur.is/CarDetails.aspx?bid=19&cid=308722&sid=1101110",
+      "listed_info": "Reg 12/2023",
+      "extra": "",
+      "tier": "primary",
+      "image_url": "https://p1.bilasolur.is:443/CarImage/19/308722/5079286/400?v=00-00-00-00-02-EA-EF-66"
+    },
+    "bilasolur:98:410073": {
+      "uid": "bilasolur:98:410073",
+      "source": "bilasolur.is",
+      "category": "used_demo",
+      "model_group": "Hyundai Ioniq 5 AWD",
+      "title": "2024 Hyundai Ioniq5 Comfort 77Kwh",
+      "year": 2024,
+      "reg_month": 9,
+      "price_isk": 5890000,
+      "mileage_km": 43000,
+      "dealer": "Selhella 5",
+      "url": "https://bilasolur.is/CarDetails.aspx?bid=98&cid=410073&sid=1097611",
+      "listed_info": "Reg 09/2024",
+      "extra": "",
+      "tier": "primary",
+      "image_url": "https://p1.bilasolur.is:443/CarImage/98/410073/5018990/400?v=00-00-00-00-02-E5-4B-4E"
+    },
+    "bilasolur:99:424326": {
+      "uid": "bilasolur:99:424326",
+      "source": "bilasolur.is",
+      "category": "used_demo",
+      "model_group": "Hyundai Ioniq 5 AWD",
+      "title": "2024 Hyundai Ioniq5 Comfort 77Kwh",
+      "year": 2024,
+      "reg_month": 9,
+      "price_isk": 5890000,
+      "mileage_km": 33000,
+      "dealer": "Á staðnum",
+      "url": "https://bilasolur.is/CarDetails.aspx?bid=99&cid=424326&sid=1101297",
+      "listed_info": "Reg 09/2024",
+      "extra": "",
+      "tier": "primary",
+      "image_url": "https://p1.bilasolur.is:443/CarImage/99/424326/5084102/400?v=00-00-00-00-02-EB-59-5F"
+    },
+    "bilasolur:98:218903": {
+      "uid": "bilasolur:98:218903",
+      "source": "bilasolur.is",
+      "category": "used_demo",
+      "model_group": "Hyundai Ioniq 5 AWD",
+      "title": "2024 Hyundai Ioniq5 Comfort 77Kwh",
+      "year": 2024,
+      "reg_month": 9,
+      "price_isk": 5890000,
+      "mileage_km": 33000,
+      "dealer": "Bílasölur (#98)",
+      "url": "https://bilasolur.is/CarDetails.aspx?bid=98&cid=218903&sid=1100412",
+      "listed_info": "Reg 09/2024",
+      "extra": "",
+      "tier": "primary",
+      "image_url": "https://p1.bilasolur.is:443/CarImage/98/218903/5064359/400?v=00-00-00-00-02-E9-9B-69"
+    },
+    "bilasolur:85:908786": {
+      "uid": "bilasolur:85:908786",
+      "source": "bilasolur.is",
+      "category": "used_demo",
+      "model_group": "Hyundai Ioniq 5 AWD",
+      "title": "2024 Hyundai Ioniq5",
+      "year": 2024,
+      "reg_month": 9,
+      "price_isk": 5890000,
+      "mileage_km": 43000,
+      "dealer": "Bílasölur (#85)",
+      "url": "https://bilasolur.is/CarDetails.aspx?bid=85&cid=908786&sid=1097892",
+      "listed_info": "Reg 09/2024",
+      "extra": "",
+      "tier": "primary",
+      "image_url": "https://p1.bilasolur.is:443/CarImage/85/908786/5024494/400?v=00-00-00-00-02-E5-C9-8F"
+    },
+    "bilasolur:123:867635": {
+      "uid": "bilasolur:123:867635",
+      "source": "bilasolur.is",
+      "category": "used_demo",
+      "model_group": "Hyundai Ioniq 5 AWD",
+      "title": "2025 Hyundai Ioniq5 Style 77Kwh",
+      "year": 2025,
+      "reg_month": 1,
+      "price_isk": 5980000,
+      "mileage_km": 58000,
+      "dealer": "Bílasölur (#123)",
+      "url": "https://bilasolur.is/CarDetails.aspx?bid=123&cid=867635&sid=1090184",
+      "listed_info": "Reg 01/2025",
+      "extra": "",
+      "tier": "primary",
+      "image_url": "https://p1.bilasolur.is:443/CarImage/123/867635/4868104/400?v=00-00-00-00-02-D7-EF-54"
+    },
     "bilasolur:65:486798": {
       "uid": "bilasolur:65:486798",
       "source": "bilasolur.is",
@@ -52,6 +205,74 @@
       "tier": "primary",
       "image_url": "https://p1.bilasolur.is:443/CarImage/65/486798/3734953/400?v=00-00-00-00-02-2A-3D-4B"
     },
+    "bilasolur:85:214823": {
+      "uid": "bilasolur:85:214823",
+      "source": "bilasolur.is",
+      "category": "used_demo",
+      "model_group": "Hyundai Ioniq 5 AWD",
+      "title": "2024 Hyundai Ioniq5 Premium Awd",
+      "year": 2024,
+      "reg_month": 5,
+      "price_isk": 5990000,
+      "mileage_km": 9000,
+      "dealer": "Á staðnum",
+      "url": "https://bilasolur.is/CarDetails.aspx?bid=85&cid=214823&sid=1092717",
+      "listed_info": "Reg 05/2024",
+      "extra": "",
+      "tier": "primary",
+      "image_url": "https://p1.bilasolur.is:443/CarImage/85/214823/4923988/400?v=00-00-00-00-02-DC-C4-3B"
+    },
+    "bilasolur:98:600546": {
+      "uid": "bilasolur:98:600546",
+      "source": "bilasolur.is",
+      "category": "used_demo",
+      "model_group": "Nissan Ariya e-4ORCE AWD",
+      "title": "2024 Nissan Ariya Evolve",
+      "year": 2024,
+      "reg_month": 11,
+      "price_isk": 5990000,
+      "mileage_km": 35000,
+      "dealer": "Selhella 5",
+      "url": "https://bilasolur.is/CarDetails.aspx?bid=98&cid=600546&sid=1093565",
+      "listed_info": "Reg 11/2024",
+      "extra": "Was 6.89M ISK",
+      "tier": "primary",
+      "image_url": "https://p1.bilasolur.is:443/CarImage/98/600546/4936578/400?v=00-00-00-00-02-DD-DD-C5"
+    },
+    "bilasolur:77:190363": {
+      "uid": "bilasolur:77:190363",
+      "source": "bilasolur.is",
+      "category": "used_demo",
+      "model_group": "Nissan Ariya e-4ORCE AWD",
+      "title": "2024 Nissan Ariya Evolve Awd 87 Kwh",
+      "year": 2024,
+      "reg_month": 10,
+      "price_isk": 5990000,
+      "mileage_km": 54000,
+      "dealer": "Á staðnum",
+      "url": "https://bilasolur.is/CarDetails.aspx?bid=77&cid=190363&sid=1098450",
+      "listed_info": "Reg 10/2024",
+      "extra": "",
+      "tier": "primary",
+      "image_url": "https://p1.bilasolur.is:443/CarImage/77/190363/5035894/400?v=00-00-00-00-02-E6-C6-4A"
+    },
+    "bilasolur:19:823562": {
+      "uid": "bilasolur:19:823562",
+      "source": "bilasolur.is",
+      "category": "used_demo",
+      "model_group": "Hyundai Ioniq 5 AWD",
+      "title": "2025 Hyundai Ioniq5 Style 77Kwh",
+      "year": 2025,
+      "reg_month": 2,
+      "price_isk": 5990000,
+      "mileage_km": 53000,
+      "dealer": "Bílaland (BL) (Hyundai Krókhálsi K7)",
+      "url": "https://bilasolur.is/CarDetails.aspx?bid=19&cid=823562&sid=1096016",
+      "listed_info": "Reg 02/2025",
+      "extra": "",
+      "tier": "primary",
+      "image_url": "https://p1.bilasolur.is:443/CarImage/19/823562/4999380/400?v=00-00-00-00-02-E3-59-D4"
+    },
     "bilasolur:123:804957": {
       "uid": "bilasolur:123:804957",
       "source": "bilasolur.is",
@@ -68,6 +289,108 @@
       "extra": "New stock",
       "tier": "primary",
       "image_url": "https://p1.bilasolur.is:443/CarImage/123/804957/4113309/400?v=00-00-00-00-02-70-7B-B9"
+    },
+    "bilasolur:80:791166": {
+      "uid": "bilasolur:80:791166",
+      "source": "bilasolur.is",
+      "category": "used_demo",
+      "model_group": "Nissan Ariya e-4ORCE AWD",
+      "title": "2024 Nissan Ariya Evolve",
+      "year": 2024,
+      "reg_month": 10,
+      "price_isk": 5990000,
+      "mileage_km": 54000,
+      "dealer": "Bílasölur (#80)",
+      "url": "https://bilasolur.is/CarDetails.aspx?bid=80&cid=791166&sid=1098442",
+      "listed_info": "Reg 10/2024",
+      "extra": "",
+      "tier": "primary",
+      "image_url": "https://p1.bilasolur.is:443/CarImage/80/791166/5035580/400?v=00-00-00-00-02-E6-BF-42"
+    },
+    "bilasolur:85:280956": {
+      "uid": "bilasolur:85:280956",
+      "source": "bilasolur.is",
+      "category": "used_demo",
+      "model_group": "Nissan Ariya e-4ORCE AWD",
+      "title": "2024 Nissan Ariya",
+      "year": 2024,
+      "reg_month": 11,
+      "price_isk": 6290000,
+      "mileage_km": 35000,
+      "dealer": "Bílasölur (#85)",
+      "url": "https://bilasolur.is/CarDetails.aspx?bid=85&cid=280956&sid=1097899",
+      "listed_info": "Reg 11/2024",
+      "extra": "Was 6.89M ISK",
+      "tier": "tentative",
+      "image_url": "https://p1.bilasolur.is:443/CarImage/85/280956/5024672/400?v=00-00-00-00-02-E5-CB-D9"
+    },
+    "bilasolur:71:332481": {
+      "uid": "bilasolur:71:332481",
+      "source": "bilasolur.is",
+      "category": "used_demo",
+      "model_group": "Nissan Ariya e-4ORCE AWD",
+      "title": "2024 Nissan Ariya Evolve 87Kwh",
+      "year": 2024,
+      "reg_month": 2,
+      "price_isk": 6450000,
+      "mileage_km": 37000,
+      "dealer": "Netbílar.is",
+      "url": "https://bilasolur.is/CarDetails.aspx?bid=71&cid=332481&sid=1068216",
+      "listed_info": "Reg 02/2024",
+      "extra": "Was 6.89M ISK",
+      "tier": "tentative",
+      "image_url": "https://p1.bilasolur.is:443/CarImage/71/332481/4405595/400?v=00-00-00-00-02-AF-2D-E7"
+    },
+    "bilasolur:22:564697": {
+      "uid": "bilasolur:22:564697",
+      "source": "bilasolur.is",
+      "category": "used_demo",
+      "model_group": "Nissan Ariya e-4ORCE AWD",
+      "title": "2024 Nissan Ariya",
+      "year": 2024,
+      "reg_month": 2,
+      "price_isk": 6450000,
+      "mileage_km": 39000,
+      "dealer": "Bílasölur (#22)",
+      "url": "https://bilasolur.is/CarDetails.aspx?bid=22&cid=564697&sid=1074235",
+      "listed_info": "Reg 02/2024",
+      "extra": "Was 6.89M ISK",
+      "tier": "tentative",
+      "image_url": "https://p1.bilasolur.is:443/CarImage/22/564697/4533207/400?v=00-00-00-00-02-BA-63-8B"
+    },
+    "bilasolur:4:152640": {
+      "uid": "bilasolur:4:152640",
+      "source": "bilasolur.is",
+      "category": "used_demo",
+      "model_group": "Mercedes EQB 4MATIC",
+      "title": "2024 Mercedes-Benz Eqb 300 4Matic",
+      "year": 2024,
+      "reg_month": 5,
+      "price_isk": 6490000,
+      "mileage_km": 30000,
+      "dealer": "Á staðnum",
+      "url": "https://bilasolur.is/CarDetails.aspx?bid=4&cid=152640&sid=1088238",
+      "listed_info": "Reg 05/2024",
+      "extra": "Was 7.19M ISK",
+      "tier": "tentative",
+      "image_url": "https://p1.bilasolur.is:443/CarImage/4/152640/4944941/400?v=00-00-00-00-02-DE-9D-D3"
+    },
+    "bilasolur:19:913810": {
+      "uid": "bilasolur:19:913810",
+      "source": "bilasolur.is",
+      "category": "used_demo",
+      "model_group": "Nissan Ariya e-4ORCE AWD",
+      "title": "2024 Nissan Ariya Evo 87Kwh Awd",
+      "year": 2024,
+      "reg_month": 1,
+      "price_isk": 6490000,
+      "mileage_km": 45000,
+      "dealer": "Bílaland (BL) (Bílaland Krókhálsi K7)",
+      "url": "https://bilasolur.is/CarDetails.aspx?bid=19&cid=913810&sid=1099037",
+      "listed_info": "Reg 01/2024",
+      "extra": "",
+      "tier": "tentative",
+      "image_url": "https://p1.bilasolur.is:443/CarImage/19/913810/5062807/400?v=00-00-00-00-02-E9-77-85"
     },
     "bilasolur:22:291061": {
       "uid": "bilasolur:22:291061",
@@ -103,6 +426,23 @@
       "tier": "tentative",
       "image_url": "https://p1.bilasolur.is:443/CarImage/22/729071/4977985/400?v=00-00-00-00-02-E1-7B-F4"
     },
+    "bilasolur:6:854439": {
+      "uid": "bilasolur:6:854439",
+      "source": "bilasolur.is",
+      "category": "used_demo",
+      "model_group": "Nissan Ariya e-4ORCE AWD",
+      "title": "2024 Nissan Ariya Evolve Awd 87Kwh",
+      "year": 2024,
+      "reg_month": 2,
+      "price_isk": 6490000,
+      "mileage_km": 39000,
+      "dealer": "Bílasölur (#6)",
+      "url": "https://bilasolur.is/CarDetails.aspx?bid=6&cid=854439&sid=1074635",
+      "listed_info": "Reg 02/2024",
+      "extra": "Was 6.89M ISK",
+      "tier": "tentative",
+      "image_url": "https://p1.bilasolur.is:443/CarImage/6/854439/4541888/400?v=00-00-00-00-02-BB-1A-3D"
+    },
     "bilasolur:63:884177": {
       "uid": "bilasolur:63:884177",
       "source": "bilasolur.is",
@@ -120,22 +460,56 @@
       "tier": "tentative",
       "image_url": "https://p1.bilasolur.is:443/CarImage/63/884177/5051732/400?v=00-00-00-00-02-E8-40-3D"
     },
-    "bilasolur:105:239762": {
-      "uid": "bilasolur:105:239762",
+    "bilasolur:12:136047": {
+      "uid": "bilasolur:12:136047",
       "source": "bilasolur.is",
       "category": "used_demo",
-      "model_group": "VW ID.4 AWD",
-      "title": "2025 Vw Id.4 Gtx 250Kw Awd M.Krók",
-      "year": 2025,
-      "reg_month": 8,
-      "price_isk": 6990000,
-      "mileage_km": 17000,
-      "dealer": "Íslandsbílar (Hólshrauni 5 (við Fjarðarkaup) Hafnarfirði)",
-      "url": "https://bilasolur.is/CarDetails.aspx?bid=105&cid=239762&sid=1088432",
-      "listed_info": "Reg 08/2025",
+      "model_group": "Audi Q4 e-tron quattro",
+      "title": "2024 Audi Q4 45 E-Tron Advenced",
+      "year": 2024,
+      "reg_month": 5,
+      "price_isk": 6590000,
+      "mileage_km": 54000,
+      "dealer": "Á staðnum",
+      "url": "https://bilasolur.is/CarDetails.aspx?bid=12&cid=136047&sid=1100295",
+      "listed_info": "Reg 05/2024",
       "extra": "",
       "tier": "tentative",
-      "image_url": "https://p1.bilasolur.is:443/CarImage/105/239762/4987128/400?v=00-00-00-00-02-E2-3D-0F"
+      "image_url": "https://p1.bilasolur.is:443/CarImage/12/136047/5061691/400?v=00-00-00-00-02-E9-5E-C1"
+    },
+    "bilasolur:15:485565": {
+      "uid": "bilasolur:15:485565",
+      "source": "bilasolur.is",
+      "category": "used_demo",
+      "model_group": "Mercedes EQB 4MATIC",
+      "title": "2024 Mercedes-Benz Eqb 300 4Matic",
+      "year": 2024,
+      "reg_month": 10,
+      "price_isk": 6590000,
+      "mileage_km": 23000,
+      "dealer": "Á staðnum",
+      "url": "https://bilasolur.is/CarDetails.aspx?bid=15&cid=485565&sid=1080730",
+      "listed_info": "Reg 10/2024",
+      "extra": "",
+      "tier": "tentative",
+      "image_url": "https://p1.bilasolur.is:443/CarImage/15/485565/4673906/400?v=00-00-00-00-02-C6-25-2D"
+    },
+    "bilasolur:80:359976": {
+      "uid": "bilasolur:80:359976",
+      "source": "bilasolur.is",
+      "category": "used_demo",
+      "model_group": "Audi Q4 e-tron quattro",
+      "title": "2024 Audi Q4 45 E-Tron Advanced",
+      "year": 2024,
+      "reg_month": 5,
+      "price_isk": 6590000,
+      "mileage_km": 54500,
+      "dealer": "Bílasölur (#80)",
+      "url": "https://bilasolur.is/CarDetails.aspx?bid=80&cid=359976&sid=1086080",
+      "listed_info": "Reg 05/2024",
+      "extra": "",
+      "tier": "tentative",
+      "image_url": "https://p1.bilasolur.is:443/CarImage/80/359976/4869538/400?v=00-00-00-00-02-D8-0D-93"
     },
     "bilasolur:27:654694": {
       "uid": "bilasolur:27:654694",
@@ -153,6 +527,40 @@
       "extra": "Was 7.29M ISK",
       "tier": "tentative",
       "image_url": "https://p1.bilasolur.is:443/CarImage/27/654694/4704671/400?v=00-00-00-00-02-C8-D7-CF"
+    },
+    "bilasolur:105:239762": {
+      "uid": "bilasolur:105:239762",
+      "source": "bilasolur.is",
+      "category": "used_demo",
+      "model_group": "VW ID.4 AWD",
+      "title": "2025 Vw Id.4 Gtx 250Kw Awd M.Krók",
+      "year": 2025,
+      "reg_month": 8,
+      "price_isk": 6990000,
+      "mileage_km": 17000,
+      "dealer": "Íslandsbílar",
+      "url": "https://bilasolur.is/CarDetails.aspx?bid=105&cid=239762&sid=1088432",
+      "listed_info": "Reg 08/2025",
+      "extra": "",
+      "tier": "tentative",
+      "image_url": "https://p1.bilasolur.is:443/CarImage/105/239762/4987128/400?v=00-00-00-00-02-E2-3D-0F"
+    },
+    "bilasolur:47:721111": {
+      "uid": "bilasolur:47:721111",
+      "source": "bilasolur.is",
+      "category": "used_demo",
+      "model_group": "XPeng G6 AWD",
+      "title": "2025 Xpeng G6 Performance",
+      "year": 2025,
+      "reg_month": 4,
+      "price_isk": 6990000,
+      "mileage_km": 59000,
+      "dealer": "Bílasölur (#47)",
+      "url": "https://bilasolur.is/CarDetails.aspx?bid=47&cid=721111&sid=1090753",
+      "listed_info": "Reg 04/2025",
+      "extra": "",
+      "tier": "tentative",
+      "image_url": "https://p1.bilasolur.is:443/CarImage/47/721111/4879785/400?v=00-00-00-00-02-D8-EF-8C"
     },
     "bilasolur:80:183793": {
       "uid": "bilasolur:80:183793",
@@ -272,6 +680,23 @@
       "extra": "",
       "tier": "tentative",
       "image_url": "https://p1.bilasolur.is:443/CarImage/19/692433/4881207/400?v=00-00-00-00-02-D9-0F-01"
+    },
+    "bilasolur:12:614196": {
+      "uid": "bilasolur:12:614196",
+      "source": "bilasolur.is",
+      "category": "used_demo",
+      "model_group": "Audi Q4 e-tron quattro",
+      "title": "2024 Audi Q4 45 E-Tron",
+      "year": 2024,
+      "reg_month": 10,
+      "price_isk": 7790000,
+      "mileage_km": 24000,
+      "dealer": "Bílasölur (#12)",
+      "url": "https://bilasolur.is/CarDetails.aspx?bid=12&cid=614196&sid=1048649",
+      "listed_info": "Reg 10/2024",
+      "extra": "",
+      "tier": "tentative",
+      "image_url": "https://p1.bilasolur.is:443/CarImage/12/614196/4007751/400?v=00-00-00-00-02-61-8E-24"
     },
     "bilasolur:63:929009": {
       "uid": "bilasolur:63:929009",
@@ -567,7 +992,7 @@
     "notadir:858182": {
       "first_seen": "2026-12-14",
       "tracked_since": "2026-12-15",
-      "last_seen": "2026-12-17",
+      "last_seen": "2026-12-18",
       "initial_price": 6190000,
       "min_price": 6190000,
       "max_price": 6190000,
@@ -595,7 +1020,7 @@
     "veldurafbil:hongqi-ehs5-base": {
       "first_seen": "2026-12-15",
       "tracked_since": "2026-12-15",
-      "last_seen": "2026-12-17",
+      "last_seen": "2026-12-18",
       "initial_price": 6090000,
       "min_price": 6090000,
       "max_price": 6090000,
@@ -609,7 +1034,7 @@
     "veldurafbil:leapmotor-c10-design-awd": {
       "first_seen": "2026-12-15",
       "tracked_since": "2026-12-15",
-      "last_seen": "2026-12-17",
+      "last_seen": "2026-12-18",
       "initial_price": 6090000,
       "min_price": 6090000,
       "max_price": 6090000,
@@ -623,7 +1048,7 @@
     "veldurafbil:volkswagen-id-4-pro-4motion": {
       "first_seen": "2026-12-15",
       "tracked_since": "2026-12-15",
-      "last_seen": "2026-12-17",
+      "last_seen": "2026-12-18",
       "initial_price": 6590000,
       "min_price": 6590000,
       "max_price": 6590000,
@@ -637,7 +1062,7 @@
     "veldurafbil:skoda-elroq-85x": {
       "first_seen": "2026-12-15",
       "tracked_since": "2026-12-15",
-      "last_seen": "2026-12-17",
+      "last_seen": "2026-12-18",
       "initial_price": 6790000,
       "min_price": 6790000,
       "max_price": 6790000,
@@ -651,7 +1076,7 @@
     "veldurafbil:xpeng-g6-awd-performance": {
       "first_seen": "2026-12-15",
       "tracked_since": "2026-12-15",
-      "last_seen": "2026-12-17",
+      "last_seen": "2026-12-18",
       "initial_price": 7290000,
       "min_price": 7290000,
       "max_price": 7290000,
@@ -679,7 +1104,7 @@
     "veldurafbil:hyundai-ioniq-5-long-range-awd": {
       "first_seen": "2026-12-15",
       "tracked_since": "2026-12-15",
-      "last_seen": "2026-12-17",
+      "last_seen": "2026-12-18",
       "initial_price": 7590000,
       "min_price": 7590000,
       "max_price": 7590000,
@@ -693,7 +1118,7 @@
     "veldurafbil:peugeot-e-5008-dual-motor": {
       "first_seen": "2026-12-15",
       "tracked_since": "2026-12-15",
-      "last_seen": "2026-12-17",
+      "last_seen": "2026-12-18",
       "initial_price": 8090000,
       "min_price": 8090000,
       "max_price": 8090000,
@@ -707,7 +1132,7 @@
     "veldurafbil:skoda-enyaq-85x": {
       "first_seen": "2026-12-15",
       "tracked_since": "2026-12-15",
-      "last_seen": "2026-12-17",
+      "last_seen": "2026-12-18",
       "initial_price": 8290000,
       "min_price": 8290000,
       "max_price": 8290000,
@@ -735,7 +1160,7 @@
     "veldurafbil:byd-sealion-7-base": {
       "first_seen": "2026-12-15",
       "tracked_since": "2026-12-15",
-      "last_seen": "2026-12-17",
+      "last_seen": "2026-12-18",
       "initial_price": 8490000,
       "min_price": 8490000,
       "max_price": 8490000,
@@ -749,7 +1174,7 @@
     "veldurafbil:nissan-ariya-e-4orce": {
       "first_seen": "2026-12-15",
       "tracked_since": "2026-12-15",
-      "last_seen": "2026-12-17",
+      "last_seen": "2026-12-18",
       "initial_price": 8490000,
       "min_price": 8490000,
       "max_price": 8490000,
@@ -763,7 +1188,7 @@
     "veldurafbil:kia-ev5-awd": {
       "first_seen": "2026-12-15",
       "tracked_since": "2026-12-15",
-      "last_seen": "2026-12-17",
+      "last_seen": "2026-12-18",
       "initial_price": 8490777,
       "min_price": 8490777,
       "max_price": 8490777,
@@ -791,7 +1216,7 @@
     "bilasolur:65:486798": {
       "first_seen": "2026-12-15",
       "tracked_since": "2026-12-15",
-      "last_seen": "2026-12-17",
+      "last_seen": "2026-12-18",
       "initial_price": 5990000,
       "min_price": 5990000,
       "max_price": 5990000,
@@ -805,7 +1230,7 @@
     "bilasolur:123:804957": {
       "first_seen": "2026-12-15",
       "tracked_since": "2026-12-15",
-      "last_seen": "2026-12-17",
+      "last_seen": "2026-12-18",
       "initial_price": 5990000,
       "min_price": 5990000,
       "max_price": 5990000,
@@ -833,7 +1258,7 @@
     "bilasolur:22:291061": {
       "first_seen": "2026-12-15",
       "tracked_since": "2026-12-15",
-      "last_seen": "2026-12-17",
+      "last_seen": "2026-12-18",
       "initial_price": 6490000,
       "min_price": 6490000,
       "max_price": 6490000,
@@ -847,7 +1272,7 @@
     "bilasolur:63:884177": {
       "first_seen": "2026-12-15",
       "tracked_since": "2026-12-15",
-      "last_seen": "2026-12-17",
+      "last_seen": "2026-12-18",
       "initial_price": 6490000,
       "min_price": 6490000,
       "max_price": 6490000,
@@ -889,7 +1314,7 @@
     "bilasolur:27:654694": {
       "first_seen": "2026-12-15",
       "tracked_since": "2026-12-15",
-      "last_seen": "2026-12-17",
+      "last_seen": "2026-12-18",
       "initial_price": 6990000,
       "min_price": 6990000,
       "max_price": 6990000,
@@ -917,7 +1342,7 @@
     "bilasolur:175:831454": {
       "first_seen": "2026-12-15",
       "tracked_since": "2026-12-15",
-      "last_seen": "2026-12-17",
+      "last_seen": "2026-12-18",
       "initial_price": 7190000,
       "min_price": 7190000,
       "max_price": 7190000,
@@ -931,7 +1356,7 @@
     "bilasolur:146:138819": {
       "first_seen": "2026-12-15",
       "tracked_since": "2026-12-15",
-      "last_seen": "2026-12-17",
+      "last_seen": "2026-12-18",
       "initial_price": 7250000,
       "min_price": 7250000,
       "max_price": 7250000,
@@ -945,7 +1370,7 @@
     "bilasolur:92:182127": {
       "first_seen": "2026-12-15",
       "tracked_since": "2026-12-15",
-      "last_seen": "2026-12-17",
+      "last_seen": "2026-12-18",
       "initial_price": 7290000,
       "min_price": 7290000,
       "max_price": 7290000,
@@ -959,7 +1384,7 @@
     "bilasolur:8:845946": {
       "first_seen": "2026-12-15",
       "tracked_since": "2026-12-15",
-      "last_seen": "2026-12-17",
+      "last_seen": "2026-12-18",
       "initial_price": 7590000,
       "min_price": 7590000,
       "max_price": 7590000,
@@ -973,7 +1398,7 @@
     "bilasolur:19:692433": {
       "first_seen": "2026-12-15",
       "tracked_since": "2026-12-15",
-      "last_seen": "2026-12-17",
+      "last_seen": "2026-12-18",
       "initial_price": 7790000,
       "min_price": 7790000,
       "max_price": 7790000,
@@ -987,7 +1412,7 @@
     "bilasolur:19:383341": {
       "first_seen": "2026-12-15",
       "tracked_since": "2026-12-15",
-      "last_seen": "2026-12-17",
+      "last_seen": "2026-12-18",
       "initial_price": 8190000,
       "min_price": 8190000,
       "max_price": 8190000,
@@ -1001,7 +1426,7 @@
     "bilasolur:27:823299": {
       "first_seen": "2026-12-15",
       "tracked_since": "2026-12-15",
-      "last_seen": "2026-12-17",
+      "last_seen": "2026-12-18",
       "initial_price": 8490000,
       "min_price": 8490000,
       "max_price": 8490000,
@@ -1015,7 +1440,7 @@
     "veldurafbil:mg-mgs6-dual-motor": {
       "first_seen": "2026-12-15",
       "tracked_since": "2026-12-15",
-      "last_seen": "2026-12-17",
+      "last_seen": "2026-12-18",
       "initial_price": 6390000,
       "min_price": 6390000,
       "max_price": 6390000,
@@ -1029,7 +1454,7 @@
     "notadir:641530": {
       "first_seen": "2026-07-14",
       "tracked_since": "2026-12-16",
-      "last_seen": "2026-12-17",
+      "last_seen": "2026-12-18",
       "initial_price": 6690000,
       "min_price": 6690000,
       "max_price": 6690000,
@@ -1057,7 +1482,7 @@
     "bilasolur:22:729071": {
       "first_seen": "2026-12-16",
       "tracked_since": "2026-12-16",
-      "last_seen": "2026-12-17",
+      "last_seen": "2026-12-18",
       "initial_price": 6490000,
       "min_price": 6490000,
       "max_price": 6490000,
@@ -1113,7 +1538,7 @@
     "bilasolur:63:929009": {
       "first_seen": "2026-12-16",
       "tracked_since": "2026-12-16",
-      "last_seen": "2026-12-17",
+      "last_seen": "2026-12-18",
       "initial_price": 7990000,
       "min_price": 7990000,
       "max_price": 7990000,
@@ -1127,7 +1552,7 @@
     "bilasolur:80:426449": {
       "first_seen": "2026-12-16",
       "tracked_since": "2026-12-16",
-      "last_seen": "2026-12-17",
+      "last_seen": "2026-12-18",
       "initial_price": 7990000,
       "min_price": 7990000,
       "max_price": 7990000,
@@ -1155,7 +1580,7 @@
     "bilasolur:105:239762": {
       "first_seen": "2026-12-16",
       "tracked_since": "2026-12-16",
-      "last_seen": "2026-12-17",
+      "last_seen": "2026-12-18",
       "initial_price": 6990000,
       "min_price": 6990000,
       "max_price": 6990000,
@@ -1169,7 +1594,7 @@
     "bilasolur:80:183793": {
       "first_seen": "2026-12-16",
       "tracked_since": "2026-12-16",
-      "last_seen": "2026-12-17",
+      "last_seen": "2026-12-18",
       "initial_price": 7190000,
       "min_price": 7190000,
       "max_price": 7190000,
@@ -1183,7 +1608,7 @@
     "bilasolur:80:258347": {
       "first_seen": "2026-12-16",
       "tracked_since": "2026-12-16",
-      "last_seen": "2026-12-17",
+      "last_seen": "2026-12-18",
       "initial_price": 7190000,
       "min_price": 7190000,
       "max_price": 7190000,
@@ -1197,7 +1622,7 @@
     "veldurafbil:volkswagen-id-4-gtx": {
       "first_seen": "2026-12-16",
       "tracked_since": "2026-12-16",
-      "last_seen": "2026-12-17",
+      "last_seen": "2026-12-18",
       "initial_price": 7490000,
       "min_price": 7490000,
       "max_price": 7490000,
@@ -1205,6 +1630,356 @@
         {
           "date": "2026-12-16",
           "price": 7490000
+        }
+      ]
+    },
+    "notadir:788155": {
+      "first_seen": "2026-12-12",
+      "tracked_since": "2026-12-18",
+      "last_seen": "2026-12-18",
+      "initial_price": 5890000,
+      "min_price": 5890000,
+      "max_price": 5890000,
+      "price_history": [
+        {
+          "date": "2026-12-18",
+          "price": 5890000
+        }
+      ]
+    },
+    "notadir:830431": {
+      "first_seen": "2026-12-10",
+      "tracked_since": "2026-12-18",
+      "last_seen": "2026-12-18",
+      "initial_price": 6790000,
+      "min_price": 6790000,
+      "max_price": 6790000,
+      "price_history": [
+        {
+          "date": "2026-12-18",
+          "price": 6790000
+        }
+      ]
+    },
+    "bilasolur:19:980926": {
+      "first_seen": "2026-12-18",
+      "tracked_since": "2026-12-18",
+      "last_seen": "2026-12-18",
+      "initial_price": 5490000,
+      "min_price": 5490000,
+      "max_price": 5490000,
+      "price_history": [
+        {
+          "date": "2026-12-18",
+          "price": 5490000
+        }
+      ]
+    },
+    "bilasolur:19:308722": {
+      "first_seen": "2026-12-18",
+      "tracked_since": "2026-12-18",
+      "last_seen": "2026-12-18",
+      "initial_price": 5790000,
+      "min_price": 5790000,
+      "max_price": 5790000,
+      "price_history": [
+        {
+          "date": "2026-12-18",
+          "price": 5790000
+        }
+      ]
+    },
+    "bilasolur:98:410073": {
+      "first_seen": "2026-12-18",
+      "tracked_since": "2026-12-18",
+      "last_seen": "2026-12-18",
+      "initial_price": 5890000,
+      "min_price": 5890000,
+      "max_price": 5890000,
+      "price_history": [
+        {
+          "date": "2026-12-18",
+          "price": 5890000
+        }
+      ]
+    },
+    "bilasolur:99:424326": {
+      "first_seen": "2026-12-18",
+      "tracked_since": "2026-12-18",
+      "last_seen": "2026-12-18",
+      "initial_price": 5890000,
+      "min_price": 5890000,
+      "max_price": 5890000,
+      "price_history": [
+        {
+          "date": "2026-12-18",
+          "price": 5890000
+        }
+      ]
+    },
+    "bilasolur:98:218903": {
+      "first_seen": "2026-12-18",
+      "tracked_since": "2026-12-18",
+      "last_seen": "2026-12-18",
+      "initial_price": 5890000,
+      "min_price": 5890000,
+      "max_price": 5890000,
+      "price_history": [
+        {
+          "date": "2026-12-18",
+          "price": 5890000
+        }
+      ]
+    },
+    "bilasolur:85:908786": {
+      "first_seen": "2026-12-18",
+      "tracked_since": "2026-12-18",
+      "last_seen": "2026-12-18",
+      "initial_price": 5890000,
+      "min_price": 5890000,
+      "max_price": 5890000,
+      "price_history": [
+        {
+          "date": "2026-12-18",
+          "price": 5890000
+        }
+      ]
+    },
+    "bilasolur:123:867635": {
+      "first_seen": "2026-12-18",
+      "tracked_since": "2026-12-18",
+      "last_seen": "2026-12-18",
+      "initial_price": 5980000,
+      "min_price": 5980000,
+      "max_price": 5980000,
+      "price_history": [
+        {
+          "date": "2026-12-18",
+          "price": 5980000
+        }
+      ]
+    },
+    "bilasolur:85:214823": {
+      "first_seen": "2026-12-18",
+      "tracked_since": "2026-12-18",
+      "last_seen": "2026-12-18",
+      "initial_price": 5990000,
+      "min_price": 5990000,
+      "max_price": 5990000,
+      "price_history": [
+        {
+          "date": "2026-12-18",
+          "price": 5990000
+        }
+      ]
+    },
+    "bilasolur:98:600546": {
+      "first_seen": "2026-12-18",
+      "tracked_since": "2026-12-18",
+      "last_seen": "2026-12-18",
+      "initial_price": 5990000,
+      "min_price": 5990000,
+      "max_price": 5990000,
+      "price_history": [
+        {
+          "date": "2026-12-18",
+          "price": 5990000
+        }
+      ]
+    },
+    "bilasolur:77:190363": {
+      "first_seen": "2026-12-18",
+      "tracked_since": "2026-12-18",
+      "last_seen": "2026-12-18",
+      "initial_price": 5990000,
+      "min_price": 5990000,
+      "max_price": 5990000,
+      "price_history": [
+        {
+          "date": "2026-12-18",
+          "price": 5990000
+        }
+      ]
+    },
+    "bilasolur:19:823562": {
+      "first_seen": "2026-12-18",
+      "tracked_since": "2026-12-18",
+      "last_seen": "2026-12-18",
+      "initial_price": 5990000,
+      "min_price": 5990000,
+      "max_price": 5990000,
+      "price_history": [
+        {
+          "date": "2026-12-18",
+          "price": 5990000
+        }
+      ]
+    },
+    "bilasolur:80:791166": {
+      "first_seen": "2026-12-18",
+      "tracked_since": "2026-12-18",
+      "last_seen": "2026-12-18",
+      "initial_price": 5990000,
+      "min_price": 5990000,
+      "max_price": 5990000,
+      "price_history": [
+        {
+          "date": "2026-12-18",
+          "price": 5990000
+        }
+      ]
+    },
+    "bilasolur:85:280956": {
+      "first_seen": "2026-12-18",
+      "tracked_since": "2026-12-18",
+      "last_seen": "2026-12-18",
+      "initial_price": 6290000,
+      "min_price": 6290000,
+      "max_price": 6290000,
+      "price_history": [
+        {
+          "date": "2026-12-18",
+          "price": 6290000
+        }
+      ]
+    },
+    "bilasolur:71:332481": {
+      "first_seen": "2026-12-18",
+      "tracked_since": "2026-12-18",
+      "last_seen": "2026-12-18",
+      "initial_price": 6450000,
+      "min_price": 6450000,
+      "max_price": 6450000,
+      "price_history": [
+        {
+          "date": "2026-12-18",
+          "price": 6450000
+        }
+      ]
+    },
+    "bilasolur:22:564697": {
+      "first_seen": "2026-12-18",
+      "tracked_since": "2026-12-18",
+      "last_seen": "2026-12-18",
+      "initial_price": 6450000,
+      "min_price": 6450000,
+      "max_price": 6450000,
+      "price_history": [
+        {
+          "date": "2026-12-18",
+          "price": 6450000
+        }
+      ]
+    },
+    "bilasolur:4:152640": {
+      "first_seen": "2026-12-18",
+      "tracked_since": "2026-12-18",
+      "last_seen": "2026-12-18",
+      "initial_price": 6490000,
+      "min_price": 6490000,
+      "max_price": 6490000,
+      "price_history": [
+        {
+          "date": "2026-12-18",
+          "price": 6490000
+        }
+      ]
+    },
+    "bilasolur:19:913810": {
+      "first_seen": "2026-12-18",
+      "tracked_since": "2026-12-18",
+      "last_seen": "2026-12-18",
+      "initial_price": 6490000,
+      "min_price": 6490000,
+      "max_price": 6490000,
+      "price_history": [
+        {
+          "date": "2026-12-18",
+          "price": 6490000
+        }
+      ]
+    },
+    "bilasolur:6:854439": {
+      "first_seen": "2026-12-18",
+      "tracked_since": "2026-12-18",
+      "last_seen": "2026-12-18",
+      "initial_price": 6490000,
+      "min_price": 6490000,
+      "max_price": 6490000,
+      "price_history": [
+        {
+          "date": "2026-12-18",
+          "price": 6490000
+        }
+      ]
+    },
+    "bilasolur:12:136047": {
+      "first_seen": "2026-12-18",
+      "tracked_since": "2026-12-18",
+      "last_seen": "2026-12-18",
+      "initial_price": 6590000,
+      "min_price": 6590000,
+      "max_price": 6590000,
+      "price_history": [
+        {
+          "date": "2026-12-18",
+          "price": 6590000
+        }
+      ]
+    },
+    "bilasolur:15:485565": {
+      "first_seen": "2026-12-18",
+      "tracked_since": "2026-12-18",
+      "last_seen": "2026-12-18",
+      "initial_price": 6590000,
+      "min_price": 6590000,
+      "max_price": 6590000,
+      "price_history": [
+        {
+          "date": "2026-12-18",
+          "price": 6590000
+        }
+      ]
+    },
+    "bilasolur:80:359976": {
+      "first_seen": "2026-12-18",
+      "tracked_since": "2026-12-18",
+      "last_seen": "2026-12-18",
+      "initial_price": 6590000,
+      "min_price": 6590000,
+      "max_price": 6590000,
+      "price_history": [
+        {
+          "date": "2026-12-18",
+          "price": 6590000
+        }
+      ]
+    },
+    "bilasolur:47:721111": {
+      "first_seen": "2026-12-18",
+      "tracked_since": "2026-12-18",
+      "last_seen": "2026-12-18",
+      "initial_price": 6990000,
+      "min_price": 6990000,
+      "max_price": 6990000,
+      "price_history": [
+        {
+          "date": "2026-12-18",
+          "price": 6990000
+        }
+      ]
+    },
+    "bilasolur:12:614196": {
+      "first_seen": "2026-12-18",
+      "tracked_since": "2026-12-18",
+      "last_seen": "2026-12-18",
+      "initial_price": 7790000,
+      "min_price": 7790000,
+      "max_price": 7790000,
+      "price_history": [
+        {
+          "date": "2026-12-18",
+          "price": 7790000
         }
       ]
     }
