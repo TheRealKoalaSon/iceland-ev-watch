@@ -3,9 +3,7 @@
 **Filters:** Pure Electric · AWD · Max 36 months old (cutoff 2023-12+) · ≤ 60.000 km · Primary ≤ 6.000.000 ISK · Tentative ≤ 8.500.000 ISK
 
 ## Changes Since Last Run
-- **NEW:** [2026 Mg Mg S6 Ev Luxury Awd](https://bilasolur.is/CarDetails.aspx?bid=47&cid=415577&sid=1097528) — **5.980.000 ISK** · 0 km (New) · Á staðnum
-- **NEW:** [2026 Mg Mgs6 Evluxury Awd](https://bilasolur.is/CarDetails.aspx?bid=27&cid=228119&sid=1098596) — **5.980.000 ISK** · 0 km (New) · Á staðnum
-- **SOLD/REMOVED:** ~~2025 Peugeot E-5008 Gt Awd~~ — 7.290.000 ISK
+- No changes since the previous run.
 
 ## Used / Demo — Primary Target (<= 6.0M ISK) (13)
 | Model | Listing | Price | vs New | Market Age | Mileage | Dealer |
