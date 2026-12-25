@@ -1,4 +1,4 @@
-# Iceland AWD EV Daily Report — 2026-12-24
+# Iceland AWD EV Daily Report — 2026-12-25
 
 **Filters:** Pure Electric · AWD · Max 36 months old (cutoff 2023-12+) · ≤ 60.000 km · Primary ≤ 6.000.000 ISK · Tentative ≤ 8.500.000 ISK
 
@@ -8,33 +8,33 @@
 ## Used / Demo — Primary Target (<= 6.0M ISK) (13)
 | Model | Listing | Price | vs New | Market Age | Mileage | Dealer |
 | :--- | :--- | ---: | :--- | ---: | ---: | :--- |
-| Hyundai Ioniq 5 AWD | [2024 Hyundai Ioniq5 Comfort 77Kwh](https://bilasolur.is/CarDetails.aspx?bid=99&cid=424326&sid=1101297) | 5.890.000 ISK | Save 1.70M (-22%) vs 7.59M ISK new | 6d | 33.000 km | Á staðnum |
-| Hyundai Ioniq 5 AWD | [2024 Hyundai Ioniq5 Comfort 77Kwh](https://bilasolur.is/CarDetails.aspx?bid=98&cid=218903&sid=1100412) | 5.890.000 ISK | Save 1.70M (-22%) vs 7.59M ISK new | 6d | 33.000 km | Bílasölur (#98) |
-| Hyundai Ioniq 5 AWD | [2024 Hyundai Ioniq5 Comfort 77Kwh](https://bilasolur.is/CarDetails.aspx?bid=98&cid=410073&sid=1097611) | 5.890.000 ISK | Save 1.70M (-22%) vs 7.59M ISK new | 6d | 43.000 km | Selhella 5 |
-| Hyundai Ioniq 5 AWD | [2024 Hyundai Ioniq5](https://bilasolur.is/CarDetails.aspx?bid=85&cid=908786&sid=1097892) | 5.890.000 ISK | Save 1.70M (-22%) vs 7.59M ISK new | 6d | 43.000 km | Bílasölur (#85) |
-| Hyundai Ioniq 5 AWD | [2025 Hyundai Ioniq5 Style 77Kwh](https://bilasolur.is/CarDetails.aspx?bid=123&cid=867635&sid=1090184) | 5.980.000 ISK | Save 1.61M (-21%) vs 7.59M ISK new | 6d | 58.000 km | Bílasölur (#123) |
-| Hyundai Ioniq 5 AWD | [2024 Hyundai Ioniq5 Premium Awd](https://bilasolur.is/CarDetails.aspx?bid=85&cid=214823&sid=1092717) | 5.990.000 ISK | Save 1.60M (-21%) vs 7.59M ISK new | 6d | 9.000 km | Á staðnum |
-| Hyundai Ioniq 5 AWD | [2025 Hyundai Ioniq5 Style 77Kwh](https://bilasolur.is/CarDetails.aspx?bid=19&cid=823562&sid=1096016) | 5.990.000 ISK | Save 1.60M (-21%) vs 7.59M ISK new | 6d | 53.000 km | Bílaland (BL) (Hyundai Krókhálsi K7) |
-| VW ID.4 AWD | [2023 Vw Id.4 Gtx 220 Kw](https://bilasolur.is/CarDetails.aspx?bid=19&cid=980926&sid=1084394) | 5.490.000 ISK | Save 1.90M (-26%) vs 7.39M ISK new | 6d | 49.000 km | Bílaland (BL) (Bílaland Krókhálsi K7) |
-| Leapmotor C10 AWD | [2026 Leapmotor C10 Design Awd](https://bilasolur.is/CarDetails.aspx?bid=65&cid=486798&sid=1036552) | 5.990.000 ISK | Same as new (5.99M ISK) | 9d | 0 km (New) | Þverholt 6 |
-| MG MGS6 EV AWD | [2026 Mg Mg S6 Ev Luxury Awd](https://bilasolur.is/CarDetails.aspx?bid=47&cid=415577&sid=1097528) | 5.980.000 ISK | Save 410k (-6%) vs 6.39M ISK new | 2d | 0 km (New) | Á staðnum |
-| MG MGS6 EV AWD | [2026 Mg Mg S6 Ev Luxury Awd 77Kwh](https://bilasolur.is/CarDetails.aspx?bid=45&cid=992990&sid=1100223) | 5.980.000 ISK | Save 410k (-6%) vs 6.39M ISK new | 5d | 0 km (New) | Stekkjarbakka 6, 109 Reykjavík |
-| MG MGS6 EV AWD | [2026 Mg Mgs6 Evluxury Awd](https://bilasolur.is/CarDetails.aspx?bid=27&cid=228119&sid=1098596) | 5.980.000 ISK | Save 410k (-6%) vs 6.39M ISK new | 2d | 0 km (New) | Á staðnum |
-| MG MGS6 EV AWD | [2026 Mg Mg S6 Ev Luxury 77 Kwh](https://bilasolur.is/CarDetails.aspx?bid=77&cid=686896&sid=1101956) | 5.990.000 ISK | Save 400k (-6%) vs 6.39M ISK new | 6d | 0 km (New) | Á staðnum |
+| Hyundai Ioniq 5 AWD | [2024 Hyundai Ioniq5 Comfort 77Kwh](https://bilasolur.is/CarDetails.aspx?bid=99&cid=424326&sid=1101297) | 5.890.000 ISK | Save 1.70M (-22%) vs 7.59M ISK new | 7d | 33.000 km | Á staðnum |
+| Hyundai Ioniq 5 AWD | [2024 Hyundai Ioniq5 Comfort 77Kwh](https://bilasolur.is/CarDetails.aspx?bid=98&cid=218903&sid=1100412) | 5.890.000 ISK | Save 1.70M (-22%) vs 7.59M ISK new | 7d | 33.000 km | Bílasölur (#98) |
+| Hyundai Ioniq 5 AWD | [2024 Hyundai Ioniq5 Comfort 77Kwh](https://bilasolur.is/CarDetails.aspx?bid=98&cid=410073&sid=1097611) | 5.890.000 ISK | Save 1.70M (-22%) vs 7.59M ISK new | 7d | 43.000 km | Selhella 5 |
+| Hyundai Ioniq 5 AWD | [2024 Hyundai Ioniq5](https://bilasolur.is/CarDetails.aspx?bid=85&cid=908786&sid=1097892) | 5.890.000 ISK | Save 1.70M (-22%) vs 7.59M ISK new | 7d | 43.000 km | Bílasölur (#85) |
+| Hyundai Ioniq 5 AWD | [2025 Hyundai Ioniq5 Style 77Kwh](https://bilasolur.is/CarDetails.aspx?bid=123&cid=867635&sid=1090184) | 5.980.000 ISK | Save 1.61M (-21%) vs 7.59M ISK new | 7d | 58.000 km | Bílasölur (#123) |
+| Hyundai Ioniq 5 AWD | [2024 Hyundai Ioniq5 Premium Awd](https://bilasolur.is/CarDetails.aspx?bid=85&cid=214823&sid=1092717) | 5.990.000 ISK | Save 1.60M (-21%) vs 7.59M ISK new | 7d | 9.000 km | Á staðnum |
+| Hyundai Ioniq 5 AWD | [2025 Hyundai Ioniq5 Style 77Kwh](https://bilasolur.is/CarDetails.aspx?bid=19&cid=823562&sid=1096016) | 5.990.000 ISK | Save 1.60M (-21%) vs 7.59M ISK new | 7d | 53.000 km | Bílaland (BL) (Hyundai Krókhálsi K7) |
+| VW ID.4 AWD | [2023 Vw Id.4 Gtx 220 Kw](https://bilasolur.is/CarDetails.aspx?bid=19&cid=980926&sid=1084394) | 5.490.000 ISK | Save 1.90M (-26%) vs 7.39M ISK new | 7d | 49.000 km | Bílaland (BL) (Bílaland Krókhálsi K7) |
+| Leapmotor C10 AWD | [2026 Leapmotor C10 Design Awd](https://bilasolur.is/CarDetails.aspx?bid=65&cid=486798&sid=1036552) | 5.990.000 ISK | Same as new (5.99M ISK) | 10d | 0 km (New) | Þverholt 6 |
+| MG MGS6 EV AWD | [2026 Mg Mg S6 Ev Luxury Awd](https://bilasolur.is/CarDetails.aspx?bid=47&cid=415577&sid=1097528) | 5.980.000 ISK | Save 410k (-6%) vs 6.39M ISK new | 3d | 0 km (New) | Á staðnum |
+| MG MGS6 EV AWD | [2026 Mg Mg S6 Ev Luxury Awd 77Kwh](https://bilasolur.is/CarDetails.aspx?bid=45&cid=992990&sid=1100223) | 5.980.000 ISK | Save 410k (-6%) vs 6.39M ISK new | 6d | 0 km (New) | Stekkjarbakka 6, 109 Reykjavík |
+| MG MGS6 EV AWD | [2026 Mg Mgs6 Evluxury Awd](https://bilasolur.is/CarDetails.aspx?bid=27&cid=228119&sid=1098596) | 5.980.000 ISK | Save 410k (-6%) vs 6.39M ISK new | 3d | 0 km (New) | Á staðnum |
+| MG MGS6 EV AWD | [2026 Mg Mg S6 Ev Luxury 77 Kwh](https://bilasolur.is/CarDetails.aspx?bid=77&cid=686896&sid=1101956) | 5.990.000 ISK | Save 400k (-6%) vs 6.39M ISK new | 7d | 0 km (New) | Á staðnum |
 
 ## Used / Demo — Tentative (6.0M - 8.5M ISK) (10)
 | Model | Listing | Price | vs New | Market Age | Mileage | Dealer |
 | :--- | :--- | ---: | :--- | ---: | ---: | :--- |
-| Hyundai Ioniq 5 AWD | [2025 Hyundai Ioniq5 Calligraphy Awd](https://bilasolur.is/CarDetails.aspx?bid=22&cid=291061&sid=1094456) | 6.490.000 ISK | Save 2.00M (-24%) vs 8.49M ISK new | 9d | 25.000 km | Bílasölur (#22) |
-| Hyundai Ioniq 5 AWD | [2025 Hyundai Ioniq 5 Style Awd](https://bilasolur.is/CarDetails.aspx?bid=27&cid=654694&sid=1052426) | 6.990.000 ISK | Save 600k (-8%) vs 7.59M ISK new | 9d | 31.000 km | Bílasala Akureyrar |
-| VW ID.4 AWD | [2025 Vw Id.4 Gtx 250Kw Awd M.Krók](https://bilasolur.is/CarDetails.aspx?bid=105&cid=239762&sid=1088432) | 6.990.000 ISK | Save 400k (-5%) vs 7.39M ISK new | 8d | 17.000 km | Íslandsbílar |
-| VW ID.4 AWD | [2026 Vw Id.4 Gtx](https://bilasolur.is/CarDetails.aspx?bid=80&cid=183793&sid=1094860) | 7.190.000 ISK | Save 200k (-3%) vs 7.39M ISK new | 8d | 1.500 km | Hekla notaðir bílar - Þorraholt 2 - 4, 210 Garðabæ |
-| VW ID.4 AWD | [2026 Vw Id.4 Gtx](https://bilasolur.is/CarDetails.aspx?bid=80&cid=258347&sid=1100772) | 7.190.000 ISK | Save 200k (-3%) vs 7.39M ISK new | 8d | 3.000 km | Hekla notaðir bílar - Þorraholt 2 - 4, 210 Garðabæ |
-| XPeng G6 AWD | [2025 Xpeng G6 Performance](https://bilasolur.is/CarDetails.aspx?bid=63&cid=884177&sid=1099248) | 6.490.000 ISK | Save 800k (-11%) vs 7.29M ISK new | 9d | 34.000 km | Bílasölur (#63) |
-| XPeng G6 AWD | [2026 Xpeng G6 Performance](https://bilasolur.is/CarDetails.aspx?bid=13&cid=869041&sid=1102432) | 6.890.000 ISK | Save 400k (-6%) vs 7.29M ISK new | 6d | 16.000 km | Á staðnum |
-| XPeng G6 AWD | [2025 Xpeng G6 Performance](https://bilasolur.is/CarDetails.aspx?bid=47&cid=721111&sid=1090753) | 6.990.000 ISK | Save 300k (-4%) vs 7.29M ISK new | 6d | 59.000 km | Bílasölur (#47) |
-| XPeng G6 AWD | [2026 Xpeng G6 Performance Black-Edition](https://bilasolur.is/CarDetails.aspx?bid=175&cid=831454&sid=1101697) | 7.190.000 ISK | Save 100k (-1%) vs 7.29M ISK new | 9d | 4.000 km | Bílasölur (#175) |
-| Hongqi EHS7 AWD | [2025 Hongqi Ehs7 111 Kwh](https://bilasolur.is/CarDetails.aspx?bid=13&cid=993815&sid=1099966) | 6.990.000 ISK | Save 1.00M (-12%) vs 7.99M ISK new | 6d | 9.000 km | Bílasölur (#13) |
+| Hyundai Ioniq 5 AWD | [2025 Hyundai Ioniq5 Calligraphy Awd](https://bilasolur.is/CarDetails.aspx?bid=22&cid=291061&sid=1094456) | 6.490.000 ISK | Save 2.00M (-24%) vs 8.49M ISK new | 10d | 25.000 km | Bílasölur (#22) |
+| Hyundai Ioniq 5 AWD | [2025 Hyundai Ioniq 5 Style Awd](https://bilasolur.is/CarDetails.aspx?bid=27&cid=654694&sid=1052426) | 6.990.000 ISK | Save 600k (-8%) vs 7.59M ISK new | 10d | 31.000 km | Bílasala Akureyrar |
+| VW ID.4 AWD | [2025 Vw Id.4 Gtx 250Kw Awd M.Krók](https://bilasolur.is/CarDetails.aspx?bid=105&cid=239762&sid=1088432) | 6.990.000 ISK | Save 400k (-5%) vs 7.39M ISK new | 9d | 17.000 km | Íslandsbílar |
+| VW ID.4 AWD | [2026 Vw Id.4 Gtx](https://bilasolur.is/CarDetails.aspx?bid=80&cid=183793&sid=1094860) | 7.190.000 ISK | Save 200k (-3%) vs 7.39M ISK new | 9d | 1.500 km | Hekla notaðir bílar - Þorraholt 2 - 4, 210 Garðabæ |
+| VW ID.4 AWD | [2026 Vw Id.4 Gtx](https://bilasolur.is/CarDetails.aspx?bid=80&cid=258347&sid=1100772) | 7.190.000 ISK | Save 200k (-3%) vs 7.39M ISK new | 9d | 3.000 km | Hekla notaðir bílar - Þorraholt 2 - 4, 210 Garðabæ |
+| XPeng G6 AWD | [2025 Xpeng G6 Performance](https://bilasolur.is/CarDetails.aspx?bid=63&cid=884177&sid=1099248) | 6.490.000 ISK | Save 800k (-11%) vs 7.29M ISK new | 10d | 34.000 km | Bílasölur (#63) |
+| XPeng G6 AWD | [2026 Xpeng G6 Performance](https://bilasolur.is/CarDetails.aspx?bid=13&cid=869041&sid=1102432) | 6.890.000 ISK | Save 400k (-6%) vs 7.29M ISK new | 7d | 16.000 km | Á staðnum |
+| XPeng G6 AWD | [2025 Xpeng G6 Performance](https://bilasolur.is/CarDetails.aspx?bid=47&cid=721111&sid=1090753) | 6.990.000 ISK | Save 300k (-4%) vs 7.29M ISK new | 7d | 59.000 km | Bílasölur (#47) |
+| XPeng G6 AWD | [2026 Xpeng G6 Performance Black-Edition](https://bilasolur.is/CarDetails.aspx?bid=175&cid=831454&sid=1101697) | 7.190.000 ISK | Save 100k (-1%) vs 7.29M ISK new | 10d | 4.000 km | Bílasölur (#175) |
+| Hongqi EHS7 AWD | [2025 Hongqi Ehs7 111 Kwh](https://bilasolur.is/CarDetails.aspx?bid=13&cid=993815&sid=1099966) | 6.990.000 ISK | Save 1.00M (-12%) vs 7.99M ISK new | 7d | 9.000 km | Bílasölur (#13) |
 
 ## New Dealer Offers — Primary Target (<= 6.0M ISK) (0)
 _None currently matching._
